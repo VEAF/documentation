@@ -4280,6 +4280,11 @@ C'est l'autre mode de la <a href="../CAMPAIGN/">campagne multi-missions</a> : m�
   La nouvelle garnison apparaît aussitôt.
   Son infanterie tient une seule position, à moins de <code>infantry_radius</code> (600 m) du centre de la zone, hors du béton et des bâtiments ; blindés et défense sol-air gardent toute la zone.
   Une garnison déjà dans la sauvegarde garde ses positions : seule une garnison tirée de nouveau (une prise, un nouveau tirage) se place ainsi.</li>
+<li><strong>Les véhicules d'une garnison bougent</strong> : blindés, artillerie et camions se déplacent dans leur zone de temps en temps, par pelotons, et se dispersent quand ils sont attaqués.
+  L'infanterie, la défense sol-air et les sites SAM sous Skynet restent en place, ainsi que les bâtiments.
+  Un véhicule ne s'éloigne jamais de plus de 80 % du rayon de sa zone : la prise de la zone se joue sur le terrain tenu dans ce rayon.
+  Le réglage <code>garrison.behaviour</code> choisit <code>wander</code> (par défaut) ou <code>static</code>, pour un créateur qui veut une cible prévisible.
+  Ce que la campagne enregistre ne dépend pas de l'endroit où un véhicule se trouve : une zone qui se rendort, se réveille ou se répare retrouve ses véhicules à leur place de tirage.</li>
 <li><strong>Un pilote au sol après une éjection n'est l'ennemi de personne</strong> : le rescapé que pose le module CSAR ne tient ni ne conteste une zone, ne réveille aucune zone et n'arrête aucun convoi, dans tous les scripts VEAF.</li>
 <li><strong>Les slots suivent les bases</strong> : un aérodrome pris passe dans le camp du preneur, avec ses slots dynamiques.
   Tous les aérodromes de la campagne ont leurs slots prêts dès la construction, même ceux que le camp des joueurs ne tient pas encore (voir <a href="#build">Construire la mission</a>).
@@ -5522,6 +5527,26 @@ Une ligne <code>KO</code> suffit à dire où regarder.</p>
 <td>mètres : l'infanterie d'une garnison tirée tient une seule position aussi près du centre de la zone</td>
 </tr>
 <tr>
+<td><code>garrison.behaviour</code></td>
+<td><code>wander</code></td>
+<td><code>wander</code> : les véhicules d'une garnison se promènent dans leur zone et se dispersent sous le feu ; <code>static</code> : ils restent où ils ont été tirés</td>
+</tr>
+<tr>
+<td><code>garrison.wander_range</code></td>
+<td>400</td>
+<td>mètres : un peloton se promène aussi loin de son lieu de tirage, jamais au-delà de 80 % du rayon de la zone</td>
+</tr>
+<tr>
+<td><code>garrison.pause</code></td>
+<td>600</td>
+<td>secondes entre deux déplacements d'un peloton, entre la moitié et une fois et demie ce temps</td>
+</tr>
+<tr>
+<td><code>garrison.disperse_seconds</code></td>
+<td>90</td>
+<td>secondes pendant lesquelles un peloton attaqué se disperse (l'option « disperse on attack » de DCS) ; 0 : il ne se disperse pas</td>
+</tr>
+<tr>
 <td><code>supply</code></td>
 <td><code>[red]</code></td>
 <td>les camps dont les hélicoptères IA capturent et ravitaillent</td>
@@ -5699,6 +5724,7 @@ Une ligne <code>KO</code> suffit à dire où regarder.</p>
 <li>une unité au sol détruite par un joueur, comptée et payée : <code>CREDITS &lt;pilote&gt; +&lt;montant&gt; (kill_held)</code> dans <code>dcs.log</code> (si l'objet DCS de la cible répond encore à <code>getCoalition</code> au moment du kill, ou si la campagne doit le reprendre de ses registres, reste à mesurer) ;</li>
 <li>le bilan de la soirée écrit quand le dernier joueur quitte le serveur depuis son cockpit : <code>grep "SUMMARY" dcs.log</code>, à l'heure de son départ ;</li>
 <li>un renfort de zone acheté (une batterie Hawk sur Hatay) : posé dans la zone, présent après un redémarrage, et le troisième refusé ;</li>
+<li>les véhicules d'une garnison qui se promènent dans leur zone et se dispersent quand on les touche, une zone qui se répare et se prend comme avant ;</li>
 <li>les SAM sous Skynet : une ligne <code>[CAMPAIGN SKYNET]</code> par groupe SAM au réveil de sa zone, <code>Hatay SAM</code> dans son propre groupe, le Gepard et l'Avenger de Hatay qui tirent toujours, et un site rouge qui s'éteint sous un missile antiradar puis se rallume ;</li>
 <li>un vol SEAD acheté sur Alep : il décolle de Hatay ou de Gaziantep et engage la défense antiaérienne d'Alep, et une deuxième SEAD est refusée tant qu'il vole.</li>
 </ul>
