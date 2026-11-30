@@ -5193,14 +5193,18 @@ These are starting values, to be tuned on a server: one factory pays for about o
 <ul>
 <li><strong>A hop</strong> from one zone to the next takes <code>network.hop_seconds</code> (600 s); <strong>a hop that touches a depot</strong> half of it: factory → base → base is two full hops, factory → depot → base one.</li>
 <li><strong>A depot</strong> keeps a store of <code>network.depot_store</code> (4) deliveries, full while a factory reaches it: cut from its factories, it still feeds the zones around it until it runs dry. Its <a href="#zone-kinds">buildings</a> destroyed, it keeps nothing and shortens no hop.</li>
-<li><strong>A damaged zone</strong>, of either side, orders a delivery, paid from the resources at the order at the price of the units it is missing; <code>network.max_deliveries</code> (3) deliveries of a side on their way at once.
-  After the zone's delay, the delivery brings back the dead units of its first damaged group, <strong>cheapest first and up to what it paid</strong>: a unit killed since the order stays dead.
-  The units brought back appear in their places; the living ones do not move.
-  <strong>A zone under fire</strong> — a unit lost less than <code>network.under_fire_seconds</code> (600 s) ago — is not reinforced: the delivery waits.
-  <strong>A zone under siege</strong> — a living vehicle of an enemy convoy within <code>network.threat_radius</code> (5,000 m) of its centre — is not either: the delivery waits for the convoy to be gone or destroyed.
-  A zone lost meanwhile receives nothing; a delivery with nothing left to repair, or what it did not spend, goes back to the stock.
+<li><strong>A damaged zone</strong>, of either side, orders a delivery, paid from the resources at the order at the price of the units it carries; <code>network.max_deliveries</code> (3) deliveries of a side on their way at once.
+  <strong>The delivery is a convoy</strong>: it leaves the factory or depot that feeds the zone and drives to it (the same departure, route and watch as an assault convoy, without counting under the assault cap), and the units come back only when it arrives, once the zone is out of the fire and the siege. A convoy that does not get through in time is retired and its points go back to the stock.
+  <strong>The players can stop it</strong>: a destroyed convoy brings nothing and its points are lost (the log says so), and the zone is not ordered another at once: it waits <code>network.hop_seconds</code> before a new order; a convoy that was hit brings the share of its vehicles still there. The red convoy is announced to the blue side as an enemy column, with its line on the map.
+  A convoy carries at most <code>network.convoy_units</code> (6) vehicles, <strong>the cheapest first</strong> of the dead of the first damaged group; an air-defence group leaves <strong>whole</strong>, in one convoy, so that a launcher is never parted from its radar. Infantry rides in trucks, one for four. A bigger need makes several convoys one after the other, in waves. Setting <code>convoy_units</code> to 0, or a zone that feeds itself (a factory), keeps the previous delivery: a <code>network.hop_seconds</code> timer per hop, then the units come back in place.
+  What the convoy pays for, it brings back <strong>up to what it paid</strong>: a unit killed since the order stays dead.
+  The units brought back appear <strong>beside their wreck</strong>, never on it: at least 12 m from where they died, and from an older wreck if they are destroyed several times; the living ones do not move.
+  <strong>A zone under fire</strong> — a unit lost less than <code>network.under_fire_seconds</code> (600 s) ago — is not reinforced: the convoy waits at its door.
+  <strong>A zone under siege</strong> — a living vehicle of an enemy assault convoy within <code>network.threat_radius</code> (5,000 m) of its centre — is not either: the convoy waits for the assault to be gone or destroyed. An enemy supply convoy does not count: it is unarmed.
+  A zone lost meanwhile receives nothing and the convoy turns back; a delivery with nothing left to repair, or what it did not spend, goes back to the stock.
   Players who fly logistics go faster: a crate, troops or a helicopter reinforce at once, without waiting for the network; the units brought back are paid from the stock, at their spawn price (see <strong>Resupply</strong> in <a href="#front">A front that moves on its own</a>).</li>
-<li><strong>A zone cut off</strong> from every factory and depot is still served, from the background production, after <code>network.isolated_seconds</code> (3,600 s).</li>
+<li><strong>A zone cut off</strong> from every factory and depot is <strong>not repaired</strong> by the network: it stays damaged until a factory reaches it again, so the players can keep it that way by destroying the factory that feeds it. The players' own supplies (crates, troops, helicopter) still work. Setting <code>network.isolated_seconds</code> (absent by default) brings the repair back, after that delay and from the background production.</li>
+<li><strong>The factory that feeds a cluster of zones can be read</strong>: the network menu says "factory, feeds X, Y" on its line and "N min from the Z factory" on each zone's; the F10 map adds "feeds X, Y" to the factory's label.</li>
 </ul>
 <p>F10 → Other → VEAF → Campaign → <strong>Supply network</strong> gives the players their stock, their production, and for each of their zones its delay or "cut off".</p>
 <h2 id="paid-spawns">Paid spawns<a class="headerlink" href="#paid-spawns" title="Permanent link">&para;</a></h2>
@@ -5630,7 +5634,7 @@ A <code>KO</code> line is enough to know where to look.</p>
 <tr>
 <td><code>network</code></td>
 <td>see <a href="#network">the network</a></td>
-<td><code>hop_seconds</code> (600), <code>isolated_seconds</code> (3600), <code>depot_store</code> (4), <code>max_deliveries</code> (3), <code>under_fire_seconds</code> (600), <code>threat_radius</code> (5000), <code>depot_buildings</code> (3), <code>depot_types</code>, <code>depot_rebuild_seconds</code> (2700)</td>
+<td><code>hop_seconds</code> (600), <code>convoy_units</code> (6), <code>isolated_seconds</code> (absent), <code>depot_store</code> (4), <code>max_deliveries</code> (3), <code>under_fire_seconds</code> (600), <code>threat_radius</code> (5000), <code>depot_buildings</code> (3), <code>depot_types</code>, <code>depot_rebuild_seconds</code> (2700)</td>
 </tr>
 <tr>
 <td><code>demolition</code></td>
