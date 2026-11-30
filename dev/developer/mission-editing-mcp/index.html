@@ -2975,6 +2975,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Prompts MCP (lot FEAT-MCP-PROMPTS)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mcp-edit-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prompts d'édition (lot FEAT-MCP-EDIT-PROMPTS)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -4277,6 +4294,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Prompts MCP (lot FEAT-MCP-PROMPTS)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mcp-edit-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prompts d'édition (lot FEAT-MCP-EDIT-PROMPTS)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -5225,6 +5259,85 @@ Les prompts sont les mêmes dans les deux profils (<code>VEAF_MCP_PROFILE</code>
 <li>Un champ facultatif laissé vide (chaîne vide ou espaces, ce que certains clients envoient) vaut un champ absent. Sans <code>dossier</code>, le message dit au modèle de demander où créer la mission : rien n'est inventé.</li>
 <li>Un argument obligatoire absent est refusé par le serveur (erreur interne côté client).</li>
 <li>Les actions citées par le texte existent dans le catalogue et le guide les enseigne : <code>test_prompts.py</code> le vérifie, dans les deux profils (<code>campaign_init</code> et <code>campaign_validate</code>, que seul le message de <code>campagne_persistante</code> nomme, sont vérifiées dans le catalogue seulement).</li>
+</ul>
+<h4 id="mcp-edit-prompts">Prompts d'édition (lot FEAT-MCP-EDIT-PROMPTS)<a class="headerlink" href="#mcp-edit-prompts" title="Permanent link">&para;</a></h4>
+<p>Neuf autres prompts <strong>ajoutent une chose à une mission qui existe déjà</strong>, un par famille ; ils suivent les quatre premiers dans la liste.
+Chacun prend <code>mission</code>, le dossier de la mission (celui qui contient <code>mission.yaml</code>), et <code>lieu</code> : un nom de lieu, que le modèle résout avec <code>geocode</code>, ou le <code>x</code>/<code>y</code> du tableau de mission en mètres (<code>x</code> vers le nord, <code>y</code> vers l'est, voir <code>docs/agents/dcs-coordinates.md</code>).
+Le message renvoyé nomme les actions de la famille et laisse leurs paramètres au guide, qu'il fait lire d'abord.
+Il dit au modèle de ne rien changer d'autre, de chercher une valeur qu'un pilote ne connaît pas (type d'unité, emport, alias VEAF, pays) avec l'action prévue pour ça, sinon de la demander, et de finir par un seul <code>validate_mission</code> puis un seul <code>build_mission</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>Actions nommées</th>
+<th>Arguments obligatoires</th>
+<th>Arguments facultatifs (valeur à vide)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ajouter_qra</code></td>
+<td><code>create_qra</code>, <code>list_payloads</code></td>
+<td><code>mission</code>, <code>lieu</code></td>
+<td><code>rayon_km</code> (40), <code>appareils</code>, <code>base</code>, <code>renfort</code>, <code>delai_s</code> (décollage immédiat), <code>camp</code> (rouge)</td>
+</tr>
+<tr>
+<td><code>ajouter_zone_de_combat</code></td>
+<td><code>create_combat_zone</code>, <code>list_shortcuts</code></td>
+<td><code>mission</code>, <code>lieu</code>, <code>contenu</code></td>
+<td><code>nom</code>, <code>rayon_km</code> (6), <code>camp</code> (rouge), <code>active</code> (non)</td>
+</tr>
+<tr>
+<td><code>ajouter_jtac</code></td>
+<td><code>add_group</code>, <code>set_mission_module</code> (<code>ASSETS</code>), <code>describe_mission_config</code></td>
+<td><code>mission</code>, <code>lieu</code></td>
+<td><code>code_laser</code> et <code>frequence</code> (1511 et 35.55), <code>modulation</code> (FM), <code>nom</code>, <code>camp</code> (bleu)</td>
+</tr>
+<tr>
+<td><code>ajouter_groupe_au_sol</code></td>
+<td><code>add_group</code>, <code>list_unit_types</code></td>
+<td><code>mission</code>, <code>lieu</code>, <code>unites</code>, <code>camp</code></td>
+<td><code>pays</code>, <code>nom</code>, <code>tir</code> (oui)</td>
+</tr>
+<tr>
+<td><code>ajouter_ravitailleur_ou_awacs</code></td>
+<td><code>add_air_group</code>, <code>edit_route</code></td>
+<td><code>mission</code>, <code>lieu</code>, <code>role</code></td>
+<td><code>fin</code>, <code>altitude_ft</code>, <code>indicatif</code>, <code>frequence</code>, <code>tacan</code> (plan radio VEAF), <code>camp</code> (bleu)</td>
+</tr>
+<tr>
+<td><code>ajouter_farp</code></td>
+<td><code>add_farp</code></td>
+<td><code>mission</code>, <code>lieu</code></td>
+<td><code>nom</code>, <code>type</code> (FARP), <code>frequence</code> (127.5 AM), <code>camp</code> (bleu)</td>
+</tr>
+<tr>
+<td><code>ajouter_groupe_aeronaval</code></td>
+<td><code>add_carrier_group</code></td>
+<td><code>mission</code>, <code>lieu</code></td>
+<td><code>porte_avions</code> (Stennis), <code>cap_deg</code> (0), <code>tacan</code> (74X), <code>icls</code> (1), <code>tour</code> (127.5), <code>nom</code>, <code>camp</code> (bleu)</td>
+</tr>
+<tr>
+<td><code>ajouter_cap_a_la_demande</code></td>
+<td><code>create_cap_mission</code>, <code>list_payloads</code></td>
+<td><code>mission</code>, <code>lieu</code></td>
+<td><code>fin</code>, <code>appareils</code>, <code>nom</code>, <code>menu</code>, <code>altitude_ft</code> (20000), <code>camp</code> (bleu)</td>
+</tr>
+<tr>
+<td><code>ajouter_statique</code></td>
+<td><code>add_group</code> (catégorie <code>static</code>), <code>list_unit_types</code></td>
+<td><code>mission</code>, <code>lieu</code>, <code>objet</code>, <code>camp</code></td>
+<td><code>nom</code></td>
+</tr>
+</tbody>
+</table>
+<p>Chaque message nomme aussi <code>describe_authoring_guide</code>, <code>geocode</code>, <code>list_countries</code>, <code>validate_mission</code> et <code>build_mission</code>.</p>
+<ul>
+<li><strong>QRA</strong> : <code>delai_s</code> compte depuis la <strong>première intrusion</strong> dans la zone, pas depuis le début de la mission (la clé <code>delay_before_activating</code>) ; <code>renfort</code> est le nombre d'intrus qui fait décoller un second groupe.</li>
+<li><strong>JTAC</strong> : le code laser et la fréquence vont ensemble. Vides tous les deux, ils valent 1511 et 35.55 FM ; un seul donné, le message demande l'autre au lieu de garder la moitié de la valeur par défaut.</li>
+<li><code>camp</code> vaut <code>rouge</code> ou <code>bleu</code> (<code>red</code> ou <code>blue</code> aussi) ; <code>active</code> et <code>tir</code> valent <code>oui</code> ou <code>non</code> ; <code>role</code> est un ravitailleur à perche, à panier ou un AWACS. Une autre valeur est refusée.</li>
+<li>Pas de prompt pour déplacer, renommer ou régler un groupe : il faudrait le nom exact du groupe, qu'un pilote ne connaît pas (David, 2026-11-30). Les réglages (aérodromes, météo, briefing, modules) et la campagne restent une demande libre au modèle.</li>
+<li>Aucun texte d'un prompt ne garde une valeur d'une mission : <code>test_edit_prompts.py</code> y cherche chaque pays DCS (sauf <code>USA</code> et <code>Russia</code>) et chaque type d'unité (sauf ceux que la famille elle-même propose), comme le fait le test du guide.</li>
 </ul>
 <h3 id="describe_mission"><code>describe_mission</code><a class="headerlink" href="#describe_mission" title="Permanent link">&para;</a></h3>
 <p>Lecture seule. Liste les groupes (nom, coalition, pays, catégorie) et zones de déclenchement
