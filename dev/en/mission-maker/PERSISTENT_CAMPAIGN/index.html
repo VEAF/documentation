@@ -4623,10 +4623,12 @@ Its garrison comes group by group, about <code>wake_units_per_beat</code> (10) u
 </ul>
 <h2 id="air">Enemy air<a class="headerlink" href="#air" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>CAP</strong>: the enemy keeps one CAP up per <code>air.cap_per_players</code> (3) players of the <a href="../scripts/veafQraManager/#opposition-level">opposition level</a>, over its front zone nearest our fighters.
+<li><strong>CAP</strong>: the enemy keeps one CAP up per <code>air.cap_per_players</code> (2) players of the <a href="../scripts/veafQraManager/#opposition-level">opposition level</a>, over its front zone nearest our fighters.
   That level follows the <strong>fighters</strong> in the air: the players carrying a radar-guided air-to-air missile (the <code>air_to_air</code> follow, set by default when the mission follows nothing else). Helicopters and attack airplanes (A-10, Su-25, AV-8B…) do not count: when no fighter flies, no CAP takes off.
   Its patrol circle (40 km at most) stops 15 km short of our zones' air defence reach; when even a 5 km circle would be in their reach, it takes the next front zone, and does not fly when none suits: it does not throw itself at our SAMs.
-  It engages our combat airplanes; a helicopter or an attack airplane it detects is engaged only on a draw of <code>air.cap_helicopter_chance</code> (25 %), made once per aircraft, as Foothold's <code>InvisibleA10</code> option.</li>
+  It engages our combat airplanes; a helicopter or an attack airplane it detects is engaged only on a draw of <code>air.cap_helicopter_chance</code> (25 %), made once per aircraft, as Foothold's <code>InvisibleA10</code> option.
+  It also <strong>goes for</strong> a player it would engage who is out of its circle but within 30 km of it (<code>CAP_COMMIT_MARGIN</code>), and lets go when he leaves that distance; it does not follow him under the air defence of our zones. Before 2026-12-01 it engaged only what its own radar showed inside the circle (22 km over Hama), and a player at 40 km was never met. At most <code>air.max_flights</code> (6) flights are up at once, strikes and CAP together.</li>
+<li><strong>Light sweeps</strong>: with no fighter up, every minute a roll of <code>air.sweep_chance</code> (20 %) may send one light aeroplane (<code>air.&lt;side&gt;.sweep</code>: an L-39ZA with two R-60M by default; a Su-25 needs a loadout of the shipped list) after the nearest helicopter or attack airplane within 50 km of a zone of the enemy side, from its nearest usable airfield. It is paid from the side's stock like any sortie, and <code>air.sweep_cooldown_seconds</code> (1,800 s) must pass before the next one. It attacks that player's group only.</li>
 <li><strong>Strikes</strong>: every <code>air.strike_seconds</code> (900 s), a CAS strike (on the zone with the most units) or a SEAD strike (on the one with the most air defence), in turn, on a zone bordering the enemy's territory.
   A CAS strike leaves out a zone under a measured air defence of 15 km or more (a Hawk, an SA-6), the zone's own or a neighbour's: that is the SEAD's job.
   A strike opens fire only on its zone's ground units (ROE open fire, not weapons free), even with air-to-air missiles on board: on 2026-11-22 a Su-25, weapons free, shot the AWACS down with its R-60M.</li>
@@ -5630,7 +5632,7 @@ A <code>KO</code> line is enough to know where to look.</p>
 <tr>
 <td><code>air</code></td>
 <td>see <a href="#air">enemy air</a></td>
-<td><code>strike_seconds</code> (900), <code>max_flights</code> (4), <code>cap_per_players</code> (3), <code>cap_helicopter_chance</code> (25), and each side's aircraft</td>
+<td><code>strike_seconds</code> (900), <code>max_flights</code> (6), <code>cap_per_players</code> (2), <code>cap_helicopter_chance</code> (25), <code>sweep_chance</code> (20), <code>sweep_cooldown_seconds</code> (1800), and each side's aircraft (<code>cap</code>, <code>cas</code>, <code>sead</code>, <code>bomber</code>, <code>sweep</code>)</td>
 </tr>
 <tr>
 <td><code>economy</code></td>

@@ -4623,10 +4623,12 @@ Sa garnison arrive groupe par groupe, environ <code>wake_units_per_beat</code> (
 </ul>
 <h2 id="air">L'aviation ennemie<a class="headerlink" href="#air" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>CAP</strong> : l'ennemi tient en l'air une CAP par tranche de <code>air.cap_per_players</code> (3) joueurs du <a href="../scripts/veafQraManager/#opposition-level">niveau d'opposition</a>, au-dessus de sa zone du front la plus proche de nos chasseurs.
+<li><strong>CAP</strong> : l'ennemi tient en l'air une CAP par tranche de <code>air.cap_per_players</code> (2) joueurs du <a href="../scripts/veafQraManager/#opposition-level">niveau d'opposition</a>, au-dessus de sa zone du front la plus proche de nos chasseurs.
   Ce niveau suit les <strong>chasseurs</strong> en l'air : les joueurs qui emportent un missile air-air à guidage radar (le suivi <code>air_to_air</code>, mis d'office quand la mission ne suit rien d'autre). Hélicoptères et avions d'attaque (A-10, Su-25, AV-8B…) ne comptent pas : quand aucun chasseur ne vole, aucune CAP ne décolle.
   Son cercle de patrouille (40 km au plus) s'arrête 15 km avant la portée des défenses antiaériennes de nos zones ; quand même un cercle de 5 km serait à leur portée, elle prend la zone du front suivante, et ne part pas si aucune ne convient : elle ne vient pas se jeter dans nos SAM.
-  Elle engage nos avions de combat ; un hélicoptère ou un avion d'attaque qu'elle détecte n'est engagé que sur un tirage de <code>air.cap_helicopter_chance</code> (25 %), fait une fois par appareil, comme l'option <code>InvisibleA10</code> de Foothold.</li>
+  Elle engage nos avions de combat ; un hélicoptère ou un avion d'attaque qu'elle détecte n'est engagé que sur un tirage de <code>air.cap_helicopter_chance</code> (25 %), fait une fois par appareil, comme l'option <code>InvisibleA10</code> de Foothold.
+  Elle <strong>va aussi chercher</strong> un joueur qu'elle engagerait, hors de son cercle mais à moins de 30 km (<code>CAP_COMMIT_MARGIN</code>), et le lâche quand il s'éloigne ; elle ne le suit pas sous la défense antiaérienne de nos zones. Avant le 2026-12-01, elle n'engageait que ce que son radar montrait dans le cercle (22 km sur Hama), et un joueur à 40 km n'était jamais rencontré. Au plus <code>air.max_flights</code> (6) vols sont en l'air en même temps, frappes et CAP ensemble.</li>
+<li><strong>Balayages légers</strong> : quand aucun chasseur n'est en l'air, chaque minute un tirage de <code>air.sweep_chance</code> (20 %) peut envoyer un avion léger (<code>air.&lt;camp&gt;.sweep</code> : un L-39ZA avec deux R-60M par défaut ; un Su-25 demande un loadout de la liste livrée) sur l'hélicoptère ou l'avion d'attaque le plus proche à moins de 50 km d'une zone du camp ennemi, depuis son terrain utilisable le plus proche. Il est payé sur le stock du camp comme toute sortie, et <code>air.sweep_cooldown_seconds</code> (1 800 s) doivent s'écouler avant le suivant. Il n'attaque que le groupe de ce joueur.</li>
 <li><strong>Frappes</strong> : toutes les <code>air.strike_seconds</code> (900 s), une frappe CAS (sur la zone qui a le plus d'unités) ou SEAD (sur celle qui a le plus de défense antiaérienne), en alternance, sur une zone qui borde le territoire ennemi.
   Une frappe CAS laisse de côté une zone sous une défense antiaérienne mesurée de 15 km ou plus (un Hawk, un SA-6), la sienne ou celle d'une voisine : c'est le travail de la SEAD.
   Une frappe n'ouvre le feu que sur les unités au sol de sa zone (ROE <em>open fire</em>, pas <em>weapons free</em>), même armée de missiles air-air : le 22/11/2026, un Su-25 en <em>weapons free</em> avait abattu l'AWACS avec ses R-60M.</li>
@@ -5630,7 +5632,7 @@ Une ligne <code>KO</code> suffit à dire où regarder.</p>
 <tr>
 <td><code>air</code></td>
 <td>voir <a href="#air">l'aviation ennemie</a></td>
-<td><code>strike_seconds</code> (900), <code>max_flights</code> (4), <code>cap_per_players</code> (3), <code>cap_helicopter_chance</code> (25), et les avions de chaque camp</td>
+<td><code>strike_seconds</code> (900), <code>max_flights</code> (6), <code>cap_per_players</code> (2), <code>cap_helicopter_chance</code> (25), <code>sweep_chance</code> (20), <code>sweep_cooldown_seconds</code> (1800), et les avions de chaque camp (<code>cap</code>, <code>cas</code>, <code>sead</code>, <code>bomber</code>, <code>sweep</code>)</td>
 </tr>
 <tr>
 <td><code>economy</code></td>
