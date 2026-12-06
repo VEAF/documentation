@@ -4578,6 +4578,10 @@ The mission never reads this block back: it is computed again at every save.</p>
 <li><code>territory</code> gives each zone's <strong>cell</strong> (the tinted territory of the F10 map): <code>zone</code>, <code>owner</code> and <code>polygon</code>, a list of <code>{ lat, lon }</code> points (Leaflet's order). The cells come from the same computation as the front; their outer edge is the box around the zones, widened by <code>territory.margin</code>.</li>
 <li><code>convoys</code> keeps only the assault convoys still on the road; <code>units</code> counts their vehicles alive.</li>
 <li><code>sides</code> gives the players' side's credits and each side's resources, when they are counted.</li>
+<li><code>units</code> lists the units the map can place: <code>{ side, kind, type, group, lat, lon, mgrs, zone, detected }</code>, plus <code>route</code> on the first vehicle of each convoy.
+  <code>kind</code> is <code>garrison</code> (a living unit of the garrison of a zone held by a side, at its <strong>current</strong> position, not at its home point; a neutral zone has none) or <code>convoy</code> (a vehicle of a convoy under way; <code>zone</code> is its destination, <code>route</code> the two ends of the axis the F10 map draws, as <code>[lat, lon]</code> pairs). No aircraft.
+  <code>detected</code> is true for the players' side; for the other side it is the zone's reveal at the time of the save (garrison) or whether the players were told of the convoy. The file is not public: the bot filters by access level.</li>
+<li><code>mgrs</code>, on every unit and every entry of <code>zones</code>, is the string DCS computes with <code>coord.LLtoMGRS</code> to 1 m (grid zone, 100 km square, then easting and northing as 5 + 5 digits), for example <code>37S BV 12345 67890</code>: the site displays it without converting anything.</li>
 </ul>
 <p>The next five lists use the <strong>field names of Foothold's save</strong>, so that the sitac shows them as it shows Foothold's.
 They are as fresh as the save: one every <code>state_write_seconds</code> (60 s) of simulation, and none while the server is paused.</p>
