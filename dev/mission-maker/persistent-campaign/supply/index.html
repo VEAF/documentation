@@ -4011,6 +4011,10 @@ Il avance avec l'horloge de la campagne et il est sauvegardé avec la zone.</p>
     D --&gt;|"d'autres bâtiments détruits"| B</code></pre>
 <p>Pour les joueurs : détruire un bâtiment d'usine prive l'ennemi de cette production pendant au moins une demi-heure, quoi qu'il fasse.
 Intercepter l'hélicoptère qui vient le reconstruire retarde encore.</p>
+<p><strong>Le camp adverse est prévenu de la reconstruction.</strong>
+À l'arrivée de l'hélicoptère, il lit une annonce « Renseignement » : « Al-Safira : un bâtiment d'usine est reconstruit (2 sur 3 debout). »
+Il avait déjà lu le départ de l'hélicoptère.
+Une garnison remise en état ne déclenche pas cette annonce.</p>
 <p>Un <strong>dépôt</strong> suit une autre règle : ses bâtiments reviennent tous ensemble, après <code>network.depot_rebuild_seconds</code> (45 minutes), pour le camp qui tient la zone.
 Aucune livraison ne relève un bâtiment de dépôt.</p>
 <h2 id="where-units-return">Les unités reviennent là où elles sont mortes<a class="headerlink" href="#where-units-return" title="Permanent link">&para;</a></h2>
@@ -4031,9 +4035,11 @@ Une unité vivante ne bouge pas.</p>
 <li><strong>Un convoi touché en route</strong> ravitaille la zone avec les véhicules qui lui restent.
   Un convoi détruit ne ravitaille rien.</li>
 <li><strong>Le convoi rouge est annoncé au camp bleu</strong> comme une colonne ennemie, avec sa ligne sur la carte : c'est une cible.</li>
-<li><strong>Une zone qu'aucune usine ni aucun dépôt n'atteint</strong> n'est pas réparée par le réseau.
-  Elle reste abîmée tant que personne ne la ravitaille.
-  Les joueurs peuvent donc la laisser ainsi en détruisant l'usine qui l'alimente.</li>
+<li><strong>Une zone qu'aucune usine ni aucun dépôt n'atteint</strong> n'est plus réparée par le réseau : aucun convoi ne part pour elle.
+  L'hélicoptère de ravitaillement de l'IA peut encore la remettre en état.
+  Il se paie sur le stock commun du camp, sans usine, tant que ce stock couvre son prix et la réserve.
+  Sans usine, le stock ne monte plus que par la production de fond (60 points par heure par défaut).
+  Détruire l'usine ne suffit donc pas à laisser la zone abîmée : il faut aussi abattre l'hélicoptère, ou vider le stock.</li>
 </ul>
 <p>Fixer <code>network.convoy_units</code> à <code>0</code> garde l'ancienne livraison, pour les zones desservies par la route : un minuteur, puis les unités qui reviennent sur place.</p>
 <h2 id="settings">Les réglages<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>

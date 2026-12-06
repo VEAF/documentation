@@ -4011,6 +4011,10 @@ It runs on the campaign's clock and is saved with the zone.</p>
     D --&gt;|"other buildings destroyed"| B</code></pre>
 <p>For players: destroying a factory building deprives the enemy of that production for at least half an hour, whatever it does.
 Intercepting the helicopter that comes to rebuild it delays it further.</p>
+<p><strong>The other side is told of the rebuilding.</strong>
+When the helicopter arrives, it reads an "Intelligence" announcement: "Al-Safira: a factory building has been rebuilt (2 of 3 standing)."
+It had already read the helicopter's departure.
+A garrison mended on its own does not trigger this announcement.</p>
 <p>A <strong>depot</strong> follows another rule: its buildings come back all together, after <code>network.depot_rebuild_seconds</code> (45 minutes), for the side that holds the zone.
 No delivery rebuilds a depot building.</p>
 <h2 id="where-units-return">Units come back where they died<a class="headerlink" href="#where-units-return" title="Permanent link">&para;</a></h2>
@@ -4031,9 +4035,11 @@ A living unit does not move.</p>
 <li><strong>A convoy hit on the road</strong> gives back the share of its vehicles that remain.
   A destroyed convoy gives back nothing.</li>
 <li><strong>The red convoy is announced to the blue side</strong> as an enemy column, with its line on the map: it is a target.</li>
-<li><strong>A zone that no factory or depot reaches</strong> is not repaired by the network.
-  It stays damaged as long as nobody resupplies it.
-  Players can therefore leave it so by destroying the factory that feeds it.</li>
+<li><strong>A zone that no factory or depot reaches</strong> is no longer repaired by the network: no convoy leaves for it.
+  The AI's supply helicopter can still mend it.
+  It is paid from the side's shared stock, with no factory, as long as that stock covers its price and the reserve.
+  With no factory, the stock only grows by the background production (60 points an hour by default).
+  Destroying the factory is therefore not enough to leave the zone damaged: the helicopter must also be shot down, or the stock emptied.</li>
 </ul>
 <p>Setting <code>network.convoy_units</code> to <code>0</code> keeps the old delivery, for the zones served by road: a timer, then the units come back on the spot.</p>
 <h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
