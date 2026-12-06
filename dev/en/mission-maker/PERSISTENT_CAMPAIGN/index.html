@@ -1790,6 +1790,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#site-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The map on the website
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dormancy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3968,6 +3979,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#site-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The map on the website
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dormancy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4536,7 +4558,7 @@ Without them the campaign runs anyway, but does not save, and says so once.</p>
 <p><strong>Reset</strong>: F10 → Other → VEAF → Campaign → <strong>Reset the campaign (admin)</strong>.
 The campaign starts again from its declared state at the next load of the mission; a victory or a defeat does the same.</p>
 <h3 id="sitac">The block for the web map<a class="headerlink" href="#sitac" title="Permanent link">&para;</a></h3>
-<p>Every save adds a <code>sitac</code> block to the same file, made for a map read outside DCS: VEAF's web sitac (<a href="https://github.com/VEAF/foothold-sitac">foothold-sitac</a>) reads it to draw the campaign as it draws Foothold.
+<p>Every save adds a <code>sitac</code> block to the same file, made for a map read outside DCS: the <code>campaign</code> plugin of the DCSServerBot bot reads it and the VEAF website draws the <a href="#site-map">campaign map</a> from it.
 The mission never reads this block back: it is computed again at every save.</p>
 <div class="highlight"><pre><span></span><code><span class="nv">sitac</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nv">theatre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Syria&quot;</span><span class="p">,</span><span class="w"> </span><span class="nv">campaign</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Bouclier de l&#39;Oronte&quot;</span><span class="p">,</span><span class="w"> </span><span class="nv">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5432.1</span><span class="p">,</span><span class="w"> </span><span class="c1">-- simulation time, in seconds</span>
@@ -4620,6 +4642,55 @@ They are as fresh as the save: one every <code>state_write_seconds</code> (60 s)
 <li><code>bullseye</code>: the bullseye of each side the mission declares one for, <code>{ latitude, longitude }</code>; a side with none is absent.</li>
 </ul>
 <p>The enemy's units, zone by zone, are never there: that is the <a href="#intel">intelligence</a> rule.</p>
+<h2 id="site-map">The map on the website<a class="headerlink" href="#site-map" title="Permanent link">&para;</a></h2>
+<p>The campaign map is a page of the website: <a href="https://www.veaf.org/campaign">https://www.veaf.org/campaign</a>.
+The bot's <code>campaign</code> plugin reads <code>persistent.state</code> and <code>persistent.state.b</code> on the server, keeps the most recent one that is whole, and serves its <code>sitac</code> block to the website.
+The website refreshes the map every 30 seconds; it is as fresh as the save (see below).</p>
+<p><strong>Three levels, by website role.</strong>
+The website takes the level from the user's highest campaign role; a visitor with no account, or no role, gets the public view.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Website role</th>
+<th>What is shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visitor</td>
+<td><code>ROLE_CAMPAIGN_MAP</code> (or none)</td>
+<td>zones, front, territory, links, convoys, credits, players, support (tankers and AWACS, with their racetrack), and only the players' side resources</td>
+</tr>
+<tr>
+<td>Advanced pilot</td>
+<td><code>ROLE_CAMPAIGN_ADVANCED</code></td>
+<td>also: the detected units (<code>units</code> with <code>detected</code>) and the supply network (<code>supply</code>) of the players' side</td>
+</tr>
+<tr>
+<td>Game master</td>
+<td><code>ROLE_CAMPAIGN_GAMEMASTER</code></td>
+<td>everything: undetected enemy units, and the resources and supply of both sides</td>
+</tr>
+</tbody>
+</table>
+<p>The filter works twice: the bot gives <code>units</code> and <code>supply</code> only to the levels entitled to them, and the website removes again whatever the user's level does not allow, whatever the bot answered.
+<code>player_side</code> tells the bot and the website which side to talk about in the public and advanced views.</p>
+<p><strong>On the map.</strong></p>
+<ul>
+<li>A click on a unit or a zone opens a panel with its coordinates in degrees, minutes, seconds (cut from <code>lat</code>/<code>lon</code>) and in MGRS, the <code>mgrs</code> string as DCS wrote it, with no conversion.</li>
+<li>The button under the zoom buttons opens the map alone in a new tab.</li>
+<li>Base maps are Satellite, Plan, Relief and, depending on the block's theatre, Olympus; the layers (zones, convoys, players, support, and, for the levels that see them, units and supply) can be ticked.
+  The browser remembers the base map and the unticked layers from one visit to the next.</li>
+<li>A <strong>profile</strong> selector (Public, Advanced pilot, Game master) shows what a lower level sees, up to the user's real level.
+  The page always opens on Public, and the <strong>Personnalisation</strong> menu unticks capability by capability (units, supply, the other side's resources…).
+  A profile grants nothing more: it only filters what the server sent.</li>
+<li>At advanced pilot level, the <strong>Ravitaillement</strong> layer draws each delivery along its <code>route</code>, and the panel lists the routes with their delay, and the deliveries with their mode (<code>convoy</code>, <code>staged</code>, <code>helicopter</code>, <code>timer</code>), phase, cost and time left: these are the <code>supply</code> fields described above, and the rules of the <a href="#network">network</a> (static convoy visible for <code>network.staging_seconds</code>, a factory building rebuilt after at least <code>factory.rebuild_seconds</code>, an attacked zone not supplied).</li>
+</ul>
+<p><strong>For the website administrator.</strong>
+A campaign role is given by hand (Administration, Users) or from Discord: in Administration, Discord roles, one row per Discord role id, mapped to one of the three campaign roles.
+The roles are then granted or removed at login and every hour, from the member's roles on the VEAF Discord server; a linked Discord account is required.
+On the server side, the <code>VEAF-Servers</code> Caddyfile lets <code>/serverapi/campaign/list</code> and <code>/serverapi/campaign/sitac</code> through to the bot.</p>
 <h2 id="dormancy">Sleeping zones<a class="headerlink" href="#dormancy" title="Permanent link">&para;</a></h2>
 <p>Away from the players, a zone has no unit in the world: its garrison is only a line of the save, losses included.
 It comes back exactly as it was:</p>
