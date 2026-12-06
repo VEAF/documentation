@@ -4459,7 +4459,7 @@
 </blockquote>
 <hr />
 <h2 id="objectif">Objectif<a class="headerlink" href="#objectif" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/VEAF/Skynet-IADS">Skynet-IADS</a> (fork VEAF du script d'origine de <a href="https://github.com/walder/Skynet-IADS">walder</a>) est un script communautaire qui pilote les systèmes radar antiaériens afin qu'ils optimisent leur survivabilité et leur léthalité en restant éteints le plus possible. Il simule un IADS (Integrated Air Defence System) dans lequel les EWR (Early Warning Radar) scannent le ciel et communiquent leurs détections aux sites SAM, permettant à ceux-ci de ne s'activer que lorsqu'ils sont en capacité d'engager un contact.</p>
+<p><a href="https://github.com/VEAF/Skynet-IADS">Skynet-IADS</a> (fork VEAF du script d'origine de <a href="https://github.com/walder/Skynet-IADS">walder</a>) est un script communautaire qui pilote les systèmes radar antiaériens afin qu'ils augmentent leurs chances de survie et leur létalité en restant éteints le plus possible. Il simule un IADS (Integrated Air Defence System) dans lequel les EWR (Early Warning Radar) scannent le ciel et communiquent leurs détections aux sites SAM, permettant à ceux-ci de ne s'activer que lorsqu'ils sont en mesure d'engager un contact.</p>
 <p><code>veafSkynetIadsHelper</code> automatise la construction de ces réseaux à partir des groupes présents dans la mission, et fournit des outils pour les surveiller, les contrôler et les lier à des objectifs de mission.</p>
 <hr />
 <h2 id="prérequis">Prérequis<a class="headerlink" href="#prérequis" title="Permanent link">&para;</a></h2>
@@ -4467,7 +4467,7 @@
 <li>Le script Skynet IADS est livré avec VEAF : le build l'injecte lui-même dans le <code>.miz</code> et le charge <strong>avant</strong> <code>veafSkynetIadsHelper</code>, il n'y a rien à télécharger.</li>
 <li>N'en ajoutez pas de copie dans <code>custom_scripts</code> : Skynet serait chargé deux fois.</li>
 <li>Il s'active et se désactive dans le bloc <code>modules:</code> de <code>mission.yaml</code> : <code>SKYNET: true</code> (ou la forme étendue ci-dessous) l'injecte, <code>SKYNET: false</code> le retire de la mission avec le module ; le <code>mission.yaml</code> par défaut le livre à <code>false</code>. Voir <a href="../../../MISSION_YAML_REFERENCE/#third-party-modules">Modules tiers</a>.</li>
-<li>Configurer via <code>mission.yaml</code> (recommandé) ou dans <code>mission-script.lua</code> pour les options avancées non disponibles en YAML</li>
+<li>Configurer via <code>mission.yaml</code> (recommandé) ou dans <code>mission-script.lua</code> pour les options avancées non disponibles en YAML.</li>
 </ul>
 <hr />
 <h2 id="configuration-missionyaml">Configuration (<code>mission.yaml</code>)<a class="headerlink" href="#configuration-missionyaml" title="Permanent link">&para;</a></h2>
@@ -4781,7 +4781,7 @@ pour ce qu'il est.</p>
 </tr>
 </tbody>
 </table>
-<p>Le mode <code>Lenient</code> intégrera un convoi composé de tanks, transports <strong>et</strong> d'une SA-19 d'escorte. Le mode <code>Strict</code> ne l'intégrera pas.</p>
+<p>Le mode <code>Lenient</code> intégrera un convoi composé de chars, de camions <strong>et</strong> d'une SA-19 d'escorte. Le mode <code>Strict</code> ne l'intégrera pas.</p>
 <h3 id="dynamic-spawn">Apparitions en cours de mission — <code>dynamic_spawn</code><a class="headerlink" href="#dynamic-spawn" title="Permanent link">&para;</a></h3>
 <p>Se règle depuis <code>mission.yaml</code> (<code>dynamic_spawn</code>), ou avant <code>initialize</code> avec <code>veafSkynet.DynamicSpawn</code>.</p>
 <table>
@@ -4804,7 +4804,7 @@ pour ce qu'il est.</p>
 </table>
 <p><strong>Ce que ça coûte.</strong> Activé, le module surveille <strong>chaque apparition d'unité</strong> de la mission pour repérer les groupes éligibles. C'est pour cette raison que le réglage est éteint par défaut : à activer quand la mission fait apparaître des SAM en cours de partie (campagne dynamique, script tiers), pas systématiquement.</p>
 <p><strong>Ce que ça règle.</strong> Sans lui, un SAM apparu en cours de mission ne rejoint aucun réseau, et rien ne le dit.</p>
-<p><strong>Les zones de combat n'en ont pas besoin.</strong> Une défense antiaérienne qu'une zone de combat remet sur la carte rejoint le réseau de sa coalition <strong>quel que soit</strong> ce réglage : le contenu qu'un auteur a placé dans une zone n'est pas une apparition que personne n'a demandée. Sans cela, l'appartenance au réseau se jouait sur un hasard d'ordonnancement — l'activation d'une zone et l'enrôlement de démarrage sont programmés à la même seconde, donc une batterie de zone entrait dans le réseau si l'activation passait la première, et n'y revenait jamais après un cycle de la zone. Seuls les éléments qui <strong>restent en place</strong> sont concernés : un convoi qui traverse la zone n'a rien à faire dans un réseau de défense aérienne. Le critère est le même que celui de l'état d'alerte quand aucune balise <code>#alarm=</code> n'est posée — une balise explicite change l'état d'alerte, pas l'appartenance au réseau.</p>
+<p><strong>Les zones de combat n'en ont pas besoin.</strong> Une défense antiaérienne qu'une zone de combat remet sur la carte rejoint le réseau de sa coalition <strong>quel que soit</strong> ce réglage : le contenu qu'un auteur a placé dans une zone n'est pas une apparition que personne n'a demandée. Sans cela, l'appartenance au réseau se jouait sur un hasard d'ordonnancement — l'activation d'une zone et l'intégration au démarrage sont programmées à la même seconde, donc une batterie de zone entrait dans le réseau si l'activation passait la première, et n'y revenait jamais après un cycle de la zone. Seuls les éléments qui <strong>restent en place</strong> sont concernés : un convoi qui traverse la zone n'a rien à faire dans un réseau de défense aérienne. Le critère est le même que celui de l'état d'alerte quand aucune balise <code>#alarm=</code> n'est posée — une balise explicite change l'état d'alerte, pas l'appartenance au réseau.</p>
 <p><strong>Qui décide, groupe par groupe.</strong> L'option <code>skynet</code> d'une commande d'apparition reste maîtresse : <code>skynet false</code> garde le groupe <strong>hors</strong> de tout réseau (c'est ce que portent les raccourcis de convoi), et <code>skynet &lt;nom de réseau&gt;</code> l'envoie dans ce réseau précis plutôt que dans celui de sa coalition. Un groupe qu'aucune commande VEAF n'a déclaré — posé dans l'éditeur, créé par un script tiers — rejoint le réseau de sa coalition : c'est précisément à quoi sert ce réglage.</p>
 <blockquote>
 <p>Les deux chemins d'intégration sont exclusifs : quand le réseau visé intègre les apparitions, c'est lui qui fait le travail ; sinon <code>veafSpawn</code> s'en charge au moment de l'apparition. Un groupe n'est jamais intégré deux fois.</p>
@@ -4848,7 +4848,7 @@ voit à 10 km, le Shilka étant aveugle.</p>
 <blockquote>
 <p>Le point médian est une approximation assumée : un groupe <strong>étiré</strong> sur plusieurs kilomètres — un
 convoi en route — n'a qu'un point, donc sa portée et sa position radio sont fausses de la moitié de
-sa longueur. Nulle pour un groupe à l'arrêt, négligeable devant des portées de 3 à 20 km.</p>
+sa longueur. L'erreur est nulle pour un groupe à l'arrêt, négligeable devant des portées de 3 à 20 km.</p>
 </blockquote>
 <p><strong>Qui voit quoi.</strong> La portée de détection dépend du type d'unité, et chaque unité tire la sienne une
 fois pour la mission, à ±20 % de la valeur du tableau ; le groupe retient la meilleure. Le relief
@@ -4920,8 +4920,8 @@ patrouille amie alimente la défense au sol.</p>
 plus grande poche connectée couvre 5 % d'une carte dispersée — une alerte ne sort jamais du groupe
 qui l'a levée. À 20 km, elle en couvre la totalité sur la plupart des dispositions. C'est pour ça que
 le défaut est à 20 et pas en dessous. Sur une carte dont le contenu est très éparpillé, le réseau
-reste en îlots quelle que soit la portée : c'est la limite honnête de l'idée.</p>
-<p><strong>La vitesse, et pas une période.</strong> Un bond couvre la portée radio, donc exposer les deux permettrait
+reste en îlots quelle que soit la portée : c'est une vraie limite de l'idée.</p>
+<p><strong>La vitesse, et pas une période.</strong> Un bond couvre la portée radio, donc proposer les deux réglages permettrait
 d'élargir la portée et de doubler la vitesse de l'alerte sans s'en rendre compte. La période d'un
 bond est calculée : portée ÷ vitesse, soit 20 s avec les valeurs par défaut. Aux réglages livrés,
 l'alerte traverse un front de 200 km en quatre minutes, contre treize pour un chasseur qui le
@@ -5017,7 +5017,7 @@ pour tout le monde, pour une coalition, ou pour un groupe — et un game master 
 Donc <strong>tous les pilotes de cette coalition voient ces marqueurs</strong>, ce qui sur un réseau rouge offre
 aux pilotes rouges un suivi en direct des avions bleus. À réserver aux tests et aux missions où
 c'est voulu.</p>
-<p>Le réseau vit dans le module Skynet et ne fait rien quand Skynet est éteint : il n'y a pas de mode
+<p>Le réseau fait partie du module Skynet et ne fait rien quand Skynet est éteint : il n'y a pas de mode
 de repli pour les missions sans IADS.</p>
 </blockquote>
 <h4 id="spotter-view-story">Une alerte, du début à la fin<a class="headerlink" href="#spotter-view-story" title="Permanent link">&para;</a></h4>
@@ -5099,7 +5099,7 @@ tour</strong>, donc une ligne de défenses se réveille dans le sens de la pén�
 <p><em>L'avion est sorti de la portée de tir : la batterie s'éteint, son cercle rouge disparaît, et le
 bandeau repasse à <code>On: 0</code>. Le nord est </em><em>redevenu gris</em><em> — il a oublié — pendant que le sud est encore
 bleu.</em></p>
-<p>Quand un guetteur perd l'avion de vue, il n'attend pas que l'information pourrisse : il envoie une
+<p>Quand un guetteur perd l'avion de vue, il n'attend pas que l'information se périme : il envoie une
 <strong>annulation</strong>, qui voyage par le même chemin et à la même vitesse que l'alerte. C'est elle qu'on voit
 ici en train de se propager — le nord est déjà nettoyé, le sud pas encore. Sans ça, une défense
 resterait en alerte sur un avion parti depuis longtemps.</p>
@@ -5148,23 +5148,23 @@ s'appliquent alors, pas celle demandée. Si vous élargissez le rayon, <strong>d
      asked for 20000/15000, Skynet stands at 10000/15000. Check the value in mission.yaml
 </code></pre></div>
 <blockquote>
-<p>Ces quatre réglages sont <strong>globaux aux deux coalitions</strong>. Seul <code>dynamic_spawn</code> est propre à chaque
+<p>Ces quatre réglages sont <strong>communs aux deux coalitions</strong>. Seul <code>dynamic_spawn</code> est propre à chaque
 réseau.</p>
 </blockquote>
 <h3 id="délai-de-démarrage--veafskynetdelayforstartup">Délai de démarrage — <code>veafSkynet.DelayForStartup</code><a class="headerlink" href="#délai-de-démarrage--veafskynetdelayforstartup" title="Permanent link">&para;</a></h3>
-<p>Nombre de secondes à attendre avant d'initialiser les réseaux (défaut : <code>1</code>). À augmenter si d'autres modules initialisent des groupes en retard.</p>
+<p>Nombre de secondes à attendre avant d'initialiser les réseaux (défaut : <code>1</code>). À augmenter si d'autres modules créent leurs groupes tardivement.</p>
 <h3 id="vanished-sites">Balayage des sites disparus — <code>veafSkynet.SecondsBetweenVanishedSitesSweeps</code><a class="headerlink" href="#vanished-sites" title="Permanent link">&para;</a></h3>
 <p>Nombre de secondes entre deux passages de nettoyage des réseaux (défaut : <code>60</code>).</p>
 <p>Un site dont le groupe <strong>quitte la mission sans être détruit</strong> — c'est le cas quand une zone de combat est désactivée et emporte ses défenses aériennes — était conservé dans le réseau jusqu'à la fin de la partie. Il gonflait la page de statut, était parcouru à chaque cycle de détection, et <strong>retenait le nom de son groupe</strong> : le module refuse d'intégrer un groupe que le réseau liste déjà. Le balayage retire ces sites et libère le nom.</p>
 <p>À noter, parce que la nuance compte : libérer le nom ne suffit pas à faire rejoindre le réseau à un groupe qui réapparaît <strong>sous le même nom pendant</strong> l'intervalle de balayage. L'intégration se fait sur l'événement d'apparition, qui est déjà passé et a été refusé ; rien ne la relance ensuite. Ce cas ne concerne pas les zones de combat : elles donnent un nom neuf à chaque réapparition, et surtout elles annoncent elles-mêmes au réseau les défenses qu'elles remettent en place — voir <a href="#dynamic-spawn">Apparitions en cours de mission</a>.</p>
-<p>Les sites que le joueur a <strong>détruits</strong>, eux, restent dans le réseau : ce sont eux que comptent les colonnes <code>Raddest</code> et <code>Destroyed</code> de la page de statut, et c'est la lecture d'une SEAD réussie.</p>
+<p>Les sites que le joueur a <strong>détruits</strong>, eux, restent dans le réseau : ce sont eux que comptent les colonnes <code>Raddest</code> et <code>Destroyed</code> de la page de statut, et c'est là qu'on lit une SEAD réussie.</p>
 <h3 id="radar-range-recheck">Portée radar illisible — <code>veafSkynet.DelayForRangeRecheck</code> / <code>veafSkynet.MaxRangeRechecks</code><a class="headerlink" href="#radar-range-recheck" title="Permanent link">&para;</a></h3>
 <p>Nombre de secondes entre deux lectures de la portée d'un radar (défaut : <code>5</code>), et nombre de lectures tentées (défaut : <code>3</code>). À <code>0</code>, aucune relecture.</p>
 <p>Skynet lit la portée de détection d'un radar <strong>une seule fois</strong>, à l'instant où le site entre dans le réseau. Si DCS ne la donne pas à cet instant précis, elle reste à zéro pour le reste de la mission : le site ne détecte rien, ne s'allume jamais — même quand un avion lui passe dessus — et la page de statut le compte en <code>Raddest</code>, comme si son radar avait été détruit. Un site dans cet état est donc réinterrogé, et sa couverture est refaite dès qu'une lecture aboutit.</p>
 <p>Un site concerné laisse une ligne dans le journal (<code>RADAR RANGE ZERO</code>, puis <code>RADAR RANGE RECOVERED</code> ou <code>RADAR RANGE STILL ZERO</code>), avec le nombre de radars et de rampes du site. Une mission dont tous les sites répondent normalement n'écrit rien.</p>
 <hr />
 <h2 id="centres-de-commandement">Centres de commandement<a class="headerlink" href="#centres-de-commandement" title="Permanent link">&para;</a></h2>
-<p>Dans Skynet, un <strong>Command Center</strong> est une unité ou un statique dont dépend le fonctionnement d'un réseau. Si tous les Command Centers d'un réseau sont détruits, ce réseau bascule en mode autonome (tous les éléments restent allumés en permanence, mais bénéficient toujours des intelligences de Skynet, notamment l'évasion HARM).</p>
+<p>Dans Skynet, un <strong>Command Center</strong> est une unité ou un statique dont dépend le fonctionnement d'un réseau. Si tous les Command Centers d'un réseau sont détruits, ce réseau bascule en mode autonome (tous les éléments restent allumés en permanence, mais bénéficient toujours des comportements intelligents de Skynet, notamment l'évasion HARM).</p>
 <p>Cette mécanique permet de donner des objectifs de mission concrets : détruire le centre de commandement pour désorganiser la défense aérienne.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- Ajouter un Command Center à un réseau (peut être un groupe, une unité ou un statique)</span>
 <span class="nv">veafSkynet</span><span class="p">.</span><span class="nf">addCommandCenterOfCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">RED</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;CommandCenterRed&quot;</span><span class="p">)</span>
@@ -5208,7 +5208,7 @@ réseau.</p>
 <p>Désactiver un réseau <strong>ne touche pas à l'autre</strong> : le réseau bleu garde son état et son intégration des apparitions.</p>
 <hr />
 <h2 id="accéder-aux-réseaux-générés">Accéder aux réseaux générés<a class="headerlink" href="#accéder-aux-réseaux-générés" title="Permanent link">&para;</a></h2>
-<p>Après l'initialisation (qui se fait en différé), on peut accéder aux objets réseaux Skynet via une tâche différée :</p>
+<p>Après l'initialisation (qui se fait en différé), on peut accéder aux objets réseau Skynet via une tâche différée :</p>
 <div class="highlight"><pre><span></span><code><span class="kd">local</span><span class="w"> </span><span class="nv">assignRedIadsTaskId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">nil</span>
 <span class="kd">local</span><span class="w"> </span><span class="nv">myRedIads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">nil</span>
 
@@ -5228,7 +5228,7 @@ réseau.</p>
 </code></pre></div>
 <hr />
 <h2 id="exemple--bascule-en-autonome-contrôlée-par-un-objectif">Exemple — Bascule en autonome contrôlée par un objectif<a class="headerlink" href="#exemple--bascule-en-autonome-contrôlée-par-un-objectif" title="Permanent link">&para;</a></h2>
-<p>Cet exemple crée un Command Center depuis un template, puis expose des fonctions pour activer/désactiver le réseau selon l'évolution de la mission.</p>
+<p>Cet exemple crée un Command Center depuis un template, puis définit des fonctions pour activer/désactiver le réseau selon l'évolution de la mission.</p>
 <div class="highlight"><pre><span></span><code><span class="kd">local</span><span class="w"> </span><span class="kr">function</span><span class="w"> </span><span class="nf">SkynetNetworkEnable</span><span class="p">(</span><span class="nv">iCoalition</span><span class="p">)</span>
 <span class="w">    </span><span class="kd">local</span><span class="w"> </span><span class="nv">veafSkynetNetwork</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">veafSkynet</span><span class="p">.</span><span class="nf">getNetwork</span><span class="p">(</span><span class="nv">veafSkynet</span><span class="p">.</span><span class="py">defaultIADS</span><span class="p">[</span><span class="nb">tostring</span><span class="p">(</span><span class="nv">iCoalition</span><span class="p">)])</span>
 <span class="w">    </span><span class="kd">local</span><span class="w"> </span><span class="nv">iads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">veafSkynetNetwork</span><span class="p">.</span><span class="py">iads</span>

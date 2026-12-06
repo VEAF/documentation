@@ -5083,7 +5083,7 @@
 
 
 <h1 id="référence-cli--veaf-tools">Référence CLI — <code>veaf-tools</code><a class="headerlink" href="#référence-cli--veaf-tools" title="Permanent link">&para;</a></h1>
-<p>Les <strong>44 commandes</strong> de <code>veaf-tools</code>, avec leurs arguments et <strong>toutes</strong> leurs options. C'est une
+<p>Les <strong>45 commandes</strong> de <code>veaf-tools</code>, avec leurs arguments et <strong>toutes</strong> leurs options. C'est une
 page de référence : elle dit ce que chaque commande accepte, pas comment mener une mission de bout
 en bout. Pour cela, lisez le <a href="../mission-maker/GUIDE/">guide du créateur de mission</a>, qui raconte
 l'enchaînement, et la <a href="../PIPELINE_REFERENCE/">référence du pipeline</a>, qui détaille chaque étape du
@@ -5447,8 +5447,7 @@ Une ligne illisible (un fichier coupé par un plantage) est ignorée et comptée
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><span class="p">.</span>
-<span class="n">eaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">combat-log</span> <span class="n">veaf-combat-log</span><span class="p">-</span><span class="n">20261029</span><span class="p">-</span><span class="n">211814</span><span class="p">.</span><span class="n">jsonl</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">combat-log</span> <span class="n">veaf-combat-log</span><span class="p">-</span><span class="n">20261029</span><span class="p">-</span><span class="n">211814</span><span class="p">.</span><span class="n">jsonl</span>
 </code></pre></div>
 <p><em>Alias plat : <code>veaf-tools combat-log</code></em></p>
 <p><strong>Voir aussi</strong> : <a href="../mission-maker/scripts/veafCombatLog/">veafCombatLog</a></p>
@@ -6482,7 +6481,7 @@ veaf-tools<span class="w"> </span>content<span class="w"> </span>pull-aircraft-g
 <p><em>Alias plat : <code>veaf-tools inject-weather</code></em></p>
 <p><strong>Voir aussi</strong> : <a href="../PIPELINE_REFERENCE/">PIPELINE_REFERENCE.md</a></p>
 <h2 id="campagne--veaf-tools-campaign">Campagne — <code>veaf-tools campaign</code><a class="headerlink" href="#campagne--veaf-tools-campaign" title="Permanent link">&para;</a></h2>
-<p>Une <a href="../mission-maker/CAMPAIGN/">campagne multi-missions</a> se mène avec ces quatre commandes, dans l'ordre <code>init</code>, puis <code>next</code> et <code>apply</code> à chaque mission.</p>
+<p>Une <a href="../mission-maker/CAMPAIGN/">campagne multi-missions</a> se mène avec ces cinq commandes, dans l'ordre <code>init</code>, puis <code>next</code> et <code>apply</code> à chaque mission.</p>
 <h3 id="campaign-init"><code>veaf-tools campaign init</code><a class="headerlink" href="#campaign-init" title="Permanent link">&para;</a></h3>
 <p>Démarre une campagne : crée son état à partir de campaign.yaml.</p>
 <table>
@@ -7043,7 +7042,7 @@ veaf-tools<span class="w"> </span>content<span class="w"> </span>pull-aircraft-g
 <li>écrit le catalogue et indique que DCS peut être fermé.</li>
 </ol>
 <p>Les 21 aérodromes du Caucase prennent environ 4 minutes, une combat zone une dizaine de secondes. DCS
-gèle environ 1,5 s à chaque lot, sans conséquence sur une mission que personne ne pilote.</p>
+se fige environ 1,5 s à chaque lot, sans conséquence sur une mission que personne ne pilote.</p>
 <table>
 <thead>
 <tr>
@@ -7552,7 +7551,7 @@ relevée est celle de la carte, demandée à DCS ; s'il ne la donne pas, celle d
 et la commande le dit. <strong>Relief seul</strong> : ni bâtiments, ni pylônes, ni arbres.</p>
 <p>Un théâtre déjà relevé par la VEAF n'a pas besoin de relevé : sa grille est publiée sur GitHub (release <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/releases/tag/terrain-data"><code>terrain-data</code></a>), et veaf-tools la télécharge au premier usage, dans le même dossier.
 Une grille déjà présente — relevée ici ou téléchargée — est utilisée telle quelle.
-Relève un théâtre quand il n'est pas publié, ou pour remplacer une grille téléchargée.</p>
+Relevez un théâtre quand il n'est pas publié, ou pour remplacer une grille téléchargée.</p>
 <table>
 <thead>
 <tr>
@@ -7818,14 +7817,14 @@ Relève un théâtre quand il n'est pas publié, ou pour remplacer une grille t�
 <h3 id="mission-check"><code>veaf-tools dcs mission-check</code><a class="headerlink" href="#mission-check" title="Permanent link">&para;</a></h3>
 <p>Vérifie une mission et écrit une ligne par vérification puis un verdict. Avec la mission construite en argument (le <code>.miz</code> ou son dossier), elle commence par <strong>le vent, sans DCS</strong> ; puis elle vérifie la mission <strong>lancée dans DCS</strong> — la copie écrite par <a href="#mission-check-prepare"><code>mission-check-prepare</code></a>, que vous avez lancée vous-même — par le <a href="#dcs-bridge">bridge VEAF</a> :</p>
 <ul>
-<li><strong>vent</strong> (sans DCS) : à chaque départ des joueurs (terrain d'un slot <code>Client</code>, terrain à slots dynamiques), chaque zone de combat de <code>veaf-config.lua</code> et chaque point de route d'un hélico joueur — regroupés à 5 km —, le vent que DCS simulera, calculé par le <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/whitepapers/dcs-wind-model.fr.md">modèle du vent de DCS</a> depuis le <code>.miz</code>. Chaque vent qu'annoncent les textes du briefing (<code>descriptionText</code>, <code>descriptionBlueTask</code>, <code>descriptionRedTask</code>, et dans le dossier <code>docs/briefing-contenu.md</code> et <code>docs/&lt;mission&gt;_briefing.pptx</code>, en français et en anglais : <code>270/17</code>, <code>270° 17 kt</code>, <code>17 kt from the west</code>, <code>vent du 270 pour 17 nœuds</code>…) est comparé au vent simulé à la couche qu'il nomme — au sol (10 m, aux terrains de départ), « en altitude » (1 000 ft sol à FL100), « basse altitude » (0 à 600 m sol), ou une hauteur en pieds. Une vitesse à plus de <strong>5 kt</strong> de la plage simulée, ou une direction à plus de <strong>30°</strong>, <strong>échoue</strong> ; un vent mentionné sans chiffre est relevé, pas jugé. Les pages de planchette sont dessinées depuis les mêmes textes : vérifier le deck les couvre.
+<li><strong>vent</strong> (sans DCS) : à chaque départ des joueurs (terrain d'un slot <code>Client</code>, terrain à slots dynamiques), chaque zone de combat de <code>veaf-config.lua</code> et chaque point de route d'un hélico joueur — regroupés à 5 km —, le vent que DCS simulera, calculé par le <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/whitepapers/dcs-wind-model.fr.md">modèle du vent de DCS</a> depuis le <code>.miz</code>. Chaque vent qu'annoncent les textes du briefing (<code>descriptionText</code>, <code>descriptionBlueTask</code>, <code>descriptionRedTask</code>, et dans le dossier <code>docs/briefing-contenu.md</code> et <code>docs/&lt;mission&gt;_briefing.pptx</code>, en français et en anglais : <code>270/17</code>, <code>270° 17 kt</code>, <code>17 kt from the west</code>, <code>vent du 270 pour 17 nœuds</code>…) est comparé au vent simulé à la couche qu'il nomme — au sol (10 m, aux terrains de départ), « en altitude » (1 000 ft sol à FL100), « basse altitude » (0 à 600 m sol), ou une hauteur en pieds. Une vitesse à plus de <strong>5 kt</strong> de la plage simulée, ou une direction à plus de <strong>30°</strong>, <strong>échoue</strong> ; un vent mentionné sans chiffre est relevé, pas jugé. Les pages de planchette sont dessinées depuis les mêmes textes : la vérification du deck les couvre.
   Avec un slot hélico, la <strong>règle hélico</strong> — de 0 à 600 m sol, au plus <strong>20 kt</strong>, et pas plus de <strong>15 kt</strong> au-dessus du vent au sol — donne un <strong>avertissement</strong> par endroit : il ne fait pas échouer, sauf si le briefing n'annonce aucun vent au-dessus du sol (les pilotes ne sont pas prévenus). Les avertissements sont comptés à part dans le verdict.
   Sans DCS lancé, le verdict du vent tient seul, et la commande dit que le reste demande le jeu ;</li>
 <li><strong>menus F10</strong> : chaque entrée du menu radio VEAF a un libellé ; une entrée vide est signalée avec son chemin (<code>VEAF &gt; Zones &gt; ∅</code>) ;</li>
 <li><strong>zones et missions de combat</strong> : chacune est activée puis désactivée, ses unités comptées à chaque fois, et elle est <strong>laissée comme elle était</strong> ; une CAP est vérifiée sous chacun de ses noms de variante (<code>&lt;nom&gt;/&lt;niveau&gt;/&lt;échelle&gt;</code>) ; une <em>opération</em> est signalée mais pas basculée (elle entraînerait ses zones) ;</li>
 <li><strong>colonnes</strong> : chaque groupe au sol qui a une route de plus d'un point — de la mission ou tiré par une zone — doit rouler dans les 60 secondes. C'est ce contrôle qui trouve une colonne figée par un tronçon « On Road » sans route à suivre.</li>
 </ul>
-<p>Laissez DCS tourner <strong>sans pause</strong> pendant la vérification : en pause, rien n'apparaît et rien ne roule. Compter quelques minutes (la commande l'annonce). Code de sortie 1 si une vérification échoue.</p>
+<p>Laissez DCS tourner <strong>sans pause</strong> pendant la vérification : en pause, rien n'apparaît et rien ne roule. Comptez quelques minutes (la commande l'annonce). Code de sortie 1 si une vérification échoue.</p>
 <table>
 <thead>
 <tr>
@@ -7874,7 +7873,7 @@ Relève un théâtre quand il n'est pas publié, ou pour remplacer une grille t�
 </code></pre></div>
 <p><em>Alias plat : <code>veaf-tools mission-check</code></em></p>
 <h3 id="recon-photos">Photos de reconnaissance — <code>recon-prepare</code>, <code>recon-plan</code>, <code>recon-shoot</code>, <code>recon-render</code><a class="headerlink" href="#recon-photos" title="Permanent link">&para;</a></h3>
-<p>Quatre commandes, une par étape, parce que vous intervenez entre chacune : elles produisent une photo de reco par objectif, prise <strong>dans DCS</strong> dans l'axe d'engagement prévu, au rendu « photo de reconnaissance » (noir et blanc contrasté, grain, bandeau, rose de cap) avec les cibles entourées <strong>au feutre rouge</strong>. Les unités sont placées là où DCS les a vraiment mises, tirages au hasard des zones compris. Le résultat (JPEG + JSON par prise, et un index <code>recon.json</code>) s'intègre au briefing.</p>
+<p>Quatre commandes, une par étape, parce que vous intervenez entre deux : elles produisent une photo de reco par objectif, prise <strong>dans DCS</strong> dans l'axe d'engagement prévu, au rendu « photo de reconnaissance » (noir et blanc contrasté, grain, bandeau, rose de cap) avec les cibles entourées <strong>au feutre rouge</strong>. Les unités sont placées là où DCS les a vraiment mises, tirages au hasard des zones compris. Le résultat (JPEG + JSON par prise, et un index <code>recon.json</code>) s'intègre au briefing.</p>
 <p>Le déroulé complet :</p>
 <ol>
 <li><code>.\veaf-tools.exe dcs recon-prepare MaMission.miz</code> écrit <code>MaMission_RECON.miz</code> à côté : ciel dégagé, heure choisie, noms de groupes lisibles, et le <a href="#dcs-bridge">bridge VEAF</a> embarqué, par lequel <code>recon-plan</code> et <code>recon-shoot</code> parlent à la mission. La mission d'origine n'est pas touchée. Une mission qui contient la base de spawn sans qu'aucun déclencheur la charge est refusée : ses zones ne feraient rien apparaître.</li>
@@ -8160,7 +8159,7 @@ Pour une zone de combat, <code>recon-shoot</code> désactive toutes les zones ac
 </code></pre></div>
 <h3 id="doctor"><code>veaf-tools doctor</code><a class="headerlink" href="#doctor" title="Permanent link">&para;</a></h3>
 <p>Rassemble les versions, chemins et erreurs récentes qu'un rapport de bug exige : version de l'outil, version de DCS, système, emplacement des journaux. La commande affiche d'abord un tableau lisible, puis un <strong>bloc à coller</strong> tel quel dans un signalement.</p>
-<p>Les chemins Windows contiennent votre nom de compte : le bloc est <strong>caviardé avant d'être affiché</strong> (<code>C:\Users\&lt;user&gt;\…</code>), ainsi que les adresses IP et tout ce qui ressemble à un jeton. Il est donc sûr à publier.</p>
+<p>Les chemins Windows contiennent votre nom de compte : le bloc est <strong>caviardé avant d'être affiché</strong> (<code>C:\Users\&lt;user&gt;\…</code>), ainsi que les adresses IP et tout ce qui ressemble à un jeton. Il peut donc être publié sans risque.</p>
 <table>
 <thead>
 <tr>
@@ -8229,8 +8228,8 @@ Pour une zone de combat, <code>recon-shoot</code> désactive toutes les zones ac
 </table>
 <div class="highlight"><pre><span></span><code>veaf-tools<span class="w"> </span>ask<span class="w"> </span><span class="s2">&quot;comment activer une zone de combat au démarrage ?&quot;</span>
 </code></pre></div>
-<p>L'assistant tourne sur une allocation gratuite partagée avec le chatbot du site : un jour chargé,
-elle peut s'épuiser, et la commande le dit alors clairement. Voir
+<p>L'assistant tourne sur un quota gratuit partagé avec le chatbot du site : un jour chargé,
+il peut s'épuiser, et la commande le dit alors clairement. Voir
 <a href="../SUPPORT/#assistant">l'assistant de documentation</a>.</p>
 <h3 id="ai-setup"><code>veaf-tools ai-setup</code><a class="headerlink" href="#ai-setup" title="Permanent link">&para;</a></h3>
 <p>Branche sur les outils VEAF les assistants IA installés sur ce PC : <strong>Claude Desktop</strong>, <strong>Claude Code</strong>, <strong>Codex</strong> (ChatGPT Desktop), <strong>Antigravity</strong>, <strong>Gemini CLI</strong>, <strong>OpenCode</strong> et <strong>Cherry Studio</strong>.

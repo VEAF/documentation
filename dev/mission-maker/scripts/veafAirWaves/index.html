@@ -2259,7 +2259,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#définition-dune-vague" class="md-nav__link">
+  <a href="#wave-definition" class="md-nav__link">
     <span class="md-ellipsis">
       
         Définition d'une vague
@@ -4091,7 +4091,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#définition-dune-vague" class="md-nav__link">
+  <a href="#wave-definition" class="md-nav__link">
     <span class="md-ellipsis">
       
         Définition d'une vague
@@ -4261,7 +4261,7 @@
 </blockquote>
 <hr />
 <h2 id="objectif">Objectif<a class="headerlink" href="#objectif" title="Permanent link">&para;</a></h2>
-<p>Définit des zones qui font apparaître des vagues récurrentes d'aéronefs IA. Quand le nombre requis de joueurs humains entre dans la zone, la première vague est lancée. À chaque vague détruite, la suivante apparaît (avec des délais optionnels). Supporte la mise à l'échelle selon le nombre de joueurs, la réinitialisation à la mort d'un joueur et des messages radio personnalisés.</p>
+<p>Définit des zones qui font apparaître des vagues récurrentes d'aéronefs IA. Quand le nombre requis de joueurs humains entre dans la zone, la première vague est lancée. À chaque vague détruite, la suivante apparaît (avec des délais optionnels). Gère l'adaptation au nombre de joueurs, la réinitialisation à la mort d'un joueur et des messages radio personnalisés.</p>
 <hr />
 <h2 id="dépendances">Dépendances<a class="headerlink" href="#dépendances" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4452,19 +4452,19 @@ se lit pas.</p>
 <td><code>delay_between_waves</code></td>
 <td>entier</td>
 <td><code>0</code></td>
-<td>Délai inter-vague fixe (surchargé par min/max)</td>
+<td>Délai fixe entre les vagues (remplacé par min/max)</td>
 </tr>
 <tr>
 <td><code>min_seconds_between_waves</code></td>
 <td>entier</td>
 <td>—</td>
-<td>Délai inter-vague aléatoire minimum</td>
+<td>Délai aléatoire minimum entre les vagues</td>
 </tr>
 <tr>
 <td><code>max_seconds_between_waves</code></td>
 <td>entier</td>
 <td>—</td>
-<td>Délai inter-vague aléatoire maximum</td>
+<td>Délai aléatoire maximum entre les vagues</td>
 </tr>
 <tr>
 <td><code>max_altitude_ft</code></td>
@@ -4598,7 +4598,7 @@ se lit pas.</p>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Ce menu n'est pas sécurisé</p>
-<p>Sans <code>radio_menu_restrict_to_group</code>, le sous-menu est posé pour <strong>tous les joueurs</strong>, des deux
+<p>Sans <code>radio_menu_restrict_to_group</code>, le sous-menu est proposé à <strong>tous les joueurs</strong>, des deux
 camps, et ses commandes s'exécutent sans demander de niveau de sécurité. Sur un serveur public,
 n'importe quel pilote peut arrêter ou réinitialiser une zone pendant que d'autres y combattent.
 Réservez-le à un groupe de Mission Master avec <code>radio_menu_restrict_to_group</code> — en sachant que tout
@@ -4658,7 +4658,7 @@ pour que ce pilote doive en plus avoir le niveau de sécurité requis.</p>
 </tr>
 <tr>
 <td><code>:addWave(...)</code></td>
-<td>Ajouter une vague — voir <a href="#définition-dune-vague">Définition d'une vague</a></td>
+<td>Ajouter une vague — voir <a href="#wave-definition">Définition d'une vague</a></td>
 </tr>
 <tr>
 <td><code>:resetWaves()</code></td>
@@ -4698,7 +4698,7 @@ pour que ce pilote doive en plus avoir le niveau de sécurité requis.</p>
 </tr>
 <tr>
 <td><code>:setLinkMinLifePercent(pct)</code></td>
-<td>Santé minimale d'une base liée (0–1, défaut <code>0,9</code>)</td>
+<td>Vie minimale d'une base liée (0–1, défaut <code>0,9</code>)</td>
 </tr>
 <tr>
 <td><code>:setCoalition(side)</code></td>
@@ -4799,7 +4799,7 @@ pour que ce pilote doive en plus avoir le niveau de sécurité requis.</p>
 </tbody>
 </table>
 <hr />
-<h2 id="définition-dune-vague">Définition d'une vague<a class="headerlink" href="#définition-dune-vague" title="Permanent link">&para;</a></h2>
+<h2 id="wave-definition">Définition d'une vague<a class="headerlink" href="#wave-definition" title="Permanent link">&para;</a></h2>
 <p><code>addWave(...)</code> accepte plusieurs formes — de la plus simple à la plus puissante :</p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- Un seul nom de groupe</span>
 <span class="p">:</span><span class="nf">addWave</span><span class="p">(</span><span class="s2">&quot;Bandits Alpha&quot;</span><span class="p">)</span>
@@ -4825,7 +4825,7 @@ pour que ce pilote doive en plus avoir le niveau de sécurité requis.</p>
 <p>Si <code>number</code> dépasse la longueur de la liste, un même groupe peut être tiré plusieurs fois — utile pour faire apparaître plusieurs exemplaires de la même menace.</p>
 <h3 id="bias--pencher-vers-les-variantes-plus-difficiles"><code>bias</code> — pencher vers les variantes plus difficiles<a class="headerlink" href="#bias--pencher-vers-les-variantes-plus-difficiles" title="Permanent link">&para;</a></h3>
 <p><code>bias</code> décale l'index de départ du tirage aléatoire vers la fin de la liste. Un <code>bias</code> de 0 (défaut) tire uniformément dans toute la liste. Un <code>bias</code> de 3 sur une liste de 6 groupes rend les 3 premières entrées moins susceptibles d'être choisies.</p>
-<p>Le motif typique consiste à ordonner les groupes du plus facile au plus difficile — en début de campagne, <code>bias</code> reste à 0, puis vous l'augmentez au fil du temps pour rendre l'opposition progressivement plus dangereuse :</p>
+<p>L'usage typique consiste à ordonner les groupes du plus facile au plus difficile — en début de campagne, <code>bias</code> reste à 0, puis vous l'augmentez au fil du temps pour rendre l'opposition progressivement plus dangereuse :</p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- Un pool de vagues ordonné par difficulté. Ajustez bias= dynamiquement dans des callbacks.</span>
 <span class="p">:</span><span class="nf">addWave</span><span class="p">({</span>
 <span class="w">  </span><span class="nv">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
@@ -4844,7 +4844,7 @@ pour que ce pilote doive en plus avoir le niveau de sécurité requis.</p>
 <span class="p">:</span><span class="nf">addWave</span><span class="p">({</span><span class="w"> </span><span class="nv">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">&quot;Strike Package&quot;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">})</span><span class="w">              </span><span class="c1">-- ...cette vague</span>
 </code></pre></div>
 <h3 id="fighter-group-task">Ce que fait un groupe de chasse<a class="headerlink" href="#fighter-group-task" title="Permanent link">&para;</a></h3>
-<p>Un groupe dont la <strong>tâche</strong> (dans l'éditeur) est <code>CAP</code> ou <code>Intercept</code> reçoit son travail du script quand sa
+<p>Un groupe dont la <strong>tâche</strong> (dans l'éditeur) est <code>CAP</code> ou <code>Intercept</code> reçoit sa mission du script quand sa
 route n'en prévoit pas : s'il ne porte aucune tâche d'engagement des aéronefs (<code>EngageTargets</code> ou
 <code>EngageTargetsInZone</code> avec des cibles <em>Air</em>), il est lancé en <strong>défense de zone</strong> :</p>
 <ul>
@@ -4864,7 +4864,7 @@ sa route.</p>
 <p>Une commande <code>-cap</code> listée dans une vague défend elle aussi la zone des vagues, et non la zone de
 60 NM qu'elle dessine autour de sa propre branche.</p>
 <h3 id="spawn-offset">Commandes VEAF comme groupes<a class="headerlink" href="#spawn-offset" title="Permanent link">&para;</a></h3>
-<p>Au lieu d'un nom de groupe DCS, vous pouvez utiliser n'importe quelle commande de spawn VEAF (la même syntaxe qu'un marqueur de la carte F10). La commande est exécutée à la position d'apparition, ajustable avec un préfixe <code>[latDelta,lonDelta]</code> (en mètres, relatif au centre de la zone).</p>
+<p>Au lieu d'un nom de groupe DCS, vous pouvez utiliser n'importe quelle commande de spawn VEAF (la même syntaxe qu'un marqueur de la carte F10). La commande est exécutée à la position d'apparition, ajustable avec un préfixe <code>[latDelta,lonDelta]</code> (en mètres, par rapport au centre de la zone).</p>
 <p>Le <strong>premier</strong> nombre déplace l'apparition sur l'axe nord-sud, le <strong>second</strong> sur l'axe est-ouest. Les deux sont positifs vers le nord et vers l'est :</p>
 <div class="highlight"><pre><span></span><code><span class="p">:</span><span class="nf">addWave</span><span class="p">({</span>
 <span class="w">  </span><span class="nv">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
@@ -4877,7 +4877,7 @@ sa route.</p>
 <p class="admonition-title">Changement de comportement</p>
 <p>Jusqu'à la correction de ce défaut, les deux nombres étaient appliqués aux mauvais axes : le premier déplaçait l'apparition vers l'<strong>est</strong> et le second vers le <strong>sud</strong>, quels que soient leurs noms. Si votre mission utilise un décalage non nul — par ce préfixe ou par <code>setRespawnDefaultOffset</code> —, son point d'apparition change lors de la mise à jour qui apporte ce correctif, et un décalage que vous aviez réglé à l'œil sur l'ancien comportement doit être réécrit tel qu'il se lit.</p>
 </div>
-<p>Cela permet de monter facilement des menaces étagées venant de directions différentes, sans pré-placer de groupes dans l'éditeur de mission DCS.</p>
+<p>Cela permet de monter facilement des menaces étagées venant de directions différentes, sans placer de groupes à l'avance dans l'éditeur de mission DCS.</p>
 <hr />
 <h2 id="exemples">Exemples<a class="headerlink" href="#exemples" title="Permanent link">&para;</a></h2>
 <h3 id="zone-dinterception-basique-à-trois-vagues">Zone d'interception basique à trois vagues<a class="headerlink" href="#zone-dinterception-basique-à-trois-vagues" title="Permanent link">&para;</a></h3>
@@ -4950,7 +4950,7 @@ sa route.</p>
 </code></pre></div>
 <hr />
 <h2 id="cycle-de-vie-de-la-zone-machine-détats">Cycle de vie de la zone (machine d'états)<a class="headerlink" href="#cycle-de-vie-de-la-zone-machine-détats" title="Permanent link">&para;</a></h2>
-<p>Chaque <code>AirWaveZone</code> progresse à travers un ensemble d'états nommés. Les connaître aide à lire les logs ou à écrire des callbacks.</p>
+<p>Chaque <code>AirWaveZone</code> passe par une série d'états nommés. Les connaître aide à lire les logs ou à écrire des callbacks.</p>
 <div class="highlight"><pre><span></span><code>STOP ──start()──► READY
                     │  joueur(s) entrent dans la zone
                     ▼
@@ -4991,7 +4991,7 @@ sa route.</p>
 </tr>
 <tr>
 <td><code>NEXTWAVE</code></td>
-<td>État de routage transitoire : décide immédiatement entre <code>OVER</code> et <code>WAITING_FOR_NEXTWAVE</code>.</td>
+<td>État d'aiguillage transitoire : décide immédiatement entre <code>OVER</code> et <code>WAITING_FOR_NEXTWAVE</code>.</td>
 </tr>
 <tr>
 <td><code>WAITING_FOR_NEXTWAVE</code></td>

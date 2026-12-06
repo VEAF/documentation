@@ -84,7 +84,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#harnais-de-fumée--vérifier-veaf-dans-un-vrai-dcs" class="md-skip">
+        <a href="#smoke-tests--vérifier-veaf-dans-un-vrai-dcs" class="md-skip">
           Aller au contenu
         </a>
       
@@ -3876,13 +3876,13 @@
   
 
 
-<h1 id="harnais-de-fumée--vérifier-veaf-dans-un-vrai-dcs">Harnais de fumée — vérifier VEAF dans un vrai DCS<a class="headerlink" href="#harnais-de-fumée--vérifier-veaf-dans-un-vrai-dcs" title="Permanent link">&para;</a></h1>
-<p><code>poetry run test-lua</code> tourne contre <code>test/lua/dcs_mocks.lua</code>, un DCS que <strong>nous avons écrit</strong>. Il ne
+<h1 id="smoke-tests--vérifier-veaf-dans-un-vrai-dcs">Smoke tests — vérifier VEAF dans un vrai DCS<a class="headerlink" href="#smoke-tests--vérifier-veaf-dans-un-vrai-dcs" title="Permanent link">&para;</a></h1>
+<p><code>poetry run test-lua</code> tourne sur <code>test/lua/dcs_mocks.lua</code>, un DCS que <strong>nous avons écrit</strong>. Il ne
 peut donc confirmer que ce que nous croyions déjà. Tout ce qui le dépasse finissait dans une file
 d'attente : quelqu'un devait piloter.</p>
 <p>Ce harnais exécute des assertions <strong>à l'intérieur d'un DCS qui tourne</strong>, sans personne devant.</p>
 <h2 id="ce-quil-ne-sera-jamais">Ce qu'il ne sera jamais<a class="headerlink" href="#ce-quil-ne-sera-jamais" title="Permanent link">&para;</a></h2>
-<p><strong>Une porte CI.</strong> Les runners GitHub n'ont ni DCS, ni licence, ni GPU. C'est un outil <strong>local</strong>, lancé
+<p><strong>Un contrôle bloquant de la CI.</strong> Les runners GitHub n'ont ni DCS, ni licence, ni GPU. C'est un outil <strong>local</strong>, lancé
 par qui possède une installation.</p>
 <h2 id="prérequis">Prérequis<a class="headerlink" href="#prérequis" title="Permanent link">&para;</a></h2>
 <ol>
@@ -3918,7 +3918,7 @@ qui vaut le détour :</p>
   bien les événements ».</li>
 <li>À <strong><code>(-50000, -50000)</code></strong>, au-dessus de l'eau, <strong>DCS perd silencieusement les événements de mort.</strong></li>
 </ul>
-<p>Un harnais qui poserait ses unités de test « quelque part de vide » verrait les kills ne pas remonter
+<p>Un harnais qui poserait ses unités de test « quelque part de vide » verrait les événements de mort ne pas remonter
 et conclurait que le code est cassé. C'est une journée perdue sur un non-bug, et ça ne se déduit pas.</p>
 <blockquote>
 <p>⚠️ <strong>Ces coordonnées ne sont pas encore vérifiées ici.</strong> Elles viennent de leur dépôt, et ce dépôt a
@@ -3964,13 +3964,13 @@ personne n'osera supprimer.</p>
 </table>
 <p>Corollaire pratique : <strong>taguez</strong> vos valeurs (<code>count:10</code> plutôt que <code>10</code>, un mot plutôt qu'un booléen),
 pour que « j'ai demandé, il n'y a rien » (<code>count:0</code>) reste distinct de « la réponse a été détruite »
-(<code>''</code>). Un test balaie toutes les vérifications contre <code>''</code> : une attente que <code>''</code> satisfait est une
+(<code>''</code>). Un test confronte toutes les vérifications à <code>''</code> : une attente que <code>''</code> satisfait est une
 attente incapable de distinguer un succès d'une valeur perdue.</p>
 <p>Un piège à connaître : les extraits renvoient des <strong>sentinelles</strong> (<code>veaf-absent</code>, <code>no-singleton</code>,
-<code>not-a-table</code>, <code>raised: …</code>) plutôt que de lever, pour qu'un prérequis manquant soit lisible. Ce sont
+<code>not-a-table</code>, <code>raised: …</code>) plutôt que de lever une erreur, pour qu'un prérequis manquant soit lisible. Ce sont
 des chaînes <strong>non vides, donc vraies</strong> — une attente écrite avec un simple test de vérité passe donc
-exactement dans le cas qu'elle devait attraper. Un test balaie toutes les vérifications contre toutes
-les sentinelles, et contre la forme d'une erreur Lua (<code>:1: attempt to …</code>), que <code>net.dostring_in</code> rend
+exactement dans le cas qu'elle devait détecter. Un test confronte toutes les vérifications à toutes
+les sentinelles, et à la forme d'une erreur Lua (<code>:1: attempt to …</code>), que <code>net.dostring_in</code> rend
 comme un résultat ordinaire.</p>
 <h2 id="csar-over-water">Les vérifications CSAR sur l'eau<a class="headerlink" href="#csar-over-water" title="Permanent link">&para;</a></h2>
 <p><code>csar-avoids-water-open-sea</code> et <code>csar-avoids-water-coast</code> répondent à
@@ -3980,8 +3980,8 @@ relire la position, demander ce qu'il y a dessous.</p>
 <p>Les deux vérifications posent des questions différentes, et c'est le but :</p>
 <ul>
 <li><strong>en haute mer</strong> — le cas signalé ;</li>
-<li><strong>près d'une côte</strong> — le cas intéressant. <code>FEAT-SCENERY-AWARE-SPAWN</code> a doté <code>veaf.findSpawnPoint</code> de
-  la conscience du terrain ; la vraie question est de savoir si CSAR passe par là. Un succès au large
+<li><strong>près d'une côte</strong> — le cas intéressant. <code>FEAT-SCENERY-AWARE-SPAWN</code> a appris à <code>veaf.findSpawnPoint</code>
+  à tenir compte du terrain ; la vraie question est de savoir si CSAR passe par là. Un succès au large
   avec un échec près de la côte signifierait que CSAR a son propre chemin de placement.</li>
 </ul>
 <p>Aucune coordonnée n'est écrite en dur : la vérification s'ancre sur le premier aérodrome et balaye

@@ -1735,10 +1735,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-extraire-le-miz-vanilla-puis-builder" class="md-nav__link">
+  <a href="#3-extraire-le-miz-vanilla-puis-construire" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Extraire le .miz vanilla puis builder
+        3. Extraire le .miz vanilla puis construire
       
     </span>
   </a>
@@ -4293,10 +4293,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-extraire-le-miz-vanilla-puis-builder" class="md-nav__link">
+  <a href="#3-extraire-le-miz-vanilla-puis-construire" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Extraire le .miz vanilla puis builder
+        3. Extraire le .miz vanilla puis construire
       
     </span>
   </a>
@@ -4557,7 +4557,7 @@
 <li>Installez <code>veaf-tools-updater.exe</code> — téléchargez depuis la <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/releases/tag/published-latest">dernière release GitHub</a></li>
 </ol>
 <blockquote>
-<p><strong>Sécurité Windows :</strong> Windows peut bloquer les fichiers <code>.exe</code> téléchargés depuis Internet. Si le fichier ne s'exécute pas, cliquez droit dessus → <strong>Propriétés</strong> → onglet <strong>Général</strong> → cochez <strong>Débloquer</strong> en bas de la fenêtre → <strong>OK</strong>.</p>
+<p><strong>Sécurité Windows :</strong> Windows peut bloquer les fichiers <code>.exe</code> téléchargés depuis Internet. Si le fichier ne s'exécute pas, faites un clic droit dessus → <strong>Propriétés</strong> → onglet <strong>Général</strong> → cochez <strong>Débloquer</strong> en bas de la fenêtre → <strong>OK</strong>.</p>
 </blockquote>
 <ol>
 <li>Exécutez l'updater une fois pour installer <code>veaf-tools.exe</code> et tous les scripts VEAF :</li>
@@ -4627,7 +4627,7 @@ le dossier courant — exprès. <code>cmd.exe</code> accepte les deux formes, do
 </tr>
 <tr>
 <td><strong>Pattern d'init des modules</strong></td>
-<td>Appels nus <code>veafXxx.initialize()</code></td>
+<td>Appels directs <code>veafXxx.initialize()</code></td>
 <td>Auto-généré dans <code>veaf-config.lua</code> par <code>veaf-tools mission build</code> ; aucun appel <code>initialize()</code> manuel nécessaire</td>
 </tr>
 <tr>
@@ -4674,7 +4674,7 @@ le dossier courant — exprès. <code>cmd.exe</code> accepte les deux formes, do
 </code></pre></div>
 <p>Cette commande unique gère tout en une seule passe :</p>
 <ul>
-<li><strong>Migration de <code>missionConfig.lua</code></strong> — commente les appels <code>doFile()</code> qui chargent les scripts VEAF (le builder les injecte automatiquement), enveloppe les appels nus <code>veafXxx.initialize()</code> dans des gardes <code>if veafXxx then … end</code>.</li>
+<li><strong>Migration de <code>missionConfig.lua</code></strong> — commente les appels <code>doFile()</code> qui chargent les scripts VEAF (le builder les injecte automatiquement), entoure les appels directs <code>veafXxx.initialize()</code> de gardes <code>if veafXxx then … end</code>.</li>
 <li><strong>Conversion des configs pipeline</strong> — convertit les fichiers de config v5 (préréglages radio, waypoints, météo, groupes d'aéronefs) du format Lua vers le YAML v6.</li>
 <li><strong>Génération de <code>mission.yaml</code></strong> — crée <code>mission.yaml</code> avec les sections <code>modules:</code> et <code>pipeline:</code> correctes.</li>
 <li><strong>Promotion de <code>src/mission/</code> en v6</strong> — réécrit le <code>.miz</code> éclaté (<code>src/mission/</code>) au format v6 : un build de base migre les triggers v5 hérités <strong>sur disque</strong>, après avoir sauvegardé l'original dans <code>backup_v5/src/mission/</code>. Activé par défaut ; tout le contenu de l'éditeur (groupes, routes, unités) est préservé — seule la couche de triggers v5 hérités est purgée. Utilisez <code>--no-promote</code> pour l'ignorer.</li>
@@ -4695,11 +4695,11 @@ Le rapport liste ces lignes dans « Comportement gardé de la v5 » : mettez-en 
 </code></pre></div>
 <p>Les anciens triggers DCS <code>DO SCRIPT FILE</code> sont supprimés automatiquement par <code>veaf-tools mission build</code> à l'étape suivante — aucune action manuelle requise.</p>
 <blockquote>
-<p><strong>Promotion de <code>src/mission/</code> en v6 (activée par défaut)</strong> : <code>convert-v5</code> termine en réécrivant <code>src/mission/</code> au format v6 (build de base + extraction), ce qui rend la bascule v6 définitive et évite de re-migrer les triggers v5 à chaque build. L'original est sauvegardé dans <code>backup_v5/src/mission/</code>. Si vous préférez d'abord vérifier les configs générées et builder vous-même, désactivez l'étape avec <code>--no-promote</code> ; vous pourrez relancer <code>convert-v5</code> plus tard pour promouvoir.</p>
+<p><strong>Promotion de <code>src/mission/</code> en v6 (activée par défaut)</strong> : <code>convert-v5</code> termine en réécrivant <code>src/mission/</code> au format v6 (build de base + extraction), ce qui rend la bascule v6 définitive et évite de re-migrer les triggers v5 à chaque build. L'original est sauvegardé dans <code>backup_v5/src/mission/</code>. Si vous préférez d'abord vérifier les configs générées et construire vous-même, désactivez l'étape avec <code>--no-promote</code> ; vous pourrez relancer <code>convert-v5</code> plus tard pour promouvoir.</p>
 <p><strong>Si vous n'avez besoin de migrer que <code>missionConfig.lua</code></strong> sans convertir les fichiers pipeline, utilisez <code>.\veaf-tools.exe convert migrate-config src\scripts\missionConfig.lua</code> directement.</p>
 </blockquote>
 <h4 id="4-vérifier-les-patterns-v5-supprimés">4. Vérifier les patterns v5 supprimés<a class="headerlink" href="#4-vérifier-les-patterns-v5-supprimés" title="Permanent link">&para;</a></h4>
-<p>Ce que devient chaque construction v5 — certaines ont été renommées, d'autres sont inchangées et n'ont donc rien à migrer :</p>
+<p>Ce que devient chaque élément de la v5 — certains ont été renommés, d'autres sont inchangées et n'ont donc rien à migrer :</p>
 <table>
 <thead>
 <tr>
@@ -4778,7 +4778,7 @@ Le rapport liste ces lignes dans « Comportement gardé de la v5 » : mettez-en 
 <h4 id="2-installer-veaf-mct-v6_1">2. Installer VEAF MCT v6<a class="headerlink" href="#2-installer-veaf-mct-v6_1" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools-updater</span><span class="p">.</span><span class="n">exe</span>
 </code></pre></div>
-<h4 id="3-extraire-le-miz-vanilla-puis-builder">3. Extraire le .miz vanilla puis builder<a class="headerlink" href="#3-extraire-le-miz-vanilla-puis-builder" title="Permanent link">&para;</a></h4>
+<h4 id="3-extraire-le-miz-vanilla-puis-construire">3. Extraire le .miz vanilla puis construire<a class="headerlink" href="#3-extraire-le-miz-vanilla-puis-construire" title="Permanent link">&para;</a></h4>
 <p>Extrayez votre <code>.miz</code> vanilla dans le dossier source, puis lancez le build qui injecte les scripts VEAF MCT et reconstruit un nouveau <code>.miz</code> :</p>
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">extract</span> <span class="s2">&quot;C:\chemin\vers\vanilla.miz&quot;</span> <span class="p">.</span>
 <span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span>
@@ -4809,7 +4809,7 @@ Le rapport liste ces lignes dans « Comportement gardé de la v5 » : mettez-en 
 <span class="w">  </span><span class="c1"># Décommenter pour activer les missions CAS :</span>
 <span class="w">  </span><span class="c1"># CASMISSION:</span>
 <span class="w">  </span><span class="c1">#   enabled: true</span>
-<span class="w">  </span><span class="c1"># Décommenter pour activer les opérations carrier :</span>
+<span class="w">  </span><span class="c1"># Décommenter pour activer les opérations de porte-avions :</span>
 <span class="w">  </span><span class="c1"># CARRIER:</span>
 <span class="w">  </span><span class="c1">#   enabled: true</span>
 </code></pre></div>
@@ -4822,7 +4822,7 @@ Le rapport liste ces lignes dans « Comportement gardé de la v5 » : mettez-en 
 - Répondre aux commandes de marqueurs sur la carte F10</p>
 <p>Vos triggers personnalisés, statiques et groupes sont intacts.</p>
 <h4 id="7-tester-et-itérer">7. Tester et itérer<a class="headerlink" href="#7-tester-et-itérer" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span class="c"># Rebuilder après chaque changement de config</span>
+<div class="highlight"><pre><span></span><code><span class="c"># Reconstruire après chaque changement de config</span>
 <span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span>
 </code></pre></div>
 <p>Chaque build produit un fichier <code>.miz</code> daté (ex. <code>mission_20260516.miz</code>). Ouvrez-le dans DCS et testez.</p>
@@ -4914,7 +4914,7 @@ ce qu'il attendait.</p>
 <ul>
 <li><a href="../GUIDE/">Guide du créateur de missions</a> — workflow général de création de missions</li>
 <li><a href="../scripts/">Référence des scripts</a> — tous les modules disponibles</li>
-<li><a href="../../CLI_REFERENCE/">Référence CLI</a> — les 37 commandes de <code>veaf-tools</code>, arguments et options</li>
+<li><a href="../../CLI_REFERENCE/">Référence CLI</a> — les 45 commandes de <code>veaf-tools</code>, arguments et options</li>
 </ul>
 
 

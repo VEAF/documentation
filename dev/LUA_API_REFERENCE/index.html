@@ -12217,8 +12217,8 @@
 <li><a href="#veaflua">veaf.lua</a> — Utilitaires de base et logger</li>
 <li><a href="#veafeventhandlerlua">veafEventHandler.lua</a> — Gestion des événements</li>
 <li><a href="#veafmarkerslua">veafMarkers.lua</a> — Système de marqueurs carte</li>
-<li><a href="#veafcommandslua">veafCommands.lua</a> — Dispatching central des commandes</li>
-<li><a href="#veafinterpreterlua">veafInterpreter.lua</a> — Parsing de commandes</li>
+<li><a href="#veafcommandslua">veafCommands.lua</a> — Aiguillage central des commandes</li>
+<li><a href="#veafinterpreterlua">veafInterpreter.lua</a> — Analyse des commandes</li>
 <li><a href="#gestion-des-unités-et-groupes">Gestion des unités et groupes</a></li>
 <li><a href="#veafspawnparserlua">veafSpawnParser.lua</a> — Parseur de commandes spawn</li>
 <li><a href="#veafspawnlua">veafSpawn.lua</a> — Spawn dynamique</li>
@@ -12248,7 +12248,7 @@
 <li><strong>33+ modules Lua</strong> fournissant des fonctionnalités runtime</li>
 <li><strong>Architecture événementielle</strong> utilisant le système d'événements DCS World</li>
 <li><strong>Conception modulaire</strong> permettant une utilisation sélective des modules</li>
-<li><strong>Logging extensif</strong> avec niveaux configurables</li>
+<li><strong>Logs détaillés</strong> avec niveaux configurables</li>
 <li><strong>Système de sécurité</strong> pour un accès contrôlé</li>
 <li><strong>Intégration menus radio</strong> via le menu F10</li>
 <li><strong>Commandes par marqueur</strong> via les marqueurs carte</li>
@@ -12274,7 +12274,7 @@
 <p class="admonition-title"><code>coalition.side</code> vaut RED=1, BLUE=2</p>
 <div class="highlight"><pre><span></span><code><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">NEUTRAL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nv">RED</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nv">BLUE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>Une inversion de ces valeurs n'est attrapée par rien : du code écrit d'après un mauvais
+<p>Une inversion de ces valeurs n'est détectée par aucun contrôle : du code écrit d'après un mauvais
 tableau compile, s'exécute, et vise silencieusement <strong>le camp adverse</strong>.</p>
 </div>
 <p><strong>Valeurs de retour :</strong></p>
@@ -12354,7 +12354,7 @@ tableau compile, s'exécute, et vise silencieusement <strong>le camp adverse</st
 <h2 id="infrastructure-de-base">Infrastructure de base<a class="headerlink" href="#infrastructure-de-base" title="Permanent link">&para;</a></h2>
 <h3 id="veaflua">veaf.lua<a class="headerlink" href="#veaflua" title="Permanent link">&para;</a></h3>
 <p><strong>Module ID :</strong> <code>VEAF</code></p>
-<p><strong>Objectif :</strong> Bibliothèque racine fournissant les utilitaires de base, constantes et système de logger</p>
+<p><strong>Objectif :</strong> Bibliothèque racine : fonctions d'usage général, constantes et logger</p>
 <h4 id="constantes">Constantes<a class="headerlink" href="#constantes" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="nv">veaf</span><span class="p">.</span><span class="py">BuildVersion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;6.7.x+&lt;sha&gt;&quot;</span><span class="w">  </span><span class="c1">-- stamp de build (version package + sha git) injecté au build ; &quot;dev&quot; hors build</span>
 <span class="nv">veaf</span><span class="p">.</span><span class="py">Development</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="w">  </span><span class="c1">-- Activer les fonctionnalités de développement</span>
@@ -12542,7 +12542,7 @@ tableau compile, s'exécute, et vise silencieusement <strong>le camp adverse</st
 <h5 id="veaffindspawnpointvec3-radius-saferadius"><code>veaf.findSpawnPoint(vec3, radius, safeRadius)</code><a class="headerlink" href="#veaffindspawnpointvec3-radius-saferadius" title="Permanent link">&para;</a></h5>
 <p>Cherche un point d'apparition au sol acceptable près d'un centre. Là où <code>placePointOnLand</code>
 déplace un point <strong>verticalement</strong>, celle-ci en <strong>cherche</strong> un.</p>
-<p>La recherche dégrade en trois paliers bornés :</p>
+<p>La recherche se dégrade en trois paliers bornés :</p>
 <ol>
 <li><strong>Tous les critères, dégagement du décor inclus</strong> — via le singleton DCS <code>Disposition</code>, qui
    rend des points à l'écart des bâtiments et des forêts.</li>
@@ -12564,7 +12564,7 @@ déplace un point <strong>verticalement</strong>, celle-ci en <strong>cherche</s
 </ul>
 <blockquote>
 <p><strong>Note :</strong> <code>Disposition</code> est une API DCS <strong>native mais non documentée</strong>, absente de
-<code>dcs-world-schema</code>. L'appel est gardé et protégé par <code>pcall</code> : si le singleton est absent de
+<code>dcs-world-schema</code>. L'appel est précédé d'un test et protégé par <code>pcall</code> : si le singleton est absent de
 cette version de DCS ou de cette carte, la recherche passe au palier 2 au lieu d'échouer.</p>
 </blockquote>
 <h5 id="veafunitssettlegroupunits-honourdeclaredposition"><code>veafUnits.settleGroup(units, honourDeclaredPosition)</code><a class="headerlink" href="#veafunitssettlegroupunits-honourdeclaredposition" title="Permanent link">&para;</a></h5>
@@ -12637,10 +12637,10 @@ convoi ; un appelant qui a posé <code>honourDeclaredPosition</code> ; une missi
 <p>Parse une latitude/longitude depuis une chaîne.</p>
 <p><strong>Paramètres :</strong></p>
 <ul>
-<li><code>value</code> (string) — Chaîne Lat/Lon (plusieurs formats supportés)</li>
+<li><code>value</code> (string) — Chaîne Lat/Lon (plusieurs formats acceptés)</li>
 </ul>
 <p><strong>Retourne :</strong> <code>table</code> — <code>{lat=number, lon=number}</code> ou nil</p>
-<p><strong>Formats supportés :</strong></p>
+<p><strong>Formats acceptés :</strong></p>
 <ul>
 <li>DMS : <code>N 43°15'30" E 005°45'20"</code></li>
 <li>Décimal : <code>43.258333, 5.755556</code></li>
@@ -12684,7 +12684,7 @@ convoi ; un appelant qui a posé <code>honourDeclaredPosition</code> ; une missi
 </ul>
 <p><strong>Retourne :</strong> <code>vec3</code> — Position moyenne ou nil</p>
 <h5 id="veafmovegroupatgroupname-leadunitname-heading-speed-timeinseconds-endposition-pmiddlepointdistance"><code>veaf.moveGroupAt(groupName, leadUnitName, heading, speed, timeInSeconds, endPosition, pMiddlePointDistance)</code><a class="headerlink" href="#veafmovegroupatgroupname-leadunitname-heading-speed-timeinseconds-endposition-pmiddlepointdistance" title="Permanent link">&para;</a></h5>
-<p>Déplace un groupe dans une direction et à une vitesse spécifiques.</p>
+<p>Déplace un groupe dans une direction et à une vitesse données.</p>
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>groupName</code> (string) — Groupe à déplacer</li>
@@ -12715,7 +12715,7 @@ convoi ; un appelant qui a posé <code>honourDeclaredPosition</code> ; une missi
 <li><code>disperseTime</code> (number, optionnel) — Temps de dispersion en secondes</li>
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
-<p><strong>Description :</strong> Met le groupe en état prêt au combat, disperse optionnellement les unités.</p>
+<p><strong>Description :</strong> Met le groupe en état prêt au combat et, si demandé, disperse les unités.</p>
 <h5 id="veafgetgroupsofcoalitioncoa"><code>veaf.getGroupsOfCoalition(coa)</code><a class="headerlink" href="#veafgetgroupsofcoalitioncoa" title="Permanent link">&para;</a></h5>
 <p>Obtient tous les groupes d'une coalition.</p>
 <p><strong>Paramètres :</strong></p>
@@ -12835,7 +12835,7 @@ convoi ; un appelant qui a posé <code>honourDeclaredPosition</code> ; une missi
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>carrierGroupName</code> (string) — Nom du groupe porte-avions</li>
-<li><code>carrierUnitName</code> (string, optionnel) — Nom d'unité spécifique</li>
+<li><code>carrierUnitName</code> (string, optionnel) — Nom d'une unité précise</li>
 </ul>
 <p><strong>Retourne :</strong> <code>table</code> — Données ATC</p>
 <p><strong>Structure de données ATC :</strong>
@@ -13096,14 +13096,14 @@ rejeter : un mission maker qui saisit une valeur absurde obtient la borne, pas u
 <p><strong>Retourne :</strong> <code>number</code></p>
 <h4 id="fonctions-de-contrôle-de-mission">Fonctions de contrôle de mission<a class="headerlink" href="#fonctions-de-contrôle-de-mission" title="Permanent link">&para;</a></h4>
 <h5 id="veafendmissionatendtimehour-endtimeminute-checkintervalinseconds-checkmessage-"><code>veaf.endMissionAt(endTimeHour, endTimeMinute, checkIntervalInSeconds, checkMessage, ...)</code><a class="headerlink" href="#veafendmissionatendtimehour-endtimeminute-checkintervalinseconds-checkmessage-" title="Permanent link">&para;</a></h5>
-<p>Planifie la fin de mission à une heure spécifique.</p>
+<p>Planifie la fin de mission à une heure précise.</p>
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>endTimeHour</code> (number) — Heure (0-23)</li>
 <li><code>endTimeMinute</code> (number) — Minute (0-59)</li>
 <li><code>checkIntervalInSeconds</code> (number) — Fréquence de vérification</li>
 <li><code>checkMessage</code> (string, optionnel) — Message à afficher</li>
-<li>Paramètres additionnels pour le formatage du message</li>
+<li>Paramètres supplémentaires pour le formatage du message</li>
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
 <p><strong>Exemple :</strong>
@@ -13637,7 +13637,7 @@ Le dispatcher central (<code>veafCommands.dispatchMarker</code>) gère automatiq
 </ul>
 <p><strong>Retourne :</strong> <code>boolean</code> — true si un handler a consommé la commande</p>
 <h5 id="veafcommandsdispatchmarkereventpos-event"><code>veafCommands.dispatchMarker(eventPos, event)</code><a class="headerlink" href="#veafcommandsdispatchmarkereventpos-event" title="Permanent link">&para;</a></h5>
-<p>Gère un événement de modification de marqueur. Inverse la coalition (les événements marqueur rapportent le côté du poseur, pas celui de la cible), appelle tous les handlers enregistrés par ordre de priorité, et supprime le marqueur en cas de succès.</p>
+<p>Gère un événement de modification de marqueur. Inverse la coalition (les événements marqueur rapportent le camp du poseur, pas celui de la cible), appelle tous les handlers enregistrés par ordre de priorité, et supprime le marqueur en cas de succès.</p>
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>eventPos</code> (vec3) — Position du marqueur</li>
@@ -13892,7 +13892,7 @@ Le dispatcher central (<code>veafCommands.dispatchMarker</code>) gère automatiq
 <li><code>code</code> (number, optionnel) — Code laser/TACAN</li>
 <li><code>freq</code> (number, optionnel) — Fréquence radio</li>
 <li><code>mod</code> (string, optionnel) — Modulation radio</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 <li><code>hiddenOnMFD</code> (boolean, optionnel) — Masquer du MFD</li>
 </ul>
 <p><strong>Retourne :</strong> <code>table</code> — Info du groupe spawné</p>
@@ -13920,7 +13920,7 @@ Le dispatcher central (<code>veafCommands.dispatchMarker</code>) gère automatiq
 <li><code>hdg</code> (number, optionnel) — Cap</li>
 <li><code>spacing</code> (number, optionnel) — Espacement des unités</li>
 <li><code>groupName</code> (string, optionnel) — Nom de groupe forcé</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 <li><code>hasDest</code> (vec3, optionnel) — Destination de déplacement</li>
 <li><code>hiddenOnMFD</code> (boolean, optionnel) — Masquer du MFD</li>
 </ul>
@@ -13944,7 +13944,7 @@ Le dispatcher central (<code>veafCommands.dispatchMarker</code>) gère automatiq
 <li><code>defense</code> (number) — Niveau de défense 0-5</li>
 <li><code>armor</code> (number) — Niveau de blindage 0-5</li>
 <li><code>size</code> (number) — Taille 0-5 (affecte le nombre d'unités)</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 <li><code>hiddenOnMFD</code> (boolean, optionnel) — Masquer du MFD</li>
 </ul>
 <p><strong>Retourne :</strong> <code>table</code> — Info du groupe</p>
@@ -13994,7 +13994,7 @@ Le dispatcher central (<code>veafCommands.dispatchMarker</code>) gère automatiq
 <li><code>defense</code> (number) — Niveau de défense 0-5</li>
 <li><code>size</code> (number) — Taille 0-5</li>
 <li><code>armor</code> (number) — Niveau de blindage 0-5</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 <li><code>hiddenOnMFD</code> (boolean, optionnel) — Masquer du MFD</li>
 </ul>
 <p><strong>Retourne :</strong> <code>table</code> — Info du convoi</p>
@@ -14033,14 +14033,14 @@ Le dispatcher central (<code>veafCommands.dispatchMarker</code>) gère automatiq
 <li><code>speed</code> (number) — Vitesse (nœuds)</li>
 <li><code>capRadius</code> (number) — Rayon de la zone défendue, centrée au milieu de la branche (milles nautiques, 60 par défaut)</li>
 <li><code>skill</code> (string) — Niveau de compétence</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 <li><code>hiddenOnMFD</code> (boolean, optionnel) — Masquer du MFD</li>
 </ul>
 <p><strong>Retourne :</strong> <code>table</code> — Info du vol CAP</p>
 <p><strong>Description :</strong></p>
 <ul>
 <li>Spawne l'appareil à la position</li>
-<li>Crée une orbite racetrack à l'emplacement spécifié</li>
+<li>Crée une orbite racetrack à l'emplacement indiqué</li>
 <li>Démarre un watchdog pour surveiller et engager les cibles</li>
 </ul>
 <p><strong>Exemple :</strong>
@@ -14063,7 +14063,7 @@ Le dispatcher central (<code>veafCommands.dispatchMarker</code>) gère automatiq
 <li><code>mod</code> (string) — "AM" ou "FM"</li>
 <li><code>code</code> (number) — Code laser (ex : 1688)</li>
 <li><code>immortal</code> (boolean) — Indicateur invulnérable</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 <li><code>hiddenOnMFD</code> (boolean, optionnel) — Masquer du MFD</li>
 </ul>
 <p><strong>Retourne :</strong> <code>table</code> — Info AFAC</p>
@@ -14090,7 +14090,7 @@ Face à plusieurs cibles, chaque avion reçoit la sienne sur son propre contrôl
 Sans vitesse lisible, <code>"flanking"</code>.
 Renvoie aussi l'angle en degrés (nil sans vitesse).</p>
 <h5 id="veafspawnspreadcaptargetsunitnames-targets"><code>veafSpawn.spreadCapTargets(unitNames, targets)</code><a class="headerlink" href="#veafspawnspreadcaptargetsunitnames-targets" title="Permanent link">&para;</a></h5>
-<p>Répartit les cibles (triées, la plus prioritaire d'abord) entre les avions de la CAP, en tournant.
+<p>Répartit les cibles (triées, la plus prioritaire d'abord) entre les avions de la CAP, à tour de rôle.
 Renvoie une table nom d'avion → id de cible, vide avec une seule cible ou un seul avion.</p>
 <h4 id="cargo-et-logistique">Cargo et logistique<a class="headerlink" href="#cargo-et-logistique" title="Permanent link">&para;</a></h4>
 <h5 id="veafspawnspawncargospawnspot-radius-cargotype-country-weightbias-cargosmoke-unitname-silent-hiddenonmfd"><code>veafSpawn.spawnCargo(spawnSpot, radius, cargoType, country, weightBias, cargoSmoke, unitName, silent, hiddenOnMFD)</code><a class="headerlink" href="#veafspawnspawncargospawnspot-radius-cargotype-country-weightbias-cargosmoke-unitname-silent-hiddenonmfd" title="Permanent link">&para;</a></h5>
@@ -14104,7 +14104,7 @@ Renvoie une table nom d'avion → id de cible, vide avec une seule cible ou un s
 <li><code>weightBias</code> (number, optionnel) — Préférence de poids (0-1)</li>
 <li><code>cargoSmoke</code> (boolean) — Ajouter un marqueur fumée</li>
 <li><code>unitName</code> (string, optionnel) — Nom du cargo</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 <li><code>hiddenOnMFD</code> (boolean, optionnel) — Masquer du MFD</li>
 </ul>
 <p><strong>Retourne :</strong> <code>table</code> — Info du cargo</p>
@@ -14128,7 +14128,7 @@ Renvoie une table nom d'avion → id de cible, vide avec une seule cible ou un s
 <li><code>side</code> (coalition) — Coalition</li>
 <li><code>hdg</code> (number, optionnel) — Cap</li>
 <li><code>spacing</code> (number) — Espacement des unités</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 <li><code>hiddenOnMFD</code> (boolean, optionnel) — Masquer du MFD</li>
 <li><code>noFarpMarkers</code> (boolean, optionnel) — Ne pas créer de marqueurs</li>
 <li><code>code</code> (number, optionnel) — Code TACAN</li>
@@ -14188,7 +14188,7 @@ Renvoie une table nom d'avion → id de cible, vide avec une seule cible ou un s
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
 <h5 id="veafspawnspawnilluminationflarespawnspot-radius-steps-power-height-heading-distance-speed"><code>veafSpawn.spawnIlluminationFlare(spawnSpot, radius, steps, power, height, heading, distance, speed)</code><a class="headerlink" href="#veafspawnspawnilluminationflarespawnspot-radius-steps-power-height-heading-distance-speed" title="Permanent link">&para;</a></h5>
-<p>Crée un patron d'illumination par fusées éclairantes.</p>
+<p>Crée un schéma d'éclairement par fusées éclairantes.</p>
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>spawnSpot</code> (vec3) — Position</li>
@@ -14243,12 +14243,12 @@ Renvoie une table nom d'avion → id de cible, vide avec une seule cible ou un s
 <p><strong>Retourne :</strong> Rien</p>
 <h4 id="destruction-et-téléportation">Destruction et téléportation<a class="headerlink" href="#destruction-et-téléportation" title="Permanent link">&para;</a></h4>
 <h5 id="veafspawndestroyspawnspot-radius-unitname"><code>veafSpawn.destroy(spawnSpot, radius, unitName)</code><a class="headerlink" href="#veafspawndestroyspawnspot-radius-unitname" title="Permanent link">&para;</a></h5>
-<p>Détruit les unités dans une zone ou une unité spécifique.</p>
+<p>Détruit les unités dans une zone, ou une unité précise.</p>
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>spawnSpot</code> (vec3) — Position</li>
-<li><code>radius</code> (number) — Rayon de recherche (0 pour unité spécifique)</li>
-<li><code>unitName</code> (string, optionnel) — Nom d'unité spécifique</li>
+<li><code>radius</code> (number) — Rayon de recherche (0 pour une unité précise)</li>
+<li><code>unitName</code> (string, optionnel) — Nom de l'unité visée</li>
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
 <p><strong>Exemple :</strong>
@@ -14264,7 +14264,7 @@ Renvoie une table nom d'avion → id de cible, vide avec une seule cible ou un s
 <ul>
 <li><code>spawnSpot</code> (vec3) — Destination</li>
 <li><code>name</code> (string) — Nom du groupe</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
 <p><strong>Exemple :</strong>
@@ -14660,7 +14660,7 @@ Renvoie une table nom d'avion → id de cible, vide avec une seule cible ou un s
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>name</code> (string) — Nom de la mission</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 <li><code>unitName</code> (string, optionnel) — Unité recevant les messages</li>
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
@@ -14679,7 +14679,7 @@ Renvoie une table nom d'avion → id de cible, vide avec une seule cible ou un s
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>number</code> (number) — Index de la mission</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
 <h5 id="veafcombatmissiondesactivatemissionname-silent-unitname"><code>veafCombatMission.DesactivateMission(name, silent, unitName)</code><a class="headerlink" href="#veafcombatmissiondesactivatemissionname-silent-unitname" title="Permanent link">&para;</a></h5>
@@ -14687,7 +14687,7 @@ Renvoie une table nom d'avion → id de cible, vide avec une seule cible ou un s
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>name</code> (string) — Nom de la mission</li>
-<li><code>silent</code> (boolean, optionnel) — Supprimer les messages</li>
+<li><code>silent</code> (boolean, optionnel) — Masquer les messages</li>
 <li><code>unitName</code> (string, optionnel) — Unité recevant les messages</li>
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
@@ -14996,7 +14996,7 @@ Renvoie une table nom d'avion → id de cible, vide avec une seule cible ou un s
 <p><strong>Objectif :</strong> Gérer les opérations de porte-avions</p>
 <h4 id="fonctions_10">Fonctions<a class="headerlink" href="#fonctions_10" title="Permanent link">&para;</a></h4>
 <h5 id="veafcarrieroperationsstartcarrieroperationsparameters"><code>veafCarrierOperations.startCarrierOperations(parameters)</code><a class="headerlink" href="#veafcarrieroperationsstartcarrieroperationsparameters" title="Permanent link">&para;</a></h5>
-<p>Démarre les opérations de recovery du porte-avions.</p>
+<p>Démarre les opérations de récupération du porte-avions.</p>
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>parameters</code> (table) — <code>{carrierGroupName=string, userUnitName=string}</code></li>
@@ -15190,7 +15190,7 @@ ICLS: 13
 <li><code>name</code> (string) — Nom/indicatif de la transmission</li>
 <li><code>coalition</code> (coalition, optionnel) — Coalition</li>
 <li><code>position</code> (vec3, optionnel) — Origine de la transmission</li>
-<li><code>quiet</code> (boolean, optionnel) — Supprimer la confirmation</li>
+<li><code>quiet</code> (boolean, optionnel) — Masquer la confirmation</li>
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
 <p><strong>Exemple :</strong>
@@ -15333,7 +15333,7 @@ DCS redonne le numéro d'une entrée supprimée à la suivante créée, et un pi
 <li><code>fogObject</code> — Un objet brouillard (créé via les fonctions <code>create*Fog</code> ou une constante <code>veafWeather.FOG_*</code>)</li>
 </ul>
 <p><strong>Retourne :</strong> L'objet brouillard activé</p>
-<p><strong>Constantes de brouillard pré-définies :</strong> <code>veafWeather.FOG_DYNAMIC_HEAVY</code>, <code>FOG_DYNAMIC_MEDIUM</code>, <code>FOG_DYNAMIC_SPARSE</code>, <code>FOG_STATIC_HEAVY</code>, <code>FOG_STATIC_MEDIUM</code>, <code>FOG_STATIC_MEDIUM_LOW</code>, <code>FOG_STATIC_SPARSE</code>, <code>FOG_STATIC_SPARSE_LOW</code>, <code>FOG_STATIC_NO</code>.</p>
+<p><strong>Constantes de brouillard prédéfinies :</strong> <code>veafWeather.FOG_DYNAMIC_HEAVY</code>, <code>FOG_DYNAMIC_MEDIUM</code>, <code>FOG_DYNAMIC_SPARSE</code>, <code>FOG_STATIC_HEAVY</code>, <code>FOG_STATIC_MEDIUM</code>, <code>FOG_STATIC_MEDIUM_LOW</code>, <code>FOG_STATIC_SPARSE</code>, <code>FOG_STATIC_SPARSE_LOW</code>, <code>FOG_STATIC_NO</code>.</p>
 <hr />
 <h3 id="veaftimelua">veafTime.lua<a class="headerlink" href="#veaftimelua" title="Permanent link">&para;</a></h3>
 <p><strong>Module ID :</strong> <code>TIME</code></p>
@@ -15527,10 +15527,10 @@ défaut <code>.\</code>, le répertoire courant).</p>
 <hr />
 <h2 id="historique-des-versions">Historique des versions<a class="headerlink" href="#historique-des-versions" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>v1.57.0</strong> (veaf.lua) — Derniers utilitaires de base</li>
-<li><strong>v1.59.3</strong> (veafSpawn.lua) — Dernier système de spawn</li>
-<li><strong>v2.2.1</strong> (veafCombatMission.lua) — Dernier système de mission</li>
-<li><strong>v1.15.3</strong> (veafCasMission.lua) — Dernier système CAS</li>
+<li><strong>v1.57.0</strong> (veaf.lua) — Dernière version de la bibliothèque racine</li>
+<li><strong>v1.59.3</strong> (veafSpawn.lua) — Dernière version du système de spawn</li>
+<li><strong>v2.2.1</strong> (veafCombatMission.lua) — Dernière version du système de mission</li>
+<li><strong>v1.15.3</strong> (veafCasMission.lua) — Dernière version du système CAS</li>
 </ul>
 <hr />
 <h2 id="crédits">Crédits<a class="headerlink" href="#crédits" title="Permanent link">&para;</a></h2>

@@ -2299,10 +2299,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#types-de-porte-avions-supportés" class="md-nav__link">
+  <a href="#supported-carrier-types" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Types de porte-avions supportés
+        Types de porte-avions pris en charge
       
     </span>
   </a>
@@ -3858,10 +3858,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#types-de-porte-avions-supportés" class="md-nav__link">
+  <a href="#supported-carrier-types" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Types de porte-avions supportés
+        Types de porte-avions pris en charge
       
     </span>
   </a>
@@ -3950,7 +3950,7 @@
 <h2 id="activation">Activation<a class="headerlink" href="#activation" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafCarrierOperations</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
-<p>Il n'existe pas d'API d'enregistrement par porte-avions. À l'<code>initialize()</code>, le module parcourt tous les groupes de la mission et enregistre automatiquement tout groupe contenant un type d'unité porte-avions connu (voir <a href="#types-de-porte-avions-supportés">Types de porte-avions supportés</a>). Sa route initiale, son camp et ses données ATC (TACAN/ICLS/LINK4/ACLS/tour, lues dans les tâches programmées du porte-avions) sont capturés à ce moment-là. Il suffit de placer un groupe porte-avions dans l'éditeur de mission — aucun appel de script n'est nécessaire.</p>
+<p>Il n'existe pas d'API d'enregistrement par porte-avions. À l'<code>initialize()</code>, le module parcourt tous les groupes de la mission et enregistre automatiquement tout groupe contenant un type d'unité porte-avions connu (voir <a href="#supported-carrier-types">Types de porte-avions pris en charge</a>). Sa route initiale, son camp et ses données ATC (TACAN/ICLS/LINK4/ACLS/tour, lues dans les tâches programmées du porte-avions) sont relevés à ce moment-là. Il suffit de placer un groupe porte-avions dans l'éditeur de mission — aucun appel de script n'est nécessaire.</p>
 <blockquote>
 <p>Le module gère aussi deux groupes de soutien optionnels (hélicoptère de sauvetage et ravitailleur de récupération), eux aussi détectés par leur nom — voir <a href="#pedro-et-ravitailleur-s3b">Pedro et ravitailleur S3B</a>.</p>
 </blockquote>
@@ -4050,13 +4050,13 @@
 </tbody>
 </table>
 <hr />
-<h2 id="types-de-porte-avions-supportés">Types de porte-avions supportés<a class="headerlink" href="#types-de-porte-avions-supportés" title="Permanent link">&para;</a></h2>
-<p>Le module connaît l'offset de pont incliné pour tous les porte-avions DCS standard :</p>
+<h2 id="supported-carrier-types">Types de porte-avions pris en charge<a class="headerlink" href="#supported-carrier-types" title="Permanent link">&para;</a></h2>
+<p>Le module connaît l'angle du pont oblique de tous les porte-avions DCS standard :</p>
 <table>
 <thead>
 <tr>
 <th>Type DCS</th>
-<th>Offset pont incliné</th>
+<th>Angle du pont oblique</th>
 <th>Vent sur pont</th>
 </tr>
 </thead>
@@ -4110,14 +4110,14 @@
 <ul>
 <li><strong>détectés automatiquement</strong> ;</li>
 <li><strong>respawnés</strong> lorsqu'ils sont détruits ;</li>
-<li><strong>routés</strong> automatiquement, leur trajectoire étant (re)calculée pour rester en formation avec le porte-avions.</li>
+<li><strong>guidés</strong> automatiquement, leur route étant (re)calculée pour rester en formation avec le porte-avions.</li>
 </ul>
 <p>Si un groupe est absent, le module l'ignore et journalise un avertissement — <code>No Pedro group named &lt;nom&gt;</code> ou <code>No Tanker group named &lt;nom&gt;</code> — sans bloquer les opérations.</p>
 <hr />
 <h2 id="deck-lights">Éclairage du pont<a class="headerlink" href="#deck-lights" title="Permanent link">&para;</a></h2>
-<p>Au démarrage des opérations aériennes, le module passe l'éclairage du porte-avions en mode <strong>récupération</strong> (<em>AC RECOVERY</em> de l'éditeur) ; à leur arrêt, il le rend à DCS (<em>AUTO</em>).
-Il passe par l'action de déclencheur de l'éditeur <em>SET CARRIER LIGHTING MODE</em>, que les scripts de mission n'ont pas : elle n'est joignable que par <code>net.dostring_in</code>.
-Sur un serveur dont le <code>MissionScripting.lua</code> retire <code>net</code>, l'éclairage reste celui de DCS, un avertissement le dit dans <code>dcs.log</code>, et les opérations se déroulent comme avant.</p>
+<p>Au démarrage des opérations aériennes, le module passe l'éclairage du porte-avions en mode <strong>récupération</strong> (<em>AC RECOVERY</em> de l'éditeur) ; à leur arrêt, il en rend la main à DCS (<em>AUTO</em>).
+Il passe par l'action de déclencheur de l'éditeur <em>SET CARRIER LIGHTING MODE</em>, que les scripts de mission n'ont pas : elle n'est accessible que par <code>net.dostring_in</code>.
+Sur un serveur dont le <code>MissionScripting.lua</code> retire <code>net</code>, l'éclairage reste celui de DCS, un avertissement le signale dans <code>dcs.log</code>, et les opérations se déroulent comme avant.</p>
 <hr />
 <h2 id="menu-radio-f10">Menu radio F10<a class="headerlink" href="#menu-radio-f10" title="Permanent link">&para;</a></h2>
 <p>Le menu de premier niveau <strong>CARRIER OPS</strong> contient un sous-menu <strong>CARRIER OPS - BLUE</strong> et un sous-menu <strong>CARRIER OPS - RED</strong>, chacun avec un sous-menu par porte-avions (nommé d'après le groupe porte-avions). Lorsque les opérations sont arrêtées, chaque sous-menu de porte-avions propose :</p>
@@ -4126,12 +4126,12 @@ Sur un serveur dont le <code>MissionScripting.lua</code> retire <code>net</code>
 <li><strong>Start carrier air operations for 90 minutes</strong> — idem, pour 90 minutes (<code>MAX_OPERATIONS_DURATION</code> × 2)</li>
 <li><strong>ATC - Request informations</strong> — TACAN, ICLS, LINK 4 / ACLS, tour, BRC et temps restant, plus la navigation courante et la météo</li>
 </ul>
-<p>Pendant les opérations, les deux items <em>Start</em> sont remplacés par :</p>
+<p>Pendant les opérations, les deux entrées <em>Start</em> sont remplacés par :</p>
 <ul>
 <li><strong>End air operations</strong> — arrête la récupération et renvoie le porte-avions sur sa route initiale</li>
 </ul>
 <blockquote>
-<p>Par défaut les items <em>Start</em>/<em>End</em> sont sécurisés : le groupe agit au niveau de son occupant le moins gradé (voir <a href="../veafSecurity/">veafSecurity</a>). Positionnez <code>veafCarrierOperations.DisableSecurity = true</code> pour les rendre accessibles à tous.</p>
+<p>Par défaut, les entrées <em>Start</em>/<em>End</em> sont sécurisés : le groupe agit au niveau de son occupant le moins gradé (voir <a href="../veafSecurity/">veafSecurity</a>). Positionnez <code>veafCarrierOperations.DisableSecurity = true</code> pour les rendre accessibles à tous.</p>
 </blockquote>
 <p><strong>Chaque camp ne voit que son propre sous-menu.</strong> Un pilote rouge ne voit pas <strong>CARRIER OPS - BLUE</strong>, et réciproquement. Avant la 6.15.10, les deux sous-menus étaient visibles de tous : un rouge pouvait démarrer et arrêter les opérations du porte-avions bleu. Le menu <strong>CARRIER OPS</strong> de premier niveau reste commun, parce qu'il porte l'aide.</p>
 <hr />

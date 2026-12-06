@@ -5247,7 +5247,7 @@ façades <code>veaf.*</code> :</p>
 <span class="nv">veaf</span><span class="p">.</span><span class="nf">makeVec3</span><span class="p">(</span><span class="nv">p</span><span class="p">,</span><span class="w"> </span><span class="nv">alt</span><span class="p">)</span><span class="w">   </span><span class="nv">veaf</span><span class="p">.</span><span class="nf">makeVec2</span><span class="p">(</span><span class="nv">p</span><span class="p">)</span><span class="w">   </span><span class="nv">veaf</span><span class="p">.</span><span class="nf">getDir</span><span class="p">(</span><span class="nv">v</span><span class="p">,</span><span class="w"> </span><span class="nv">point</span><span class="p">)</span><span class="w">   </span><span class="nv">veaf</span><span class="p">.</span><span class="nf">getNorthCorrection</span><span class="p">(</span><span class="nv">point</span><span class="p">)</span>
 <span class="nv">veaf</span><span class="p">.</span><span class="nf">deepCopy</span><span class="p">(</span><span class="nv">t</span><span class="p">)</span>
 </code></pre></div>
-<p>Trois pièges, dans l'ordre où ils mordent :</p>
+<p>Trois pièges, dans l'ordre où l'on y tombe :</p>
 <ul>
 <li><strong><code>makeVec3</code> / <code>makeVec2</code> traduisent entre les deux conventions de coordonnées de DCS</strong> — lire
   <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/agents/dcs-coordinates.md"><code>docs/agents/dcs-coordinates.md</code></a>
@@ -5273,8 +5273,8 @@ façades <code>veaf.*</code> :</p>
 </code></pre></div>
 <p>Et l'allocation d'identifiants d'unité vit dans <code>veafMissionDb.lua</code> : <code>veaf.getNextUnitId()</code>.</p>
 <p><strong>Ces chaînes partent dans les rapports F10 et les briefings</strong>, donc elles sont figées par des tests à
-chaîne littérale. Le port a repris MiST au caractère près, bizarreries comprises ; corriger l'une
-d'elles change ce que lisent les pilotes, et s'est donc décidé à part. Les deux l'ont été :
+chaîne littérale. Le portage a repris MiST au caractère près, bizarreries comprises ; corriger l'une
+d'elles change ce que lisent les pilotes, et s'est donc décidé à part. Les deux ont été corrigées :
 <code>FIX-DMS-MINUTE-CARRY</code> (en DMS, une minute atteignant 60 se reporte sur le degré, comme le faisait
 déjà le mode décimal) et <code>FIX-ZERO-HEMISPHERE</code> (une position à exactement zéro s'affiche <code>N</code>/<code>E</code>, le
 test d'hémisphère étant passé de <code>&gt; 0</code> à <code>&gt;= 0</code>).</p>
@@ -5293,7 +5293,7 @@ pour une unité qui n'est pas encore apparue et pour une unité déjà détruite
 </code></pre></div>
 <p><strong>La liste des joueurs</strong> — les slots de l'éditeur, <strong>plus les slots dynamiques de DCS</strong>, qui n'existent
 dans aucun <code>env.mission</code>. C'est le seul des trois qui se rafraîchit, et il le fait quand on le lit, pas
-sur une horloge :</p>
+à intervalles réguliers :</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veaf</span><span class="p">.</span><span class="nf">isHumanUnit</span><span class="p">(</span><span class="nv">unitName</span><span class="p">)</span>
 <span class="nv">veaf</span><span class="p">.</span><span class="nf">getAllHumanRecords</span><span class="p">()</span>
 </code></pre></div>
@@ -5372,7 +5372,7 @@ sont présents avec une valeur neutre ; le test ne nomme que ce qui l'intéresse
 4. Clôture administrative (version CHANGELOG, <code>pyproject.toml</code>, ROADMAP)
 5. Commandes git à copier-coller</p>
 <h4 id="release-flow">Flow de release (git flow)<a class="headerlink" href="#release-flow" title="Permanent link">&para;</a></h4>
-<p>L'assistant AI gère : créer <code>release/x.y.z</code> depuis <code>develop</code>, commiter tous les fichiers de release,
+<p>L'assistant IA gère : créer <code>release/x.y.z</code> depuis <code>develop</code>, commiter tous les fichiers de release,
 et ouvrir la PR <strong>vers <code>master</code></strong> — jamais vers <code>develop</code>.</p>
 <blockquote>
 <p><strong>La PR de release se merge par un vrai commit de fusion, pas en <code>squash</code>.</strong> Un <code>squash</code> réécrit
@@ -5411,7 +5411,7 @@ release suivante devient plus difficile à fusionner.</p>
 1. Construire <code>veaf-tools.exe</code>, <code>veaf-tools-updater.exe</code> et <code>published.zip</code>
 2. Créer la GitHub Release en utilisant <strong><code>RELEASE_NOTES.md</code> tel quel</strong> depuis le commit tagué
 3. Uploader tous les artefacts et déplacer le tag flottant <code>published-latest</code>
-4. Joindre le SBOM (<code>sbom.cyclonedx.json</code>), en best effort : un échec à cette étape laisse la release et <code>published-latest</code> tels quels : le job reste vert, seule l'étape marquée en échec dans le log le signale, et la release n'a pas de SBOM</p>
+4. Joindre le SBOM (<code>sbom.cyclonedx.json</code>), en best effort : un échec à cette étape laisse la release et <code>published-latest</code> tels quels ; le job reste vert, seule l'étape marquée en échec dans le log le signale, et la release n'a pas de SBOM</p>
 <blockquote>
 <p><strong>Important :</strong> <code>RELEASE_NOTES.md</code> doit être commité et à jour sur le commit tagué — la CI le prend verbatim, sans modification.</p>
 </blockquote>
@@ -5489,7 +5489,7 @@ Luacheck est imposé par le job CI <code>Luacheck</code>.</p>
 </tr>
 <tr>
 <td><code>Lua Coverage</code></td>
-<td>Couverture ligne (luacov) au-dessus du plancher de cliquet (<code>--cov-fail-under</code>) — bloquant</td>
+<td>Couverture ligne (luacov) au-dessus du plancher à effet cliquet (<code>--cov-fail-under</code>) — bloquant</td>
 </tr>
 <tr>
 <td><code>python-quality</code></td>
@@ -5545,7 +5545,7 @@ dérives qui, avant son existence, s'étaient accumulées silencieusement (voir 
 </tr>
 <tr>
 <td>ancre inter-page dérivée d'un titre</td>
-<td>elle casse au premier reformulage et <strong>diffère entre FR et EN</strong> ; déclarez <code>{#ancre}</code></td>
+<td>elle casse à la première reformulation et <strong>diffère entre FR et EN</strong> ; déclarez <code>{#ancre}</code></td>
 </tr>
 <tr>
 <td>page FR sans version <code>.en.md</code>, ou absente du menu <code>nav</code></td>
@@ -5729,7 +5729,7 @@ docs(api): documenter les helpers tanker de veafMove
 <ul>
 <li><a href="../../LUA_API_REFERENCE/">Référence API Lua</a> — API publique complète des modules</li>
 <li><a href="../../TESTING/">Guide de tests</a> — détails de l'infrastructure de test</li>
-<li><a href="../../CLI_REFERENCE/">Référence CLI</a> — les 37 commandes de <code>veaf-tools</code> et toutes leurs options</li>
+<li><a href="../../CLI_REFERENCE/">Référence CLI</a> — les 45 commandes de <code>veaf-tools</code> et toutes leurs options</li>
 <li><a href="../../ROADMAP/">Feuille de route</a> — travaux planifiés</li>
 </ul>
 

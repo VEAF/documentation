@@ -4405,7 +4405,7 @@
 </blockquote>
 <hr />
 <h2 id="objectif">Objectif<a class="headerlink" href="#objectif" title="Permanent link">&para;</a></h2>
-<p>Définit des zones d'espace aérien protégées défendues par des intercepteurs IA. Quand un aéronef hostile entre dans la zone, un vol QRA est scramblé. Une fois la QRA détruite, la zone n'est plus défendue jusqu'à la prochaine réinitialisation (quand tous les intrus ont quitté). Supporte plusieurs groupes, le réarmement, la dépendance à une base aérienne, les messages radio de statut, et une chaîne logistique (stock limité d'aéronefs avec ravitaillement optionnel).</p>
+<p>Définit des zones d'espace aérien protégées défendues par des intercepteurs IA. Quand un aéronef hostile entre dans la zone, un vol QRA est scramblé. Une fois la QRA détruite, la zone n'est plus défendue jusqu'à la prochaine réinitialisation (quand tous les intrus ont quitté la zone). Gère plusieurs groupes, le réarmement, la dépendance à une base aérienne, les messages radio de statut, et une chaîne logistique (stock limité d'aéronefs avec ravitaillement optionnel).</p>
 <hr />
 <h2 id="dépendances">Dépendances<a class="headerlink" href="#dépendances" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4417,7 +4417,7 @@
 <h3 id="via-missionyaml-recommandé">Via <code>mission.yaml</code> (recommandé)<a class="headerlink" href="#via-missionyaml-recommandé" title="Permanent link">&para;</a></h3>
 <p><code>veafQraManager.initialize()</code> est appelé automatiquement par le framework.</p>
 <h3 id="via-mission-scriptlua">Via <code>mission-script.lua</code><a class="headerlink" href="#via-mission-scriptlua" title="Permanent link">&para;</a></h3>
-<p>Appeler <code>veafQraManager.initialize()</code> <strong>avant</strong> de déclarer les zones :</p>
+<p>Appelez <code>veafQraManager.initialize()</code> <strong>avant</strong> de déclarer les zones :</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veafQraManager</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
 <blockquote>
@@ -4433,7 +4433,7 @@
 </code></pre></div>
 <hr />
 <h2 id="configuration-missionyaml">Configuration (<code>mission.yaml</code>)<a class="headerlink" href="#configuration-missionyaml" title="Permanent link">&para;</a></h2>
-<p>Les définitions QRA vivent <strong>sous <code>modules.QRA</code></strong> (<code>silence_all</code> + <code>definitions:</code>). Le module <code>QRA</code> doit être activé dans <code>modules:</code>.</p>
+<p>Les définitions QRA se trouvent <strong>sous <code>modules.QRA</code></strong> (<code>silence_all</code> + <code>definitions:</code>). Le module <code>QRA</code> doit être activé dans <code>modules:</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">modules</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">QRA</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">silence_all</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">      </span><span class="c1"># true = supprimer tous les messages radio QRA globalement</span>
@@ -4669,7 +4669,7 @@
 <td>booléen</td>
 <td><code>false</code></td>
 <td>Non</td>
-<td>Commandes <strong>sécurisées</strong> : seul un pilote de ce groupe ayant le niveau de sécurité requis peut les exécuter. Exige <code>radio_menu_restrict_to_group</code> (le niveau vérifié est celui du groupe pour lequel le menu est posé) ; le build refuse sinon</td>
+<td>Commandes <strong>sécurisées</strong> : seul un pilote de ce groupe ayant le niveau de sécurité requis peut les exécuter. Exige <code>radio_menu_restrict_to_group</code> (le niveau vérifié est celui du groupe pour lequel le menu est créé) ; le build refuse sinon</td>
 </tr>
 </tbody>
 </table>
@@ -4689,7 +4689,7 @@
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Ce menu n'est pas sécurisé</p>
-<p>Sans <code>radio_menu_restrict_to_group</code>, le sous-menu est posé pour <strong>tous les joueurs</strong>, des deux
+<p>Sans <code>radio_menu_restrict_to_group</code>, le sous-menu est proposé à <strong>tous les joueurs</strong>, des deux
 camps, et ses commandes s'exécutent sans demander de niveau de sécurité. Sur un serveur public, un
 pilote bleu peut arrêter la QRA rouge qu'il s'apprête à survoler. Réservez-le à un groupe de
 Mission Master avec <code>radio_menu_restrict_to_group</code> — en sachant que tout joueur qui prend le slot
@@ -4745,7 +4745,7 @@ doive en plus avoir le niveau de sécurité requis.</p>
 <ul>
 <li>un menu radio <strong>Opposition</strong> : <em>Niveau actuel</em> (pour tous), <em>Niveau</em> → « 0 avion », « 1 joueur(s) en CAP » … « 8 joueur(s) en CAP », qui fixe le niveau en un clic et arrête le suivi, et <em>Mode</em> → le mode de suivi (commandes sécurisées) ;</li>
 <li>un marqueur <strong><code>_opposition</code></strong>, réservé au niveau de sécurité <em>SENIOR_PILOT</em> : <code>_opposition 6</code> fixe le niveau (et arrête le suivi), <code>_opposition 0</code> coupe la chasse adverse, <code>_opposition air_to_air</code> / <code>_opposition players</code> / <code>_opposition airborne</code> / <code>_opposition off</code> change de mode, <code>_opposition</code> seul l'annonce ;</li>
-<li>dans le menu des <a href="../veafCombatMission/">combat missions</a>, sous chaque niveau de compétence, une entrée <strong>Taille auto</strong> qui active le <em>scale</em> d'un groupe ennemi par deux joueurs (arrondi au-dessus), dans la limite des <em>scales</em> proposés.</li>
+<li>dans le menu des <a href="../veafCombatMission/">combat missions</a>, sous chaque niveau de compétence, une entrée <strong>Taille auto</strong> qui active le <em>scale</em> d'un groupe ennemi par deux joueurs (arrondi à l'entier supérieur), dans la limite des <em>scales</em> proposés.</li>
 </ul>
 <p>Chaque changement de niveau est annoncé à tout le monde.</p>
 <p><strong>Zéro avion.</strong> « 0 avion » dans le menu, ou <code>_opposition 0</code>, <strong>coupe</strong> la chasse adverse : une QRA marquée <code>scale_with_opposition: true</code> reste prête mais ne décolle pas, quoi qu'il entre dans sa zone, jusqu'à ce qu'on fixe un niveau au-dessus de 0 ou qu'on rechoisisse un mode de suivi (<em>Mode</em> → <em>fixe</em> la laisse coupée).
@@ -4777,7 +4777,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </code></pre></div>
 <hr />
 <h2 id="méthodes-du-builder-veafqra">Méthodes du builder VeafQRA<a class="headerlink" href="#méthodes-du-builder-veafqra" title="Permanent link">&para;</a></h2>
-<p>Tous les setters retournent <code>self</code> et peuvent être chaînés. Appeler <code>:start()</code> en fin de chaîne pour activer.</p>
+<p>Tous les setters renvoient <code>self</code> et peuvent être chaînés. Appelez <code>:start()</code> en fin de chaîne pour activer.</p>
 <h3 id="identification">Identification<a class="headerlink" href="#identification" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -4798,7 +4798,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </tbody>
 </table>
 <h3 id="définition-de-la-zone">Définition de la zone<a class="headerlink" href="#définition-de-la-zone" title="Permanent link">&para;</a></h3>
-<p>Utiliser l'une des options suivantes :</p>
+<p>Utilisez l'une des options suivantes :</p>
 <table>
 <thead>
 <tr>
@@ -4871,7 +4871,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </tr>
 <tr>
 <td><code>:addEnnemyCoalition(side)</code></td>
-<td>Ajouter une coalition ennemie (défaut : opposée à la coalition défendante)</td>
+<td>Ajouter une coalition ennemie (défaut : l'opposée de la coalition qui défend)</td>
 </tr>
 </tbody>
 </table>
@@ -4953,12 +4953,12 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </tr>
 <tr>
 <td><code>:setAirportMinLifePercent(pct)</code></td>
-<td>Santé minimale de la base pour que la QRA reste active (0–1, défaut <code>0,9</code>)</td>
+<td>Vie minimale de la base pour que la QRA reste active (0–1, défaut <code>0,9</code>)</td>
 </tr>
 </tbody>
 </table>
 <h3 id="messages-et-callbacks">Messages et callbacks<a class="headerlink" href="#messages-et-callbacks" title="Permanent link">&para;</a></h3>
-<p>Les chaînes de message acceptent <code>%s</code> comme token pour le nom/la description de la QRA. Les callbacks reçoivent l'instance QRA en premier argument.</p>
+<p>Les chaînes de message acceptent <code>%s</code>, remplacé par le nom ou la description de la QRA. Les callbacks reçoivent l'instance QRA en premier argument.</p>
 <table>
 <thead>
 <tr>
@@ -5006,7 +5006,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </tbody>
 </table>
 <h3 id="logistique--stock-daéronefs">Logistique / Stock d'aéronefs<a class="headerlink" href="#logistique--stock-daéronefs" title="Permanent link">&para;</a></h3>
-<p>Par défaut, la QRA dispose d'un nombre illimité d'aéronefs. Utiliser ces méthodes pour simuler un stock fini avec ravitaillement optionnel :</p>
+<p>Par défaut, la QRA dispose d'un nombre illimité d'aéronefs. Utilisez ces méthodes pour simuler un stock fini avec ravitaillement optionnel :</p>
 <table>
 <thead>
 <tr>
@@ -5115,7 +5115,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </table>
 <h3 id="mise-en-place-dans-léditeur-de-mission-dcs">Mise en place dans l'éditeur de mission DCS<a class="headerlink" href="#mise-en-place-dans-léditeur-de-mission-dcs" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>Créez une trigger zone</strong> — dessinez l'espace aérien à protéger. Donnez-lui un nom mémorable, par exemple <code>ZONE-QRA-NORTH</code>.</li>
+<li><strong>Créez une trigger zone</strong> — dessinez l'espace aérien à protéger. Donnez-lui un nom facile à retenir, par exemple <code>ZONE-QRA-NORTH</code>.</li>
 <li><strong>Placez le groupe QRA</strong> — créez le groupe d'aéronefs qui décollera. Mettez-le en <strong>Activation différée</strong> (<em>Late Activation</em>) pour qu'il n'apparaisse pas au démarrage (VEAF gère l'activation). Donnez au groupe un nom distinctif, par exemple <code>MiG-29 QRA North</code>.</li>
 <li><strong>Reliez le tout</strong> — l'approche recommandée est <code>mission.yaml</code> (aucun Lua requis) ; l'équivalent <code>mission-script.lua</code> est donné ensuite.</li>
 </ol>
@@ -5142,7 +5142,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </code></pre></div>
 <p>C'est tout — aucune condition de trigger, aucune fonction planifiée. VEAF gère la détection, le décollage et le réarmement automatiquement.</p>
 <h3 id="scrambled-group-task">Ce que fait un groupe décollé<a class="headerlink" href="#scrambled-group-task" title="Permanent link">&para;</a></h3>
-<p>Un groupe dont la <strong>tâche</strong> (dans l'éditeur) est <code>CAP</code> ou <code>Intercept</code> reçoit son travail du script quand sa
+<p>Un groupe dont la <strong>tâche</strong> (dans l'éditeur) est <code>CAP</code> ou <code>Intercept</code> reçoit sa mission du script quand sa
 route n'en prévoit pas : s'il ne porte aucune tâche d'engagement des aéronefs (<code>EngageTargets</code> ou
 <code>EngageTargetsInZone</code> avec des cibles <em>Air</em>), il est lancé en <strong>défense de zone</strong> :</p>
 <ul>
@@ -5204,7 +5204,7 @@ sa route.</p>
 </tr>
 </tbody>
 </table>
-<p>Voyez cela comme un entrepôt : <code>QRAcount</code> est ce qui est en rayon, <code>resupplyDelay</code> le délai de livraison du camion, et <code>minCountforResupply</code> le point de recommande.</p>
+<p>Voyez cela comme un entrepôt : <code>QRAcount</code> est ce qui est en rayon, <code>resupplyDelay</code> le délai de livraison du camion, et <code>minCountforResupply</code> le point de commande.</p>
 <p>Dans <code>mission.yaml</code>, le bloc <code>logistics:</code> d'une définition règle la même chose, une clé par méthode :</p>
 <table>
 <thead>
@@ -5285,7 +5285,7 @@ sa route.</p>
 <tr>
 <td><code>veafQraManager.DEFAULT_airbaseMinLifePercent</code></td>
 <td><code>0,9</code></td>
-<td>Seuil de santé par défaut de la base</td>
+<td>Seuil de vie par défaut de la base</td>
 </tr>
 <tr>
 <td><code>veafQraManager.AllSilence</code></td>
@@ -5333,7 +5333,7 @@ sa route.</p>
 <hr />
 <h2 id="voir-aussi">Voir aussi<a class="headerlink" href="#voir-aussi" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../veafAirWaves/">veafAirWaves</a> — système d'attaque IA par vagues (vs QRA qui est défensif)</li>
+<li><a href="../veafAirWaves/">veafAirWaves</a> — système d'attaque IA par vagues (à la différence de la QRA, qui est défensive)</li>
 <li><a href="../../../LUA_API_REFERENCE/">Référence API Lua</a> — API complète de <code>veafQraManager</code></li>
 </ul>
 

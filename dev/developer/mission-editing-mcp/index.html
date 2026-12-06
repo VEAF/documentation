@@ -5330,7 +5330,7 @@ décision d'architecture, et <code>CONTEXT.md</code> (section « LLM-assisted mi
 vocabulaire.</p>
 <p>Deux familles d'actions, volontairement séparées :</p>
 <ul>
-<li><strong>Action editor-parity</strong> — mute directement les tables Lua brutes du <code>.miz</code> source, exactement
+<li><strong>Action editor-parity</strong> — modifie directement les tables Lua brutes du <code>.miz</code> source, exactement
   comme un Mission Maker le ferait à la main dans l'éditeur DCS (ajouter un groupe, un trigger,
   une zone). Ne passe jamais par <code>mission.yaml</code>. C'est tout le périmètre de ce serveur en v1.</li>
 <li><strong>Action VMCT</strong> — passe par le pipeline déclaratif <code>mission.yaml</code> existant (<code>inject_presets</code>,
@@ -5393,7 +5393,7 @@ fixe, à l'image du serveur MCP <code>dcs-bridge</code> (pont vers une mission q
 </tr>
 <tr>
 <td><code>list_catalog(full=False, offset=0)</code></td>
-<td>Liste les actions enregistrées en <code>{name, summary}</code> — la première phrase de la description, une quinzaine de ko pour toutes ; <code>full=true</code> rend chaque <code>description</code> et <code>parameters_schema</code>. En profil compact : un seul objet <code>{name: summary}</code>, résumés coupés à 60 caractères (6 458 caractères en tout pour 77 actions ; une liste de <code>{name, summary}</code> en faisait 7 921, et l'action suivante l'aurait coupée), et <code>full=true</code> par pages, <code>{actions, total, next_offset}</code>. <code>describe_action</code> en donne une en entier.</td>
+<td>Liste les actions enregistrées en <code>{name, summary}</code> — la première phrase de la description, une quinzaine de ko pour toutes ; <code>full=true</code> renvoie chaque <code>description</code> et <code>parameters_schema</code>. En profil compact : un seul objet <code>{name: summary}</code>, résumés coupés à 60 caractères (6 458 caractères en tout pour 77 actions ; une liste de <code>{name, summary}</code> en faisait 7 921, et l'action suivante l'aurait coupée), et <code>full=true</code> par pages, <code>{actions, total, next_offset}</code>. <code>describe_action</code> en donne une en entier.</td>
 </tr>
 <tr>
 <td><code>describe_action(name)</code></td>
@@ -5421,18 +5421,18 @@ En profil compact, la chaîne tient en 38 826 caractères, une QRA comprise, sch
 Le gros du gain vient de la section <code>recipe</code> du guide : les appels d'une mission simple, chacun avec son JSON exact. Sans elle, un modèle local lisait le schéma de chaque action qu'il envisageait : 19 <code>describe_action</code>, 30 555 des 106 857 caractères d'un essai.</p>
 <p>Dans les deux profils :</p>
 <ul>
-<li><code>list_catalog</code>, <code>describe_action</code> et <code>run_action</code> répondent un seul bloc texte de JSON compact, sans copie <code>structuredContent</code> : <code>mcp</code> indentait chaque objet et rendait une liste en un bloc par élément. Le contenu est le même.</li>
+<li><code>list_catalog</code>, <code>describe_action</code> et <code>run_action</code> répondent par un seul bloc texte de JSON compact, sans copie <code>structuredContent</code> : <code>mcp</code> indentait chaque objet et rendait une liste en un bloc par élément. Le contenu est le même.</li>
 <li><code>adapt_scaffold</code> adapte le squelette en un appel : le modèle ne lit plus <code>src/presets.yaml</code> (48 777 octets).</li>
-<li><code>build_mission</code> rend son journal sans les lignes de progression ni le chemin du dossier ; la sortie brute est dans <code>build.log</code>.</li>
+<li><code>build_mission</code> renvoie son journal sans les lignes de progression ni le chemin du dossier ; la sortie brute est dans <code>build.log</code>.</li>
 </ul>
 <p>En profil compact seulement :</p>
 <ul>
 <li>Une réponse de plus de 8 000 caractères (un schéma : 16 000) est remplacée par <code>{truncated, total_chars, shown_chars, how_to_read_the_rest, head}</code> : son début, et la façon propre à l'action de lire la suite. À 16 000, un seul <code>describe_units</code> sans filtre ajoutait 9 500 tokens et faisait déborder 65 536 tokens de contexte juste après le build. Sous 8 000, la réponse par défaut du guide (7 515) et sa section <code>combat-zone-vs-qra</code> (7 549) seraient coupées elles-mêmes.</li>
 <li>Une demande explicite de tout n'est pas coupée : <code>describe_authoring_guide</code> avec <code>section: all</code>, <code>describe_mission_prompt</code> avec <code>part: all</code>.</li>
 <li>Le guide et les prompts de mission se lisent par sections, la liste des limitations par identifiants, et <code>read_mission_file</code> par tranches de 6 000 caractères au plus.</li>
-<li>La réponse par défaut du guide s'ouvre sur <code>start_here</code> : une demande qui dit ce que la mission contient est une mission simple, quel que soit le mot employé (« entraînement »…), et suit la recette ; un prompt de mission ne se charge que si l'utilisateur le veut, avec son poids. Le mot « entraînement » avait fait charger le prompt Open Training (77 622 caractères) et rien construire.</li>
+<li>La réponse par défaut du guide s'ouvre sur <code>start_here</code> : une demande qui dit ce que la mission contient est une mission simple, quel que soit le mot employé (« entraînement »…), et suit la recette ; un prompt de mission ne se charge que si l'utilisateur le veut, avec son poids. Le mot « entraînement » avait fait charger le prompt Open Training (77 622 caractères) sans rien construire.</li>
 <li><code>list_catalog</code> résume <code>describe_mission_prompt</code> et <code>describe_authoring_guide</code> pour orienter le modèle vers la recette, et <code>list_payloads</code> donne les noms d'armement sans les CLSID (464 caractères au lieu de 6 424 pour le MiG-29A).</li>
-<li><code>build_mission</code> retire aussi de son journal les lignes d'étape sans information (fichier lu, écrit, YAML valide), reconnues par leurs clés de traduction ; <code>inspect_built_mission</code> compte les types de slots et les jeux de presets au lieu de les lister (<code>detail: true</code> les rend). Trois builds et trois inspections d'un essai répétaient ces listes.</li>
+<li><code>build_mission</code> retire aussi de son journal les lignes d'étape sans information (fichier lu, écrit, YAML valide), reconnues par leurs clés de traduction ; <code>inspect_built_mission</code> compte les types de slots et les jeux de presets au lieu de les lister (<code>detail: true</code> les liste). Trois builds et trois inspections d'un essai répétaient ces listes.</li>
 <li>Dans les deux profils, un paramètre inventé courant est lu comme celui que l'action publie : <code>type_contains</code> pour <code>name_contains</code>, <code>which</code> pour <code>file</code>.</li>
 </ul>
 <h3 id="mcp-prompts">Prompts MCP (lot FEAT-MCP-PROMPTS)<a class="headerlink" href="#mcp-prompts" title="Permanent link">&para;</a></h3>
@@ -5484,7 +5484,7 @@ Les prompts sont les mêmes dans les deux profils (<code>VEAF_MCP_PROFILE</code>
 <li>
 <p>Un argument est une réponse <strong>fermée</strong> que le prompt de mission pose <strong>en premier</strong> (la carte, l'époque, le gabarit, le camp, le nom). Ce qui demande une discussion ou un tableau à valider reste au prompt : le scénario et les objectifs, le front et les zones d'une mission dynamique, les escortes, la mission dont s'inspirer.</p>
 </li>
-<li><strong>Ni date, ni heure, ni météo</strong> : aucun des trois prompts ne les demande (le scénario les propose ; l'Open Training tire la date de l'époque ; une mission dynamique n'en fixe aucune, le serveur la règle à chaque chargement).</li>
+<li><strong>Ni date, ni heure, ni météo</strong> : aucun des quatre prompts ne les demande (le scénario les propose ; l'Open Training tire la date de l'époque ; une mission dynamique n'en fixe aucune, le serveur la règle à chaque chargement).</li>
 <li>Les descriptions d'arguments sont en français, un pilote les lit. <code>langue</code> vaut <code>fr</code> ou <code>en</code> (une autre valeur est refusée) et choisit la langue du prompt de mission et de la mission.</li>
 <li>Un champ facultatif laissé vide (chaîne vide ou espaces, ce que certains clients envoient) vaut un champ absent. Sans <code>dossier</code>, le message dit au modèle de demander où créer la mission : rien n'est inventé.</li>
 <li>Un argument obligatoire absent est refusé par le serveur (erreur interne côté client).</li>
@@ -5626,7 +5626,7 @@ ticket qui les demandait :</p>
   niveaux d'IA ; <code>Client</code> et <code>Player</code> sont des <strong>slots humains</strong>. Franchir cette limite dans un sens
   ajoute une place à la liste multijoueur, dans l'autre la supprime — le bug pour lequel
   <code>FIX-TEMPLATE-SLOTS-VISIBLE</code> a été ouvert. Les deux sens sont donc refusés en nommant la raison,
-  au lieu d'être honorés comme un réglage de compétence.</li>
+  au lieu d'être acceptés comme un réglage de compétence.</li>
 <li><strong>L'indicatif d'un appareil n'est pas un champ simple.</strong> C'est une table
   <code>{1: famille, 2: vol, 3: numéro, name: "Colt11"}</code> où <code>name</code> est le mot de la famille suivi des deux
   indices (<code>{1:1, 2:1, 3:2}</code> se lit <code>Enfield12</code>). Écrire <code>name</code> seul désynchronise ce que DCS annonce
@@ -5640,7 +5640,7 @@ ticket qui les demandait :</p>
   DCS recalcule le cap depuis le premier segment de la route à la sauvegarde, donc le cap posé a une
   durée de vie d'une sauvegarde (<code>FIX-MCP-EDITOR-ROUNDTRIP</code>, mesuré 2026-08-15). Pour orienter un
   appareil en vol, on règle la route, pas le cap. Le cap est <strong>quand même écrit</strong> — l'avertissement
-  informe, il ne refuse pas ; un appareil parké ou une unité au sol ne déclenchent pas l'avertissement.</li>
+  informe, il ne refuse pas ; un appareil garé ou une unité au sol ne déclenchent pas l'avertissement.</li>
 </ul>
 <p>Ce que l'action <strong>ne valide pas</strong>, faute des données pour le faire : le CLSID d'une arme face à
 l'appareil qui la porte, et une livrée face aux peintures installées. DCS retire silencieusement une
@@ -5669,7 +5669,7 @@ groupe, ce sont des unités <strong>en formation</strong> plus éventuellement u
 s'applique donc à <em>toutes</em> les unités, <em>tous</em> les points de passage <strong>et</strong> l'ancre <code>x</code>/<code>y</code> du groupe,
 d'un seul vecteur : autrement la formation se déforme, ou la route se détache des unités auxquelles
 elle appartient — et aucun des deux ne se voit avant qu'on vole la mission. Le test du cisaillement
-(déplacer les unités en laissant les points de passage) est écrit pour tomber sur toute
+(déplacer les unités en laissant les points de passage) est écrit pour échouer avec toute
 implémentation qui l'oublierait, et ça a été vérifié en cassant volontairement la translation.</p>
 <p>Le vecteur vient de <strong>l'offset géodésique</strong> de <code>FEAT-GEO-PLACEMENT</code>
 (<a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/adr/0015-coordinate-projection-port.md">ADR 0015</a>), pas d'une addition de mètres sur <code>x</code> : un théâtre
@@ -5730,7 +5730,7 @@ L'échappatoire démarre <strong>fermée</strong>.</p>
   (<code>"Air;Cruise missiles;"</code>) à côté du tableau <code>targetTypes</code> ; n'écrire que le tableau laisse la mission
   porter deux versions de la même décision.</li>
 <li><strong><code>SetFrequency</code> et <code>SwitchWaypoint</code> ne sont pas des tâches</strong> mais des <em>actions</em>, portées dans une
-  enveloppe <code>WrappedAction</code>. Écrite comme une tâche nue, DCS l'ignore.</li>
+  enveloppe <code>WrappedAction</code>. Si elle est écrite comme une tâche nue, DCS l'ignore.</li>
 </ul>
 <p>Deux détails mesurés qui n'étaient pas dans le ticket : <code>type</code> et <code>action</code> d'un point de passage sont
 une <strong>paire</strong> (« Land » va avec « Landing »), et un point ajouté <strong>hérite</strong> de l'altitude et de la
@@ -5786,7 +5786,7 @@ jeu le 2026-08-15 (<code>FIX-MCP-EDITOR-ROUNDTRIP</code>) : une zone à 6 sommet
 sauvegarde. L'action <strong>ne refuse donc pas</strong> au-delà de quatre ; l'avertissement énonce une limite
 connue (on ne peut pas éditer la forme à la main dans l'éditeur), plus un risque inconnu.</p>
 <p>Deux refus que le ticket laissait ouverts, décidés ici : un <strong>lien vers une unité inexistante</strong> est
-refusé plutôt qu'averti (une zone liée à rien ne suit simplement jamais rien, sans bruit), et une
+refusé plutôt que signalé (une zone liée à rien ne suit simplement jamais rien, sans bruit), et une
 <strong>collision de nom</strong> est refusée (les zones sont référencées par nom depuis <code>mission.yaml</code>).</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;miz_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;chemin/vers/mission.miz&quot;</span><span class="p">,</span>
@@ -5812,7 +5812,7 @@ fait partie de la recette, un dessin fait à la main non.</p>
 d'erreur</strong> — la même classe de panne silencieuse que confondre le <code>{x=nord, y=est}</code> de la table de
 mission avec un vec3 d'exécution (voir <code>docs/agents/dcs-coordinates.md</code>). Les actions prennent donc les
 coordonnées <strong>absolues</strong> dont l'appelant dispose et font l'ancrage elles-mêmes. Le bénéfice apparaît
-dans <code>edit_map_drawing</code> : déplacer un dessin, c'est déplacer son ancre, et la forme suit gratuitement.</p>
+dans <code>edit_map_drawing</code> : déplacer un dessin, c'est déplacer son ancre, et la forme suit d'elle-même.</p>
 <p><strong>Six formes sont livrées parce que six formes ont été mesurées</strong> : <code>Line</code> (avec <code>lineMode</code>
 <code>segment</code> ou <code>segments</code>, et <code>closed</code> pour une forme qui se referme), <code>Polygon</code> en mode <code>rect</code>
 (<code>width</code>/<code>height</code>/<code>angle</code>, <strong>aucun</strong> point), <code>TextBox</code> (<code>text</code>/<code>font</code>/<code>fontSize</code> ; la police est reprise
@@ -5829,7 +5829,7 @@ pas dans l'éditeur DCS.</p>
 <p><strong>Style de trait</strong> (<code>style</code>, FIX-OPEN-TRAINING-CAUCASUS-FINDINGS) : l'un des seize styles de DCS — <code>solid</code> (défaut), <code>solid2</code>, <code>dot</code>, <code>dot2</code>, <code>dotdash</code>, <code>dash</code>, <code>cross</code>, <code>square</code>, <code>strongpoint</code>, <code>triangle</code>, <code>wirefence</code>, <code>boundry1</code> à <code>boundry5</code>, orthographe de DCS comprise.
 Il vaut pour toutes les formes sauf <code>textbox</code>, qui le refuse ; un nom hors liste est refusé avec la liste.
 Mesuré dans <code>me_draw_panel.lua</code> de l'éditeur : la mission ne stocke que le nom du style, l'éditeur en déduit la texture au chargement — un nom inconnu l'y ferait échouer.</p>
-<p>La <strong>couche</strong> est un paramètre de première classe, jamais une valeur par défaut : un dessin sur la
+<p>La <strong>couche</strong> est un paramètre à part entière, jamais une valeur par défaut : un dessin sur la
 mauvaise couche est invisible pour les pilotes qui en ont besoin et visible pour ceux qui ne devraient
 pas le voir.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
@@ -5860,11 +5860,11 @@ collision sur la même seconde est désambiguïsée (<code>-2</code>, <code>-3</
 <span class="p">}</span>
 </code></pre></div>
 <ul>
-<li><code>units</code> — le serveur ne fait <strong>aucune</strong> curation de catalogue d'unités : les types DCS
+<li><code>units</code> — le serveur ne fait <strong>aucune</strong> sélection dans le catalogue d'unités : les types DCS
   concrets (<code>T-72B</code>, <code>BTR-80</code>...) sont la décision de l'appelant (LLM), pas de cette action.
   Chaque unité peut porter un <code>name</code> explicite (sinon auto-nommée). C'est <strong>là</strong> qu'on pose un
   marqueur de combat zone (le runtime les lit sur le <strong>nom d'unité</strong>) : <code>#command</code>, <code>#spawngroup</code>,
-  <code>#spawnradius</code>, <code>#spawncount</code>, <code>#spawnchance</code>, <code>#spawndelay</code>, <code>#alarm</code>. L'idiome classique = un groupe
+  <code>#spawnradius</code>, <code>#spawncount</code>, <code>#spawnchance</code>, <code>#spawndelay</code>, <code>#alarm</code>. Le procédé classique = un groupe
   « fausse unité » dont le nom est <code>#command="-armor ..."</code> (alias <code>list_shortcuts</code>) : à
   l'activation de la zone, il spawne le groupe décrit. Ex. <code>units: [{"type": "Soldier M4",
   "name": "#command=\"-armor, spawnRadius 300\""}]</code>.</li>
@@ -5874,7 +5874,7 @@ collision sur la même seconde est désambiguïsée (<code>-2</code>, <code>-3</
 <li><strong>Un nom déjà pris est refusé</strong>, nom de groupe comme nom d'unité, en citant le groupe qui le porte.
   DCS ne refuse pas deux objets du même nom : <code>Group.getByName</code> en renvoie un des deux sans rien dire, et tout ce qui désigne un groupe par son nom (QRA, combat zone, <code>remove_group</code>) se trompe de groupe.
   Vaut pour toutes les actions qui créent un groupe (<code>add_air_group</code>, <code>add_player_slot</code>, <code>create_qra</code>…), qui passent par la même insertion.</li>
-<li>Les <code>groupId</code>/<code>unitId</code> sont toujours frais (<code>mission_tools.group_insertion.max_ids</code>), y compris
+<li>Les <code>groupId</code>/<code>unitId</code> sont toujours neufs (<code>mission_tools.group_insertion.max_ids</code>), y compris
   sur une mission aux plages d'ids déjà trouées.</li>
 </ul>
 <p><strong>Intentions de nommage (vague 6).</strong> L'appelant exprime l'<em>intention</em> et <code>add_group</code> produit un
@@ -5947,7 +5947,7 @@ pas produire et sans laquelle une mission bâtie de zéro n'est pas jouable. Sau
 </ul>
 <h3 id="add_air_group-lot-feat-mcp-mutation-actions-ticket-09"><code>add_air_group</code> (lot FEAT-MCP-MUTATION-ACTIONS, ticket 09)<a class="headerlink" href="#add_air_group-lot-feat-mcp-mutation-actions-ticket-09" title="Permanent link">&para;</a></h3>
 <p>Écriture. Pose un <strong>vol</strong> (un ou plusieurs appareils) au parking en <strong>résolvant lui-même les places</strong>
-depuis un <strong>nom</strong> d'aérodrome — le cas <em>« un deux-ship de F-16 à Incirlik »</em> que <code>add_player_slot</code> (un
+depuis un <strong>nom</strong> d'aérodrome — le cas <em>« une patrouille de deux F-16 à Incirlik »</em> que <code>add_player_slot</code> (un
 appareil, place fournie) ne couvre pas. Sauvegarde horodatée avant écriture. Cible un dossier (durable)
 ou un <code>.miz</code> (transitoire).</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
@@ -5959,12 +5959,12 @@ ou un <code>.miz</code> (transitoire).</p>
 </code></pre></div>
 <ul>
 <li><strong>Résolution des places.</strong> Le nom d'aérodrome est résolu en id (<code>veaf_libs.dcs_airdromes</code>), puis en
-  places libres via la capture allégée bundlée (<code>veaf_libs.dcs_parking</code>, générée par
+  places libres via la capture allégée embarquée (<code>veaf_libs.dcs_parking</code>, générée par
   <code>veaf-build update-dcs-data --parking</code>). L'action prend <code>count</code> places libres, <strong>les plus proches de
   la piste d'abord</strong>, et pose chaque appareil à la <strong>position exacte</strong> du stand.</li>
 <li><strong><code>parking_id</code> = <code>parking</code>.</strong> Établi en jeu le 2026-08-15 : <code>parking</code> est le <code>Term_Index</code> de la
   capture, l'appareil se cale sur la position exacte, et le <code>parking_id</code> propre à l'éditeur — absent de
-  la capture — n'est <strong>pas</strong> porteur. Il est donc écrit égal à <code>parking</code>.</li>
+  la capture — n'a <strong>pas</strong> d'effet. Il est donc écrit égal à <code>parking</code>.</li>
 <li><strong>Seuls les types de terminal 68, 72 et 104</strong> sont proposés comme parking — le masque
   <code>FighterAircraft</code> (244) de DCS lui-même. Le <code>100</code> (SmallSizeFighter) est exclu volontairement : DCS
   le documente comme une place étroite réservée aux petits appareils, et il ne débloque aucun
@@ -5999,7 +5999,7 @@ dossier (durable) ou un <code>.miz</code> (transitoire), sauvegarde horodatée a
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;target&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;chemin/vers/dossier-mission&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;group_name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Texaco&quot;</span><span class="p">}</span>
 </code></pre></div>
 <ul>
-<li><strong>Renumérote ce qu'il laisse derrière.</strong> C'est la raison d'être de l'action : supprimer un bloc Lua
+<li><strong>Renumérote ce qu'il laisse derrière lui.</strong> C'est la raison d'être de l'action : supprimer un bloc Lua
   à la main laisse la liste englobante numérotée <code>1,3,4</code>, ce que Lua charge sans broncher et sur quoi
   le <strong>build</strong> meurt (<code>AttributeError: 'int' object has no attribute 'get'</code>), à une ligne qui ne
   désigne pas l'édition. Trois builds corrompus le 2026-08-18 venaient de là — et la rustine de
@@ -6014,13 +6014,13 @@ dossier (durable) ou un <code>.miz</code> (transitoire), sauvegarde horodatée a
 <li><strong>Un nom porté par plusieurs groupes est refusé</strong>, en listant leurs <code>groupId</code> : <code>group_id</code> désigne celui à retirer, l'autre reste.
   Avant, l'action les retirait tous et n'en annonçait qu'un.</li>
 <li><strong>Nomme ce qu'il casse, sans refuser</strong> — le créateur de mission veut peut-être précisément ça :
-  une combat zone qui capture le groupe par préfixe de nom, une tâche <code>Escort</code> qui pointe son
+  une combat zone qui capture le groupe par préfixe de nom, une tâche <code>Escort</code> qui pointe vers son
   <code>groupId</code> (y compris imbriquée dans un <code>ComboTask</code>, la forme réelle de DCS), et une entrée
   <code>modules.ASSETS.assets</code> de <code>mission.yaml</code> qui le nomme. Cette dernière n'est vérifiable que sur une
   cible <strong>dossier</strong> : un <code>.miz</code> ne porte pas de <code>mission.yaml</code>.</li>
 </ul>
 <h3 id="validate_group_name-vague-6"><code>validate_group_name</code> (vague 6)<a class="headerlink" href="#validate_group_name-vague-6" title="Permanent link">&para;</a></h3>
-<p>Lecture seule. Contrôle un nom proposé contre les motifs réservés (préfixes
+<p>Lecture seule. Confronte un nom proposé aux motifs réservés (préfixes
 <code>veafSpawn-</code>/<code>OnDemand-</code>/<code>VEAF-placeholder-</code>, marqueurs <code>#veafInterpreter[...]</code>/<code>#command=</code>,
 syntaxe de déploiement QRA, noms CAS fixes) et, avec <code>miz_path</code>, le <strong>piège de capture combat
 zone</strong> (nom commençant par une trigger-zone existante). <code>expected_combat_zone</code> supprime
@@ -6030,7 +6030,7 @@ l'avertissement pour la zone intentionnellement visée. Partage le module
 </code></pre></div>
 <h3 id="add_trigger_zone-vague-2"><code>add_trigger_zone</code> (vague 2)<a class="headerlink" href="#add_trigger_zone-vague-2" title="Permanent link">&para;</a></h3>
 <p>Écriture. Insère une <strong>zone de déclenchement circulaire</strong> nommée dans <code>mission.triggers.zones</code>,
-avec un <code>zoneId</code> frais, en place et sauvegardée d'abord. C'est la zone qu'une combat zone VEAF
+avec un <code>zoneId</code> neuf, en place et sauvegardée d'abord. C'est la zone qu'une combat zone VEAF
 référence : combinée à <code>add_group</code>, elle permet de poser une combat zone complète (la trigger
 zone que <code>group_validation</code> exige + les groupes à l'intérieur). Pas de déduplication.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
@@ -6178,7 +6178,7 @@ déclarer ouvrirait toutes ses bases).</p>
   FEAT-OBJECTIVE-MISSION-V2 : une carte « zone des combats » (<code>render_overview_map(combat_area=True)</code>, <code>docs/maps/combat-area.png</code>, aussi image de briefing DCS) suit la carte générale ; les cartes du kneeboard sont tournées axe d'attaque vers le haut (<code>attack_axis_rotation</code>, cap vrai de la base aux objectifs), flèche nord sur chacune ; <code>code_words</code> (<code>word</code>, <code>meaning</code>, <code>who</code>) fait une page « Mots-codes » après le déploiement, et une page de kneeboard.
   FIX-BRIEFING-PARITY-MARTEAU : la carte générale cadre le théâtre (bases, ravitailleurs, AWACS, centres des QRA, lignes dessinées sur la carte par le camp des joueurs), les QRA en tirets orange, la portée d'un SAM en contour sur une teinte légère ; un objectif porte le nom du point du plan de vol qui le couvre (<code>objective_waypoint</code>), la route hélicos est verte en tirets ; la zone des combats ajoute les unités au sol alliées, le JTAC (groupe nommé <code>JTAC…</code>), les axes des groupes routés et la portée sur l'étiquette de chaque menace (<code>ground_picture</code>). Une cible est une unité quand ses unités portent un nom donné par l'auteur, sinon son type ou la famille de sa commande de spawn VEAF, avec son rôle (attributs DCS) et son bullseye ; <code>objectives[].flights</code> donne le « Pour : » d'un objectif. Avec une opération dans <code>mission.yaml</code>, ses tâches sont les objectifs principaux, les autres secondaires, une zone enchaînée nulle part. Avec <code>flights</code>, le plan de fréquences et la carte de vol des planchettes suivent les types que volent les vols, un bloc par plan radio. PDF aligné à gauche ; ATO, déploiement (<code>&lt;quand&gt; — &lt;qui&gt; : &lt;quoi&gt;</code>) et mots-codes en tableaux. <code>waypoint_notes</code> accepte <code>{"plane": {…}, "helicopter": {…}}</code> ; <code>kneeboard_replace</code> retire les pages de planchette qui ne sont pas de l'outil (dossier → <code>.veaf-backups/kneeboard-&lt;date&gt;/</code>, et chaque <code>.miz</code>).
   FIX-BRIEFING-PARITY-MARTEAU-2 : la carte générale dessine et cadre les bases de départ (en slots dynamiques, celles des vols de <code>flights</code>, positions de <code>airdrome-positions.yaml</code>) et les terrains ennemis, le niveau de vol des ravitailleurs, et laisse de côté une ligne dessinée qui ne fait que retracer une route ; chaque route part de la base de ses vols. La zone des combats nomme les objectifs comme le plan de vol et n'a plus les arcs QRA ; une clé plus haute que 40 % de la carte passe sur deux colonnes, dans le coin que les étiquettes laissent libre, au-dessus de l'échelle et du crédit. Un bloc de fréquences dit quels vols le portent sur quelle radio. <code>objectives[].status</code> (<code>main</code>, <code>secondary</code>, <code>prerequisite</code>) l'emporte sur l'opération. La carte de vol des planchettes est un tableau avec l'altitude. L'ATO donne le niveau des ravitailleurs ; <code>support</code> (<code>callsign</code>, <code>role</code>, <code>frequency</code>, <code>details</code>) y ajoute un JTAC, le fat cow, un GCI.
-  FIX-BRIEFING-MAGNETIC-HEADINGS : tous les caps et gisements bullseye que le briefing imprime sont magnétiques, <code>°M</code>, comme les lisent les cockpits (le manuel du F-16C donne le bullseye « in degrees magnetic » ; le F/A-18C affiche du magnétique sauf TRUE choisi sur le HSI) : le cap vrai sur l'ellipsoïde WGS84 moins la déclinaison du World Magnetic Model au mois et à l'année de la mission, le modèle qu'utilise DCS (<code>veaf_libs/magnetic.py</code>). Ils étaient pris sur la grille DCS, qui n'est ni l'un ni l'autre : 6,9 degrés d'écart sur le Golan. Le cap d'un porte-avions et celui d'une photo de reco sont sur la grille dans la mission et dans la fiche, comme les tiennent l'éditeur de mission et la caméra DCS : ils sont tournés en magnétique là où ils se trouvent, dans les légendes et sur le bandeau de la photo (dont la rose pointe le nord vrai, comme les cartes). Les distances sont mesurées sur l'ellipsoïde WGS84, plus sur la grille, qui les gonflait de son échelle (0,1 % sur le Golan, 1 % à Tbilissi).
+  FIX-BRIEFING-MAGNETIC-HEADINGS : tous les caps et gisements bullseye que le briefing imprime sont magnétiques, <code>°M</code>, comme les lisent les cockpits (le manuel du F-16C donne le bullseye « in degrees magnetic » ; le F/A-18C affiche du magnétique sauf TRUE choisi sur le HSI) : le cap vrai sur l'ellipsoïde WGS84 moins la déclinaison du World Magnetic Model au mois et à l'année de la mission, le modèle qu'utilise DCS (<code>veaf_libs/magnetic.py</code>). Ils étaient pris sur la grille DCS, qui n'est ni l'un ni l'autre : 6,9 degrés d'écart sur le Golan. Le cap d'un porte-avions et celui d'une photo de reco sont sur la grille dans la mission et dans la fiche, comme les tiennent l'éditeur de mission et la caméra DCS : ils sont tournés en magnétique là où ils se trouvent, dans les légendes et sur le bandeau de la photo (dont la rose pointe le nord vrai, comme les cartes). Les distances sont mesurées sur l'ellipsoïde WGS84, et non plus sur la grille, qui les gonflait de son échelle (0,1 % sur le Golan, 1 % à Tbilissi).
   <strong>Photos de reconnaissance</strong> (<code>mission_briefing/briefing_recon.py</code>) — l'interface que le lot en jeu remplit : un dossier (<code>recon_folder</code>, relatif au dossier de mission ou absolu ; <code>docs/recon/</code> par défaut, ignoré s'il n'existe pas) de paires <code>&lt;stem&gt;.jpg</code> (ou <code>.jpeg</code>) + <code>&lt;stem&gt;.json</code>, UTF-8 :</li>
 <li><code>build_mission_promotion(mission_path, title, event, tagline, pitch, program, practical, aircraft, closing, calendar_url, briefing_url, recon_folder, side)</code> — l'annonce d'une mission construite (FEAT-OBJECTIVE-MISSION-V2) : <code>docs/poster.jpg</code> (1920 × 1080), <code>docs/calendar-banner.jpg</code> (2400 × 432, le 5,55:1 du calendrier VEAF) et <code>docs/discord-post.md</code>, refusé au-delà des 2 000 caractères de Discord (<code>mission_briefing/mission_promotion.py</code>). Fond : la première photo de reco (par <code>order</code>) étalonnée, ou la carte ; la carte « zone des combats » de <code>build_mission_briefing</code> et la photo épinglées. Les lignes pratiques du message viennent du <code>.miz</code> construit (théâtre, moment de la journée, ciel, bases à slots dynamiques ou vols). <code>event</code> (date et heure locales) et les liens sont des paramètres, jamais inventés : absents, c'est dit dans <code>warnings</code>. Le résultat rend le texte (<code>discord_post</code>, <code>discord_chars</code>).</li>
 </ul>
@@ -6237,7 +6237,7 @@ déclarer ouvrirait toutes ses bases).</p>
   d'avant (première famille libre) et un avertissement qui dit pourquoi. Un vol d'IA à tâche de combat
   (<code>Escort</code>, <code>CAP</code>, <code>CAS</code>, <code>SEAD</code>…) sans <code>pylons</code> est signalé (ticket 01).</li>
 <li><code>set_unit_properties</code> : <code>callsign.name</code> sans chiffres est complété (<code>Texaco</code> → <code>Texaco21</code>) ; <code>pylons</code>
-  prend <code>{station: CLSID}</code> comme <code>{station: {CLSID: …}}</code> et refuse tout autre valeur en nommant la
+  prend <code>{station: CLSID}</code> comme <code>{station: {CLSID: …}}</code> et refuse toute autre valeur en nommant la
   station (ticket 02).</li>
 <li><code>create_qra</code> n'écrit plus <code>simple_groups</code> quand <code>groups_by_enemy_count</code> est donné : à côté de paliers,
   ils ne décollent jamais (ticket 03, mesuré dans <code>test_veafQraManager.lua</code>).</li>
@@ -6325,7 +6325,7 @@ multi-lignes — ne sont pas couverts pour l'instant : seul le drapeau <code>Sec
 <code>mission.yaml</code> (ce que le build consomme pour <em>générer</em> le <code>.miz</code>), au lieu de patcher un
 artefact déjà construit. Brique commune : <code>mission_tools.mission_yaml_editor</code> (mode round-trip
 <code>ruamel.yaml</code>) qui <strong>préserve commentaires, ordre des clés et mise en forme</strong> — indispensable
-pour un fichier source très commenté, édité à la main et tenu en lockstep avec le défaut livré.
+pour un fichier source très commenté, édité à la main et tenu aligné sur le défaut livré.
 Sauvegarde horodatée avant chaque écriture.</p>
 <h3 id="describe_mission_config"><code>describe_mission_config</code><a class="headerlink" href="#describe_mission_config" title="Permanent link">&para;</a></h3>
 <p>Lecture seule. Liste le bloc <code>modules:</code> et, par module, son état : <code>mandatory</code> (clé nue),
@@ -6350,7 +6350,7 @@ schéma par module : la forme du bloc de config passé reste la responsabilité 
 </blockquote>
 <h3 id="parité-recette--construit-vague-7">Parité recette / construit (vague 7)<a class="headerlink" href="#parité-recette--construit-vague-7" title="Permanent link">&para;</a></h3>
 <p>Chaque réglage éditable sur le <code>veaf-config.lua</code> construit (vague 3) a son pendant <strong>source</strong>
-<code>mission.yaml</code>, pour que les deux cibles soient joignables. Actions séparées (cohérent avec
+<code>mission.yaml</code>, pour que les deux cibles soient accessibles. Actions séparées (cohérent avec
 <code>set_mission_module</code>), sur la brique <code>mission_yaml_editor</code> :</p>
 <table>
 <thead>
@@ -6411,7 +6411,7 @@ que le build utilise déjà, donc <strong>sans dérive possible</strong> :</p>
 <h3 id="list_countries-lot-fix-opencode-test-findings"><code>list_countries</code> (lot FIX-OPENCODE-TEST-FINDINGS)<a class="headerlink" href="#list_countries-lot-fix-opencode-test-findings" title="Permanent link">&para;</a></h3>
 <p>Lecture seule, sans mission. Les pays DCS en <code>{id, name, short?}</code>, par id, depuis <code>veaf_libs/data/dcs-countries.yaml</code> : le <code>country_id</code> et le <code>country_name</code> que prennent <code>add_group</code>, <code>add_air_group</code>, <code>add_farp</code> et les composites.
 <code>name_contains</code> cherche dans le nom, le nom de l'éditeur de mission et le code court.
-Faute d'action, une IA lisait le fichier dans le dossier dépaqueté de l'exécutable.</p>
+Faute d'action, une IA lisait le fichier dans le dossier décompressé de l'exécutable.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;name_contains&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;turk&quot;</span><span class="p">}</span>
 </code></pre></div>
 <h3 id="list_payloads"><code>list_payloads</code><a class="headerlink" href="#list_payloads" title="Permanent link">&para;</a></h3>
@@ -6439,7 +6439,7 @@ commande et ne diffèrent que par leur plage <code>defense</code>. Filtrable par
 (<code>veaf_libs/shortcut_eras.py</code>) : <code>follows_era</code> (<code>-aaa</code>, <code>-samSR</code>, <code>-samLR</code>, <code>-samVLR</code>, <code>-armor</code>,
 <code>-infantry</code>, <code>-transport</code>, <code>-combat</code>, <code>-convoy</code>, <code>-cas</code> : les unités viennent de tables indexées par
 <code>mission.era</code>), <code>ww2</code> (<code>-freya</code>, <code>-wurzburg</code>, <code>-flak88</code>, <code>-lefh</code>, <code>-pak40</code>, <code>-wespe</code>), <code>post_ww2</code> (du
-matériel fixe d'une époque postérieure : <code>-ewr</code>, <code>-arty</code>, <code>-sa6</code>…), <code>era_free</code> (n'apparaît rien) ou
+matériel fixe d'une époque postérieure : <code>-ewr</code>, <code>-arty</code>, <code>-sa6</code>…), <code>era_free</code> (rien n'apparaît) ou
 <code>unknown</code> (<code>-jtac</code>, <code>-afac</code>, <code>-cargo</code> : non mesuré, donc non affirmé). <code>era</code> (<code>WW2</code>, <code>COLD_WAR</code>, <code>MODERN</code>)
 garde ce qui vaut d'être proposé dans une mission de cette époque. <code>validate</code> avertit d'un <code>#command</code> ou
 d'un <code>#veafInterpreter</code> à raccourci <code>post_ww2</code> dans une mission WW2.</p>
@@ -6479,7 +6479,7 @@ Sans <code>mission_path</code>, elle lit le gabarit livré avec les outils — c
 <code>edit_mission_file</code> remplace un passage exact (<code>search</code> / <code>replace</code>), refusé s'il apparaît zéro ou plusieurs fois, ou si le résultat ne se relit plus en YAML ; sauvegarde avant écriture.
 Un <code>search</code> vide crée un fichier atteignable qui n'existe pas encore (rend <code>{file, created: true}</code>), et n'en écrase jamais un.
 Un dossier de campagne — <code>campaign.yaml</code> sans <code>mission.yaml</code> — donne <code>campaign.yaml</code> et <code>briefing.yaml</code>, rien d'autre : sans eux, une IA partie de l'exemple de <code>campaign_init</code> ne pouvait pas le réécrire (lot FEAT-PERSISTENT-CAMPAIGN-AI).
-Les fins de ligne sont comparées normalisées, et le fichier garde les siennes : un passage recopié avec <code>\n</code> depuis un fichier CRLF était « introuvable » (FIX-OPENCODE-TEST-FINDINGS).
+Les fins de ligne sont comparées après normalisation, et le fichier garde les siennes : un passage recopié avec <code>\n</code> depuis un fichier CRLF était « introuvable » (FIX-OPENCODE-TEST-FINDINGS).
 Implémentation : <code>veaf_mission_mcp/mission_files.py</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;mission_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;C:/VEAF/missions/convoi&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;mission.yaml&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;search&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;name: My-Mission&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;replace&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;name: helico_convoi_Montagnes&quot;</span><span class="p">}</span>
 </code></pre></div>
@@ -6549,7 +6549,7 @@ Il connaît aussi les scripts communautaires que le build embarque (CTLD, CSAR, 
 </code></pre></div>
 <h2 id="composites--une-passe-deux-mondes-vague-8">Composites — une passe, deux mondes (vague 8)<a class="headerlink" href="#composites--une-passe-deux-mondes-vague-8" title="Permanent link">&para;</a></h2>
 <p>Actions haut niveau qui posent une <strong>fonctionnalité complète</strong> en un appel, sur un <strong>dossier de
-mission</strong> : elles éditent la <strong>source durable</strong> (le <code>src/mission/</code> exploité — zones/groupes — via
+mission</strong> : elles éditent la <strong>source durable</strong> (le <code>src/mission/</code> décompressé — zones/groupes — via
 <code>mission_folder</code>, <strong>et</strong> <code>mission.yaml</code>), sans déclencher de build (un <code>veaf-tools mission build</code> ultérieur
 produit le <code>.miz</code>). Elles orchestrent les primitives des vagues 1-7 (<code>insert_trigger_zone</code>,
 <code>insert_group_into_content</code>, l'éditeur <code>mission.yaml</code>). Implémentation : <code>veaf_mission_mcp/composites.py</code>.</p>
@@ -6576,7 +6576,7 @@ Sa description demande des paliers par nombre d'intrus jusqu'à la taille attend
 Un intercepteur <strong>décolle de la piste</strong> par défaut : celle de <code>airfield</code>, sinon l'aérodrome de sa coalition le plus proche de la zone ; <code>start: air</code> le met en l'air à <code>position</code>, sur demande seulement. Sans aérodrome de sa coalition, ou sans données de parking pour le théâtre, le défaut retombe en l'air avec un avertissement ; un <code>start</code> ou un <code>airfield</code> demandés et impossibles sont refusés.</p>
 <h3 id="create_cap_mission"><code>create_cap_mission</code><a class="headerlink" href="#create_cap_mission" title="Permanent link">&para;</a></h3>
 <p>Groupe template <strong>Late Activation</strong> nommé <code>OnDemand-&lt;nom&gt;</code> + entrée <code>cap_missions[]</code>
-(<code>group_name: &lt;nom&gt;</code>, sans préfixe — le build résout vers le groupe <code>OnDemand-</code>). Le premier point
+(<code>group_name: &lt;nom&gt;</code>, sans préfixe — le build en déduit le groupe <code>OnDemand-</code>). Le premier point
 porte la tâche <code>EngageTargets</code> (cibles <code>Air</code>) que l'éditeur ajoute de lui-même à une tâche CAP, numérotée
 <strong>avant</strong> l'orbite : sans elle, le vol patrouille et n'engage jamais.</p>
 <p><code>menu_name</code> est le nom que montre le menu F10 MISSIONS (le nom de la mission s'il est omis : un nom vide donnait une entrée blanche dont les « Infos » plantaient), <code>briefing</code> ce qu'en disent les Infos.
@@ -6603,7 +6603,7 @@ ferait un Mission Maker à sa première installation.</p>
 </code></pre></div>
 <ul>
 <li><strong>Refuse un dossier non vide</strong> — le scaffolding n'initialise qu'un dossier vide.</li>
-<li><code>template</code> — <code>minimal</code> / <code>standard</code> / <code>full</code>. Le tier interactif <code>custom</code> n'est <strong>pas</strong> supporté
+<li><code>template</code> — <code>minimal</code> / <code>standard</code> / <code>full</code>. Le tier interactif <code>custom</code> n'est <strong>pas</strong> pris en charge
   ici (son sélecteur TUI n'a pas de TTY sous un sous-processus) ; c'est au LLM appelant de <strong>poser
   la question du template</strong> au Mission Maker et de le passer en paramètre.</li>
 <li><code>theatre</code> — optionnel ; relayé à <code>prepare --theatre</code> pour déposer une <strong>mission vierge
@@ -6689,21 +6689,21 @@ réponse est <code>{theatre, points}</code>, dans l'ordre donné, et une positio
 index.</p>
 <h3 id="geocode"><code>geocode</code><a class="headerlink" href="#geocode" title="Permanent link">&para;</a></h3>
 <p>Lecture seule (lot <code>FEAT-GEO-PLACEMENT</code>). Résout un <strong>nom de lieu réel</strong> en coordonnées DCS pour le
-théâtre de la mission — les cartes DCS étant le monde réel projeté. Géocodeur <strong>enfichable</strong> :
+théâtre de la mission — les cartes DCS étant le monde réel projeté. Géocodeur <strong>interchangeable</strong> :
 OpenStreetMap Nominatim par défaut (gratuit, sans clé ; attribution © OpenStreetMap requise), Google
 Maps si <code>GOOGLE_MAPS_API_KEY</code> est défini. <code>bearing</code>+<code>distance_km</code> optionnels (« à 10 km au nord de
 X »). Renvoie <code>{found, display_name, latlon, xy, in_theatre_bounds, warnings}</code> — approximatif, à
-confirmer visuellement ; les lieux nommés marchent, le terrain vague non. Sans mission, <code>theatre</code> nomme la carte.</p>
+confirmer visuellement ; les lieux nommés marchent, un relief sans nom non. Sans mission, <code>theatre</code> nomme la carte.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;mission_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;…&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;query&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Kobuleti&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;bearing&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;distance_km&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">}</span>
 </code></pre></div>
 <h2 id="build--validation-vague-11">Build &amp; validation (vague 11)<a class="headerlink" href="#build--validation-vague-11" title="Permanent link">&para;</a></h2>
 <p>Les actions précédentes créent, orientent et éditent un <strong>dossier de mission</strong>, mais rien ne
 produisait le <code>.miz</code> jouable — le maker lançait <code>veaf-tools mission build</code> à la main. La vague 11 rend le
-serveur <strong>autonome de bout en bout</strong> : dossier vide → scaffold → blank théâtre → composites/placement
+serveur <strong>autonome de bout en bout</strong> : dossier vide → scaffold → mission vierge du théâtre → composites/placement
 → <strong>validation → build → <code>.miz</code> jouable</strong>, sans quitter l'assistant.</p>
 <h3 id="validate_mission"><code>validate_mission</code><a class="headerlink" href="#validate_mission" title="Permanent link">&para;</a></h3>
-<p>Lecture seule. Lint d'un <strong>dossier</strong> avant build : réutilise <code>veaf_libs.mission_validator</code> en
-process. Renvoie <code>{ok, errors[], warnings[]}</code> (<code>ok = false</code> dès qu'une erreur). À lancer avant
+<p>Lecture seule. Lint d'un <strong>dossier</strong> avant build : réutilise <code>veaf_libs.mission_validator</code> dans
+le même processus. Renvoie <code>{ok, errors[], warnings[]}</code> (<code>ok = false</code> dès qu'il y a une erreur). À lancer avant
 <code>build_mission</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;folder_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;chemin/vers/dossier-mission&quot;</span><span class="p">}</span>
 </code></pre></div>

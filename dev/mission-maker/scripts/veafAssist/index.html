@@ -4181,7 +4181,7 @@ n'en a aucune, aucune entrée n'apparaît.</p>
 <tbody>
 <tr>
 <td>Masquer / afficher la checklist</td>
-<td>Cache ou remontre l'image</td>
+<td>Cache ou réaffiche l'image</td>
 </tr>
 <tr>
 <td>Arrêter l'assistance</td>
@@ -4194,7 +4194,7 @@ n'en a aucune, aucune entrée n'apparaît.</p>
 <li><strong>Les étapes déjà faites sont cochées au démarrage.</strong> Vous pouvez lancer l'assistance en cours de
   route : ce que vous avez déjà réglé n'est pas redemandé.</li>
 <li><strong>Une étape peut être passée.</strong> Si une étape refuse de se valider — une fenêtre de tolérance mal
-  mesurée, par exemple —, <code>Passer cette étape</code> évite de rester bloqué.</li>
+  mesurée, par exemple —, <code>ASSISTANCE : PASSER L'ÉTAPE</code> évite de rester bloqué.</li>
 </ul>
 <p>Une étape <strong>passée</strong> apparaît cochée comme les autres sur l'image ; c'est le message texte qui vous le
 signale sur le moment. L'image est le tableau de bord, les textes portent les événements.</p>
@@ -4284,7 +4284,7 @@ l'air terminée et qui ne se validera jamais — on ne s'en aperçoit qu'une foi
 Il refuse, en disant ce qu'il a trouvé, quand :</p>
 <ul>
 <li>aucun contrôle ne correspond ;</li>
-<li>plusieurs contrôles correspondent aussi bien (<code>MAIN PWR</code> et <code>MAIN PWR Test</code>) : vous seul savez ;</li>
+<li>plusieurs contrôles correspondent aussi bien (<code>MAIN PWR</code> et <code>MAIN PWR Test</code>) : vous seul le savez ;</li>
 <li>la position nommée n'existe pas sur ce contrôle — il liste alors celles qui existent ;</li>
 <li>les valeurs des positions de ce contrôle sont inconnues. C'est le cas de la plupart des contrôles
   de l'AH-64D : écrivez <code>argument</code> et <code>equals</code> à la main, ou mesurez la position en jeu.</li>
@@ -4302,7 +4302,7 @@ cockpit</strong>, sans rien lire :</p>
 </code></pre></div>
 <p>Bougez un interrupteur : l'outil vous dit lequel c'est, et vous affiche l'étape toute prête à coller
 dans votre fichier. La valeur est <strong>mesurée</strong>, pas déduite. Ctrl-C pour arrêter.</p>
-<p>C'est ce qui débloque les appareils que le résolveur ne sait pas aider : sur l'AH-64D, 7 commandes
+<p>C'est ce qui débloque les appareils pour lesquels le résolveur ne peut rien : sur l'AH-64D, 7 commandes
 sur 478 ont une valeur de position connue des fichiers — en manipulant, vous les obtenez toutes.</p>
 <p>Dans l'autre sens, <code>--control "pompe de transfert"</code> encadre la commande dans votre cockpit avant de
 se mettre à l'écoute, pour vérifier d'un coup d'œil que votre formulation désigne bien la bonne
@@ -4318,13 +4318,13 @@ l'interrupteur physiquement dans la bonne position. Cette commande le fait, avec
 bougiez. Dès que la valeur change et se stabilise, il la lit et la compare à celle de la checklist.
 Vous restez aux commandes du début à la fin : <strong>l'outil ne manœuvre jamais rien lui-même</strong>, il ne
 fait qu'encadrer — ce qui est aussi bien pratique quand on ne sait pas où se trouve la commande.</p>
-<p><code>--write</code> marque <code>verified: true</code> les étapes confirmées, pour ne pas les refaire ensuite.</p>
+<p><code>--write</code> marque d'un <code>verified: true</code> les étapes confirmées, pour ne pas les refaire ensuite.</p>
 <p>Trois conditions : DCS tourne <strong>sur cette machine</strong> (la lecture passe par <code>Export.lua</code>, qui est
 local), <code>dcs-serve</code> est lancé, et la mission embarque le pont. Une valeur lue différente de celle
 attendue est signalée en rouge : c'est le cas intéressant, il veut dire que la checklist a la
 mauvaise valeur.</p>
 <h3 id="validation-modes">Quel mode de validation choisir<a class="headerlink" href="#validation-modes" title="Permanent link">&para;</a></h3>
-<p>Une étape se valide de trois façons, et le choix dépend d'abord de <strong>où votre mission va tourner</strong>.</p>
+<p>Une étape se valide de trois façons, et le choix dépend d'abord de <strong>l'endroit où votre mission va tourner</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -4526,7 +4526,7 @@ l'appareil, qui donnent le couple position-valeur noir sur blanc :
 </tbody>
 </table>
 <p>La liste dépend de l'appareil : chaque module publie ce qu'il veut. Pour voir celle du vôtre,
-appelez <code>list_cockpit_params()</code> dans l'environnement mission — elle renvoie un <code>NOM:valeur</code> par ligne.</p>
+appelez <code>list_cockpit_params()</code> dans l'environnement de la mission — elle renvoie un <code>NOM:valeur</code> par ligne.</p>
 <h3 id="find-element">Trouver l'élément à encadrer<a class="headerlink" href="#find-element" title="Permanent link">&para;</a></h3>
 <p><strong>Le plus simple reste d'écrire un <code>control</code> et de laisser
 <a href="#instructor-path">le résolveur</a> le trouver</strong> : il connaît les contrôles des appareils indexés
@@ -4536,7 +4536,7 @@ installation DCS :</p>
 <div class="highlight"><pre><span></span><code>&lt;DCS&gt;\Mods\aircraft\&lt;Appareil&gt;\Cockpit\Scripts\clickabledata.lua
 </code></pre></div>
 <p>Seuls les éléments <strong>cliquables</strong> y figurent : une jauge ou un voyant n'a pas de nom à encadrer.</p>
-<p>Vous pouvez aussi indexer cet appareil une bonne fois, et le résolveur saura le traiter comme les
+<p>Vous pouvez aussi indexer cet appareil une bonne fois pour toutes, et le résolveur saura le traiter comme les
 autres :</p>
 <div class="highlight"><pre><span></span><code>veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--cockpit-controls<span class="w"> </span>--dcs-path<span class="w"> </span><span class="s2">&quot;C:/Program Files/Eagle Dynamics/DCS World&quot;</span>
 </code></pre></div>
@@ -4552,7 +4552,7 @@ moment où on l'engage.</p>
 <h2 id="limitations">Limite connue<a class="headerlink" href="#limitations" title="Permanent link">&para;</a></h2>
 <p>L'avancement affiché est <strong>linéaire</strong> : l'image de l'étape 5 montre les quatre premières cochées.
 Une étape que le pilote a <strong>passée</strong> y apparaît donc cochée comme les autres. Représenter fidèlement
-« passée » demanderait une image par combinaison d'états, ce qui explose. C'est le message texte qui
+« passée » demanderait une image par combinaison d'états, dont le nombre exploserait. C'est le message texte qui
 porte l'exception.</p>
 
 

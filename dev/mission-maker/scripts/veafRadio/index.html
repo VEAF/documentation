@@ -4370,7 +4370,7 @@
 <p><strong>Module ID :</strong> <code>RADIO</code> | <strong>Fichier :</strong> <code>veafRadio.lua</code></p>
 <hr />
 <h2 id="objectif">Objectif<a class="headerlink" href="#objectif" title="Permanent link">&para;</a></h2>
-<p>Le menu "Autre" F10 de DCS est l'interface principale entre les joueurs et les scripts VEAF. <code>veafRadio</code> gère l'intégralité de cet arbre de menus : sa construction, son rafraîchissement à mesure que les groupes humains rejoignent et quittent la mission, et fournit des helpers qui permettent aux autres modules VEAF et aux créateurs de missions d'ajouter leurs propres entrées sans se soucier des limites du menu radio DCS.</p>
+<p>Le menu « Autre » F10 de DCS est l'interface principale entre les joueurs et les scripts VEAF. <code>veafRadio</code> gère l'intégralité de cet arbre de menus : sa construction, son rafraîchissement à mesure que les groupes humains rejoignent et quittent la mission, et fournit des helpers qui permettent aux autres modules VEAF et aux créateurs de missions d'ajouter leurs propres entrées sans se soucier des limites du menu radio DCS.</p>
 <hr />
 <h2 id="activation">Activation<a class="headerlink" href="#activation" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafRadio</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
@@ -4381,10 +4381,10 @@
 <span class="w">  </span><span class="nv">dontCreateMenus</span><span class="w">  </span><span class="c1">-- bool : supprimer toute création de menu radio DCS (défaut false)</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>Après l'initialisation de tous les modules, appeler :</p>
+<p>Après l'initialisation de tous les modules, appelez :</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veafRadio</span><span class="p">.</span><span class="nf">refreshRadioMenu</span><span class="p">()</span>
 </code></pre></div>
-<p>L'arbre F10 est rendu à nouveau, mais seules les entrées qui ont changé sont touchées dans DCS : une entrée inchangée n'est jamais supprimée ni recréée. L'appel est idempotent — il gère en interne un délai anti-rebond de 1 seconde.</p>
+<p>L'arbre F10 est reconstruit, mais seules les entrées qui ont changé sont touchées dans DCS : une entrée inchangée n'est jamais supprimée ni recréée. L'appel est idempotent — il gère en interne un délai anti-rebond de 1 seconde.</p>
 <hr />
 <h2 id="configuration-missionyaml">Configuration (<code>mission.yaml</code>)<a class="headerlink" href="#configuration-missionyaml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">modules</span><span class="p">:</span>
@@ -4425,7 +4425,7 @@
 <td>booléen</td>
 <td><code>false</code></td>
 <td>Non</td>
-<td><code>true</code> affiche les entrées "Aide" intégrées dans les menus radio (zones de combat, CAS, assets, move, missile guardian) ; elles sont masquées par défaut, comme dans toutes les missions VEAF depuis la v5</td>
+<td><code>true</code> affiche les entrées « Aide » intégrées dans les menus radio (zones de combat, CAS, assets, move, missile guardian) ; elles sont masquées par défaut, comme dans toutes les missions VEAF depuis la v5</td>
 </tr>
 <tr>
 <td><code>menu_stats</code></td>
@@ -4475,7 +4475,7 @@ Une fois la mesure faite, retirez l'option.</p>
 <tr>
 <th>Helper</th>
 <th>Signature</th>
-<th>Retourne</th>
+<th>Renvoie</th>
 </tr>
 </thead>
 <tbody>
@@ -4497,7 +4497,7 @@ Une fois la mesure faite, retirez l'option.</p>
 </tbody>
 </table>
 <h3 id="menus-spécifiques-à-un-groupe">Menus spécifiques à un groupe<a class="headerlink" href="#menus-spécifiques-à-un-groupe" title="Permanent link">&para;</a></h3>
-<p>Passer un <code>groupId</code> comme second argument de <code>createUserMenu()</code> — le menu n'apparaîtra que pour ce groupe :</p>
+<p>Passez un <code>groupId</code> comme second argument de <code>createUserMenu()</code> — le menu n'apparaîtra que pour ce groupe :</p>
 <div class="highlight"><pre><span></span><code><span class="kd">local</span><span class="w"> </span><span class="nv">groupIdJoueur</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">101</span>
 <span class="nv">veafRadio</span><span class="p">.</span><span class="nf">createUserMenu</span><span class="p">(</span>
 <span class="w">  </span><span class="nv">veafRadio</span><span class="p">.</span><span class="nf">mainmenu</span><span class="p">(</span>
@@ -4507,7 +4507,7 @@ Une fois la mesure faite, retirez l'option.</p>
 <span class="p">)</span>
 </code></pre></div>
 <blockquote>
-<p><strong>Lua vs YAML.</strong> <code>veafRadio.createUserMenu(configuration, groupId)</code> est du <strong>Lua</strong> : il se place dans <code>mission-script.lua</code>. Depuis ADR 0011, la même chose se déclare directement en YAML sous <code>modules.RADIO.user_menus</code> (voir <a href="#radio-menus-in-yaml">Menus radio en YAML</a>), sans écrire de Lua. L'action YAML <code>lua</code> reste le pont pour rattacher une fonction Lua écrite par le créateur de mission à un menu déclaré en YAML.</p>
+<p><strong>Lua ou YAML.</strong> <code>veafRadio.createUserMenu(configuration, groupId)</code> est du <strong>Lua</strong> : il se place dans <code>mission-script.lua</code>. Depuis ADR 0011, la même chose se déclare directement en YAML sous <code>modules.RADIO.user_menus</code> (voir <a href="#radio-menus-in-yaml">Menus radio en YAML</a>), sans écrire de Lua. L'action YAML <code>lua</code> reste le pont pour rattacher une fonction Lua écrite par le créateur de mission à un menu déclaré en YAML.</p>
 </blockquote>
 <hr />
 <h2 id="radio-menus-in-yaml">Menus radio en YAML<a class="headerlink" href="#radio-menus-in-yaml" title="Permanent link">&para;</a></h2>
@@ -4537,7 +4537,7 @@ Une fois la mesure faite, retirez l'option.</p>
 <h3 id="restrict_to_group"><code>restrict_to_group</code><a class="headerlink" href="#restrict_to_group" title="Permanent link">&para;</a></h3>
 <p><code>restrict_to_group</code> est <strong>optionnel</strong>. S'il est présent, le menu n'apparaît que pour le groupe DCS nommé (par exemple un groupe de contrôle « MM Ctrl »). Absent, le menu est global et visible par tous les joueurs.</p>
 <h3 id="secured-sur-une-commande"><code>secured</code> sur une commande<a class="headerlink" href="#secured-sur-une-commande" title="Permanent link">&para;</a></h3>
-<p>Une commande peut porter <code>secured: true</code> : elle n'est alors exécutée que si le pilote du groupe a le <strong>niveau de sécurité</strong> requis (voir <a href="../veafSecurity/">veafSecurity</a>) ; son libellé est préfixé d'un <code>+</code>, comme les commandes sécurisées du menu VEAF. Le niveau vérifié est celui du groupe pour lequel le menu est posé : <code>secured</code> exige donc <code>restrict_to_group</code>, et le build refuse un menu global qui en porterait une. Sans <code>secured</code>, une commande est ouverte à tout joueur qui voit le menu — sur un serveur public, réfléchissez à ce qu'un menu « Arrêter la QRA » posé pour tous permet.</p>
+<p>Une commande peut porter <code>secured: true</code> : elle n'est alors exécutée que si le pilote du groupe a le <strong>niveau de sécurité</strong> requis (voir <a href="../veafSecurity/">veafSecurity</a>) ; son libellé est préfixé d'un <code>+</code>, comme les commandes sécurisées du menu VEAF. Le niveau vérifié est celui du groupe pour lequel le menu est créé : <code>secured</code> exige donc <code>restrict_to_group</code>, et le build refuse un menu global qui en porterait une. Sans <code>secured</code>, une commande est ouverte à tout joueur qui voit le menu — sur un serveur public, réfléchissez à ce qu'un menu « Arrêter la QRA » proposé à tous permet.</p>
 <div class="highlight"><pre><span></span><code><span class="w">      </span><span class="nt">restrict_to_group</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;MM</span><span class="nv"> </span><span class="s">Ctrl&quot;</span>
 <span class="w">      </span><span class="nt">tree</span><span class="p">:</span>
 <span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> command</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Arrêter</span><span class="nv"> </span><span class="s">QRA</span><span class="nv"> </span><span class="s">Nord&quot;</span><span class="p p-Indicator">,</span><span class="nt"> action</span><span class="p">:</span><span class="w"> </span><span class="nv">qra.stop</span><span class="p p-Indicator">,</span><span class="nt"> qra</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;QRA-Nord&quot;</span><span class="p p-Indicator">,</span><span class="nt"> secured</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="w"> </span><span class="p p-Indicator">}</span>
@@ -4617,7 +4617,7 @@ Une fois la mesure faite, retirez l'option.</p>
 </table>
 <blockquote>
 <p><strong>L'action <code>lua</code> est le pont vers votre Lua.</strong> La fonction référencée par <code>function:</code> doit être définie par le créateur de mission dans <code>mission-script.lua</code>. Si elle est référencée en YAML mais <strong>absente</strong> du Lua de la mission, <strong>le build échoue</strong> (et <code>veaf-tools mission validate</code> la signale). C'est le moyen de rattacher une fonction Lua personnalisée à un menu déclaré en YAML.</p>
-<p>La fonction est cherchée <strong>au clic</strong>, pas au chargement de la configuration : <code>mission-script.lua</code> est chargé après la configuration générée, et c'est bien là qu'elle doit vivre.
+<p>La fonction est cherchée <strong>au clic</strong>, pas au chargement de la configuration : <code>mission-script.lua</code> est chargé après la configuration générée, et c'est bien là qu'elle doit se trouver.
 <code>args</code> lui arrive en <strong>un seul paramètre</strong>, une table : <code>function maMission.demarrerTout(args) … args[1] … end</code>.</p>
 </blockquote>
 <hr />
@@ -4635,7 +4635,7 @@ Une fois la mesure faite, retirez l'option.</p>
 <tr>
 <td><code>veafRadio.USAGE_ForAll</code></td>
 <td><code>0</code></td>
-<td>Entrée unique visible pour tous les joueurs</td>
+<td>Entrée unique visible par tous les joueurs</td>
 </tr>
 <tr>
 <td><code>veafRadio.USAGE_ForGroup</code></td>
@@ -4645,11 +4645,11 @@ Une fois la mesure faite, retirez l'option.</p>
 <tr>
 <td><code>veafRadio.USAGE_ForUnit</code></td>
 <td><code>2</code></td>
-<td>Une entrée par pilote humain connecté ; le titre est préfixé avec l'indicatif du pilote</td>
+<td>Une entrée par pilote humain connecté ; le titre est préfixé par l'indicatif du pilote</td>
 </tr>
 </tbody>
 </table>
-<p><code>USAGE_ForGroup</code> est idéal pour les commandes qui doivent répondre différemment par vol (ex : "Demander appui pour mon vol"). <code>USAGE_ForUnit</code> est pour les interactions individuelles par pilote.</p>
+<p><code>USAGE_ForGroup</code> est idéal pour les commandes qui doivent répondre différemment par vol (ex : « Demander appui pour mon vol »). <code>USAGE_ForUnit</code> convient aux interactions individuelles par pilote.</p>
 <hr />
 <h2 id="coalition-scoped-menus">Réserver un menu à une coalition<a class="headerlink" href="#coalition-scoped-menus" title="Permanent link">&para;</a></h2>
 <p><code>usage</code> décide <strong>qui reçoit une commande</strong>. Pour masquer un <strong>sous-menu entier</strong> à l'autre camp,
@@ -4662,7 +4662,7 @@ passez une coalition en troisième argument de <code>addSubMenu</code> :</p>
 <ul>
 <li><strong>l'appartenance est héritée</strong> — sous-menus, commandes et pages de pagination créées quand le
   menu dépasse <code>MENU_PAGE_SIZE</code> ; il n'y a pas d'enfant « visible par tous » sous un menu réservé ;</li>
-<li>une commande <code>USAGE_ForGroup</code> ou <code>USAGE_ForUnit</code> n'est posée que pour les groupes <strong>de ce camp</strong>
+<li>une commande <code>USAGE_ForGroup</code> ou <code>USAGE_ForUnit</code> n'est créée que pour les groupes <strong>de ce camp</strong>
   (un groupe dont DCS ne nous donne pas la coalition est conservé) ;</li>
 <li>le menu est reconstruit à chaque connexion de joueur, et les menus réservés sont retirés
   explicitement à ce moment-là — sans quoi ils s'empileraient en double à chaque arrivée.</li>
@@ -4684,7 +4684,7 @@ l'autre camp continue de voir le parent, simplement vide de cette entrée.</p>
 <span class="kd">local</span><span class="w"> </span><span class="nv">menuPA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">veafRadio</span><span class="p">.</span><span class="nf">addSubMenuForGroups</span><span class="p">(</span><span class="s2">&quot;Porte-avions&quot;</span><span class="p">,</span><span class="w"> </span><span class="kc">nil</span><span class="p">,</span><span class="w"> </span><span class="nv">avionEmbarque</span><span class="p">)</span>
 <span class="nv">veafRadio</span><span class="p">.</span><span class="nf">addCommandToSubmenu</span><span class="p">(</span><span class="s2">&quot;État du pont&quot;</span><span class="p">,</span><span class="w"> </span><span class="nv">menuPA</span><span class="p">,</span><span class="w"> </span><span class="nv">etatDuPont</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;CVN-74&quot;</span><span class="p">)</span>
 </code></pre></div>
-<p>Les commandes <code>USAGE_ForAll</code> qu'il contient sont posées pour chacun de ces groupes, avec leurs paramètres inchangés.
+<p>Les commandes <code>USAGE_ForAll</code> qu'il contient sont créées pour chacun de ces groupes, avec leurs paramètres inchangés.
 Un filtre qui lève une erreur cache le menu et laisse une ligne dans le journal ; il n'interrompt pas la reconstruction.
 Un quatrième argument restreint en plus le menu à une coalition, à n'importe quelle profondeur : même placé sous un menu par pilote, un menu réservé aux bleus n'est jamais montré à un groupe rouge.</p>
 <h3 id="un-sous-menu-par-pilote">Un sous-menu par pilote<a class="headerlink" href="#un-sous-menu-par-pilote" title="Permanent link">&para;</a></h3>
@@ -4706,16 +4706,16 @@ Quand un pilote quitte son slot, meurt, s'éjecte ou s'écrase, il est oublié, 
 Un message adressé à une unité qui n'existe plus n'est montré à personne, au lieu de partir vers tous les joueurs.</p>
 <hr />
 <h2 id="remove-root-menu">Retirer un menu racine<a class="headerlink" href="#remove-root-menu" title="Permanent link">&para;</a></h2>
-<p>Chaque module garde le menu qu'il pose à la racine dans une variable, sa <strong>poignée</strong> :
+<p>Chaque module garde le menu qu'il crée à la racine dans une variable, sa <strong>référence</strong> :
 <code>veaf.ctldRootPath</code> (CTLD), <code>veafAssets.rootPath</code>, <code>veafAssist.rootPath</code>, <code>veafCampaign.rootPath</code>, <code>veafCarrierOperations.rootPath</code>, <code>veafCasMission.rootPath</code>, <code>veafCombatMission.rootPath</code>, <code>veafCombatZone.rootPath</code>, <code>veafMissileGuardian.rootPath</code>, <code>veafMove.rootPath</code>, <code>veafNamedPoints.rootPath</code>, <code>veafOpposition.rootPath</code>, <code>veafSpawn.rootPath</code>, <code>veafTransportMission.rootPath</code>, <code>veafWeather.rootPath</code>.</p>
-<p>Pour retirer un de ces menus, passez sa poignée à <code>delSubmenu</code>, puis reconstruisez le menu :</p>
+<p>Pour retirer un de ces menus, passez sa référence à <code>delSubmenu</code>, puis reconstruisez le menu :</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veafRadio</span><span class="p">.</span><span class="nf">delSubmenu</span><span class="p">(</span><span class="nv">veaf</span><span class="p">.</span><span class="py">ctldRootPath</span><span class="p">)</span>
 <span class="nv">veafRadio</span><span class="p">.</span><span class="nf">refreshRadioMenu</span><span class="p">()</span>
 </code></pre></div>
-<p>Passez la poignée, pas le titre : <code>delSubmenu</code> accepte aussi un titre, mais le titre change avec la langue de la mission, et un titre qui ne correspond plus ne retire rien, sans erreur.
+<p>Passez la référence, pas le titre : <code>delSubmenu</code> accepte aussi un titre, mais le titre change avec la langue de la mission, et un titre qui ne correspond plus ne retire rien, sans erreur.
 Retirez le menu <strong>après</strong> que le module l'a construit : à son <code>initialize()</code>, ou à <code>veaf.ctld_initialize()</code> pour CTLD.</p>
 <h2 id="api-bas-niveau">API bas niveau<a class="headerlink" href="#api-bas-niveau" title="Permanent link">&para;</a></h2>
-<p>Pour un contrôle plus fin, construire l'arbre de menus directement :</p>
+<p>Pour un contrôle plus fin, construisez l'arbre de menus directement :</p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- Ajouter un sous-menu de premier niveau sous la racine VEAF</span>
 <span class="kd">local</span><span class="w"> </span><span class="nv">menuMission</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">veafRadio</span><span class="p">.</span><span class="nf">addMenu</span><span class="p">(</span><span class="s2">&quot;Contrôle Mission&quot;</span><span class="p">)</span>
 
@@ -4748,7 +4748,7 @@ Retirez le menu <strong>après</strong> que le module l'a construit : à son <co
 tout menu radio dépassant cette limite est <strong>paginé automatiquement au rendu</strong>.
 Les entrées en trop sont réparties dans des sous-menus « Page suivante » créés à la
 demande — inutile d'appeler un helper de pagination. Un menu qui tient en 10 entrées
-n'a pas de « Page suivante » (aucun slot gaspillé).</p>
+n'a pas de « Page suivante » (aucune place gaspillée).</p>
 <p>Pour <strong>désactiver</strong> la pagination sur un menu précis :</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veafRadio</span><span class="p">.</span><span class="nf">doNotPaginate</span><span class="p">(</span><span class="nv">monMenu</span><span class="p">)</span>
 </code></pre></div>

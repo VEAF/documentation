@@ -4077,7 +4077,7 @@ Pour récupérer des données DCS plus récentes, bumpez <code>DATAMINE_REF</cod
 commande et committez le diff.</p>
 <h3 id="artefacts-purs-vs-hybrides">Artefacts purs vs hybrides<a class="headerlink" href="#artefacts-purs-vs-hybrides" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong><code>dcs-countries.yaml</code></strong> est un artefact <strong>pur</strong> — 100 % output du générateur.
+<li><strong><code>dcs-countries.yaml</code></strong> est un artefact <strong>pur</strong> — 100 % produit par le générateur.
   Ne jamais l'éditer à la main ; la CI échoue s'il dérive du générateur.</li>
 <li><strong><code>dcsUnits.yaml</code></strong> et le <strong><code>dcsUnits.lua</code></strong> rendu sont <strong>purs</strong> eux aussi (voir
   <a href="#la-base-des-unités">La base des unités</a>). Les deux sont gardés par la CI :
@@ -4093,7 +4093,7 @@ commande et committez le diff.</p>
 <p><code>update-radio-specs</code> reste un alias de compatibilité pour <code>--radio</code>.</p>
 <h2 id="la-table-des-pays">La table des pays<a class="headerlink" href="#la-table-des-pays" title="Permanent link">&para;</a></h2>
 <p><code>src/python/veaf-tools/veaf_libs/data/dcs-countries.yaml</code> associe chaque pays DCS
-à son id numérique, matché par nom canonique, nom d'affichage de l'éditeur
+à son id numérique, retrouvé par nom canonique, nom d'affichage de l'éditeur
 (ex. <code>CJTF Blue</code>) et code court. Elle est lue au design-time par
 <code>veaf_libs.dcs_countries.country_id_for_name()</code> — notamment par l'injecteur
 d'appareils, qui doit poser un <code>country.id</code> valide sur tout pays qu'il
@@ -4170,7 +4170,7 @@ matériel ferroviaire (locomotives, wagons), classé <code>vehicle</code> par l'
 <span class="nt">naval_statics</span><span class="p">:</span><span class="w">              </span><span class="c1"># statiques offshore posés sur l&#39;eau (liste curée)</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">offshore WindTurbine</span>
 </code></pre></div>
-<p><code>dcsUnits.lua</code> rend cette table runtime épurée — clé par <code>type</code>, un seul <code>kind</code>
+<p><code>dcsUnits.lua</code> est le rendu épuré de cette table pour le runtime — clé par <code>type</code>, un seul <code>kind</code>
 et une map <code>attribute</code> (Skynet s'appuie sur <code>SAM SR</code> / <code>EWR</code>) :</p>
 <div class="highlight"><pre><span></span><code><span class="nv">dcsUnits</span><span class="p">.</span><span class="py">NavalStatics</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;offshore WindTurbine&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
 <span class="nv">dcsUnits</span><span class="p">.</span><span class="py">DcsUnitsDatabase</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
@@ -4184,8 +4184,8 @@ et une map <code>attribute</code> (Skynet s'appuie sur <code>SAM SR</code> / <co
 <p>Le runtime lit <code>type</code>, <code>name</code>, <code>description</code>, <code>category</code>, <code>kind</code> et <code>attribute</code> ;
 <code>veafUnits.processUnit</code> reconvertit <code>kind</code> en les flags
 <code>naval</code>/<code>air</code>/<code>infantry</code>/<code>vehicle</code>/<code>static</code> attendus par le reste du code. Le
-fichier Lua est <strong>exclu de <code>stylua</code></strong> (<code>.styluaignore</code>) car son formatage est un
-output déterministe du générateur.</p>
+fichier Lua est <strong>exclu de <code>stylua</code></strong> (<code>.styluaignore</code>) car son formatage est produit
+de façon déterministe par le générateur.</p>
 <p><code>shape_name</code> n'est pas rendu dans le Lua : il sert au design time. <code>add_group</code> l'écrit sur
 un statique, et <code>validate</code> signale un statique qui n'en a pas alors que son type en a un.
 DCS résout beaucoup de types sans lui, pas tous : un <code>.Command Center</code> ou un <code>.Ammunition
@@ -4200,7 +4200,7 @@ mesuré le 2026-09-28) et l'objet n'existe pas.</p>
   quelles pour que la migration ne perde jamais une unité.</li>
 <li><strong><code>NAVAL_STATICS</code></strong> — la courte liste de statiques offshore (<code>Oil platform</code>, …).
   Le datamine n'a pas de flag fiable (<code>isPutToWater</code> est faux même pour
-  l'éolienne offshore), donc la liste est curée ici.</li>
+  l'éolienne offshore), donc la liste est tenue à la main ici.</li>
 </ul>
 <p>Quand DCS livre une unité absente du datamine, ou un nouveau statique offshore,
 ajoutez-le à la constante correspondante.</p>
@@ -4256,8 +4256,8 @@ lieu d'une seule tâche : aucune donnée livrée ici ne portait ces numéros —
 ne contiennent que <code>{id, name, lat, lon, coalition}</code>.</p>
 <p>Le dump garde <strong>toutes</strong> les clés que chaque emplacement porte, aplaties d'un niveau et en chaînes de
 caractères : le schéma de l'API livré ici déclare quatre champs alors qu'un fichier de mission en
-prouve davantage, donc la forme vient du runtime et non du schéma. Un test épingle qu'un champ futur
-inconnu survit à la lecture. Un théâtre qui ne renvoie aucun emplacement est une donnée, pas un
+montre davantage, donc la forme vient du runtime et non du schéma. Un test vérifie qu'un champ inconnu
+à venir survit à la lecture. Un théâtre qui ne renvoie aucun emplacement est une donnée, pas un
 échec.</p>
 <p>Pas gardé par la CI, comme les autres tables dépendantes du runtime. Le mode opératoire côté
 opérateur est dans <a href="../capture-airbases/">Récupérer les aérodromes d'une carte</a>.</p>

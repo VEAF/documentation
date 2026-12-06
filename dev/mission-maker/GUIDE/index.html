@@ -5164,7 +5164,7 @@
 </blockquote>
 <p>(le libellé exact dépend de la version et de la langue de PowerShell). L'erreur nomme le fichier que vous avez sous les yeux, dans le dossier où vous êtes : elle se lit « l'outil est cassé » alors qu'il ne manque que deux caractères.</p>
 <p>L'invite de commandes (<code>cmd.exe</code>), elle, cherche dans le dossier courant et accepte les deux formes. <strong><code>.\veaf-tools.exe</code> marche donc dans les deux shells</strong> : c'est la forme portable, et la seule que cette documentation écrit.</p>
-<p>Les trois écarts entre les deux shells qui mordent vraiment :</p>
+<p>Les trois écarts entre les deux shells qui piègent vraiment :</p>
 <table>
 <thead>
 <tr>
@@ -5194,7 +5194,7 @@
 <h3 id="première-installation">Première installation<a class="headerlink" href="#première-installation" title="Permanent link">&para;</a></h3>
 <p>Téléchargez <code>veaf-tools-updater.exe</code> depuis la <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/releases/tag/published-latest">dernière release GitHub</a> et placez-le dans le dossier de votre projet de mission.</p>
 <blockquote>
-<p><strong>Sécurité Windows :</strong> Windows peut bloquer les fichiers <code>.exe</code> téléchargés depuis Internet. Si le fichier ne s'exécute pas, cliquez droit dessus → <strong>Propriétés</strong> → onglet <strong>Général</strong> → cochez <strong>Débloquer</strong> en bas de la fenêtre → <strong>OK</strong>.</p>
+<p><strong>Sécurité Windows :</strong> Windows peut bloquer les fichiers <code>.exe</code> téléchargés depuis Internet. Si le fichier ne s'exécute pas, faites un clic droit dessus → <strong>Propriétés</strong> → onglet <strong>Général</strong> → cochez <strong>Débloquer</strong> en bas de la fenêtre → <strong>OK</strong>.</p>
 </blockquote>
 <p>Puis exécutez :</p>
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools-updater</span><span class="p">.</span><span class="n">exe</span>
@@ -5232,12 +5232,12 @@
 <span class="c"># Supprimer une valeur (revenir au défaut)</span>
 <span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">user-config</span> <span class="p">-</span><span class="n">-unset</span> <span class="n">lang</span>
 </code></pre></div>
-<p><strong>Ordre de détection de la langue</strong> (le premier qui correspond gagne) :
+<p><strong>Ordre de détection de la langue</strong> (le premier qui correspond est retenu) :
 1. Option CLI <code>--lang</code>
 2. Variable d'environnement <code>VEAF_LANG</code>
 3. <code>~/veafmct.yaml</code> → clé <code>lang:</code>
 4. Locale du système (registre Windows / locale système sur Linux–macOS)
-5. <code>en</code> (fallback intégré)</p>
+5. <code>en</code> (valeur de repli intégrée)</p>
 <hr />
 <h2 id="créer-une-nouvelle-mission">Créer une nouvelle mission<a class="headerlink" href="#créer-une-nouvelle-mission" title="Permanent link">&para;</a></h2>
 <h3 id="recommandé--mission-prepare">Recommandé : <code>mission prepare</code><a class="headerlink" href="#recommandé--mission-prepare" title="Permanent link">&para;</a></h3>
@@ -5333,7 +5333,7 @@ par injection dans le <code>.miz</code>, et les <code>scripts/*.lua</code> par l
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">content</span> <span class="n">extract-aircraft-groups</span> <span class="n">ma-mission</span><span class="p">.</span><span class="n">miz</span> <span class="p">-</span><span class="n">-kind</span> <span class="n">dynamic-template</span>
 </code></pre></div>
 <p>Cela réécrit <code>src/dynamic-slot-templates.yaml</code> avec vos modèles. Le prochain build les injecte, et les slots dynamiques proposent des appareils prêts à décoller.</p>
-<p><strong>Ajoutez <code>--merge</code> pour enrichir le catalogue au lieu de le repartir de zéro.</strong> Sans cette option le fichier est régénéré à partir de la seule mission, donc les modèles d'une deuxième mission — ou un modèle que vous avez retouché à la main — sont perdus. Avec elle, la mission gagne sur un groupe de même nom et <strong>chaque remplacement est nommé</strong> dans le compte rendu, tandis que tout ce que la mission ne porte pas est conservé :</p>
+<p><strong>Ajoutez <code>--merge</code> pour enrichir le catalogue au lieu de le repartir de zéro.</strong> Sans cette option le fichier est régénéré à partir de la seule mission, donc les modèles d'une deuxième mission — ou un modèle que vous avez retouché à la main — sont perdus. Avec elle, la mission l'emporte sur un groupe de même nom et <strong>chaque remplacement est nommé</strong> dans le compte rendu, tandis que tout ce que la mission ne porte pas est conservé :</p>
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">content</span> <span class="n">extract-aircraft-groups</span> <span class="n">deuxieme-mission</span><span class="p">.</span><span class="n">miz</span> <span class="p">-</span><span class="n">-kind</span> <span class="n">dynamic-template</span> <span class="p">-</span><span class="n">-merge</span>
 </code></pre></div>
 </blockquote>
@@ -5393,7 +5393,7 @@ garde MiST si et seulement si elle s'en sert.</p>
 <span class="w">  </span><span class="nt">MIST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <p>Un <code>MIST: false</code> ne l'emporte pas sur la détection : si l'un de vos scripts appelle MiST, il est
-injecté quand même. Honorer le drapeau reviendrait à casser la mission en vol pour respecter une
+injecté quand même. Respecter ce réglage reviendrait à casser la mission en vol pour obéir à une
 ligne de configuration.</p>
 <blockquote>
 <p><strong>Si votre <code>mission.yaml</code> contient déjà une ligne <code>MIST:</code> sans valeur</strong>, elle voulait dire
@@ -5503,7 +5503,7 @@ Sans le hook, personne n'a de niveau et tout retombe sur les mots de passe.</p>
 <p><code>src/waypoints.yaml</code> déclare des <strong>plans de vol</strong>, chacun avec des critères : coalition, catégorie
 (<code>plane</code> / <code>helicopter</code>), type d'appareil, pays. Les critères qu'un plan ne pose pas sont des jokers.</p>
 <blockquote>
-<p><strong>Le plan le plus précis gagne.</strong> Parmi ceux qui correspondent, celui qui pose le <strong>plus</strong> de critères
+<p><strong>Le plan le plus précis l'emporte.</strong> Parmi ceux qui correspondent, celui qui pose le <strong>plus</strong> de critères
 est retenu — où qu'il soit écrit dans le fichier.</p>
 </blockquote>
 <div class="highlight"><pre><span></span><code><span class="nt">settings</span><span class="p">:</span>
@@ -5523,7 +5523,7 @@ est retenu — où qu'il soit écrit dans le fichier.</p>
 tout. L'ordre de déclaration ne tranche qu'une <strong>égalité</strong> de précision, et seulement dans ce cas.</p>
 <div class="admonition warning">
 <p class="admonition-title">Ce comportement a changé en 6.15.42</p>
-<p>Avant, c'était le <strong>premier</strong> plan compatible qui gagnait, donc l'ordre de déclaration décidait — et
+<p>Avant, c'était le <strong>premier</strong> plan compatible qui l'emportait, donc l'ordre de déclaration décidait — et
 un plan précis écrit après un plan large était inatteignable. Ce fichier et le code annonçaient tous
 deux la règle de précision depuis des années sans qu'elle soit implémentée ; c'est elle qui l'est
 désormais.</p>
@@ -5538,7 +5538,7 @@ les reçoivent.</p>
 <p>L'étape waypoints tournait <strong>avant</strong> l'injection des appareils (<code>spawnables.yaml</code>,
 <code>dynamic-slot-templates.yaml</code>). Les slots que ces fichiers créent n'existaient donc pas encore quand
 les waypoints étaient injectés.</p>
-<p>Mesuré sur la mission de fumée du dépôt : <strong>105</strong> groupes pilotés par un humain, <strong>1</strong> seul portait un
+<p>Mesuré sur la mission de smoke test du dépôt : <strong>105</strong> groupes pilotés par un humain, <strong>1</strong> seul portait un
 waypoint du plan — celui qui était déjà dans le <code>.miz</code> source. À la position corrigée : <strong>105 sur
 105</strong>.</p>
 <p>Ça ne concernait pas qu'un bullseye automatique : c'était votre plan de vol déclaré, appliqué à une
@@ -5562,7 +5562,7 @@ serait envoyé à l'origine de la carte.</p>
 <p>Un plan qui ne déclare <strong>aucun</strong> waypoint (<code>waypoints: {}</code>) le reçoit aussi : c'est la façon d'écrire
 « juste le bullseye » pour un type d'avion. Seul un groupe <strong>sans</strong> plan de vol n'en reçoit pas.</p>
 <div class="admonition note">
-<p class="admonition-title">Votre déclaration gagne toujours</p>
+<p class="admonition-title">Votre déclaration l'emporte toujours</p>
 <p>Si votre plan de vol déclare déjà un waypoint nommé <code>BULLSEYE</code>, c'est <strong>le vôtre</strong> qui est utilisé,
 avec vos coordonnées. Rien n'est ajouté et rien n'est remplacé.</p>
 </div>
@@ -5606,7 +5606,7 @@ comme dépréciés — un script ou un message de forum écrit avant ce changeme
 </tr>
 <tr>
 <td><code>validate</code></td>
-<td>Vérifie le dossier de mission <strong>avant</strong> le build — signale les erreurs de config et les risques runtime sans builder (sortie non nulle en cas d'erreur ; <code>--strict</code> échoue aussi sur les avertissements)</td>
+<td>Vérifie le dossier de mission <strong>avant</strong> le build — signale les erreurs de config et les risques runtime sans construire (sortie non nulle en cas d'erreur ; <code>--strict</code> échoue aussi sur les avertissements)</td>
 </tr>
 <tr>
 <td><code>ctld-upgrade</code></td>
@@ -5800,7 +5800,7 @@ Hors terminal interactif (CI, sortie redirigée), l'assistant ne se déclenche j
 <details>
 <summary>Avancé : exécuter les étapes du pipeline individuellement</summary>
 
-Si vous devez exécuter une seule étape en isolation (ex : injecter la météo uniquement, sans rebuild complet) :
+Si vous devez exécuter une seule étape en isolation (ex : injecter la météo uniquement, sans reconstruction complète) :
 
 <div class="highlight"><pre><span></span><code><span class="c"># Injecter les préréglages radio uniquement</span>
 <span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">content</span> <span class="n">inject-presets</span> <span class="n">ma-mission</span><span class="p">.</span><span class="n">miz</span> <span class="p">-</span><span class="n">-presets</span><span class="o">-file</span> <span class="n">src</span><span class="p">/</span><span class="n">presets</span><span class="p">.</span><span class="n">yaml</span>
@@ -5931,7 +5931,7 @@ Donnez-lui des paliers par nombre d'intrus (<code>groups_by_enemy_count</code>) 
 <blockquote>
 <p><strong>Voir en jeu</strong> : étape 15 « Hélicoptères : FARP, CTLD, CSAR » de la <a href="https://github.com/VEAF/VEAF-Demo-Mission-v6#la-visite-guidée">mission de démo</a>.</p>
 </blockquote>
-<p><a href="https://github.com/VEAF/CTLD">CTLD</a> (transport de troupes et logistique) et <a href="https://github.com/ciribob/DCS-CSAR">CSAR</a> (Combat Search and Rescue) sont des scripts tiers que VEAF supporte nativement : vous n'avez ni à les charger ni à les initialiser vous-même. Ils ne se configurent pas de la même façon — <strong>CSAR se règle dans <code>mission.yaml</code>, CTLD dans son propre fichier.</strong></p>
+<p><a href="https://github.com/VEAF/CTLD">CTLD</a> (transport de troupes et logistique) et <a href="https://github.com/ciribob/DCS-CSAR">CSAR</a> (Combat Search and Rescue) sont des scripts tiers que VEAF prend en charge nativement : vous n'avez ni à les charger ni à les initialiser vous-même. Ils ne se configurent pas de la même façon — <strong>CSAR se règle dans <code>mission.yaml</code>, CTLD dans son propre fichier.</strong></p>
 <h3 id="configurer-ctld--ctld-configyaml--ctld-tools">Configurer CTLD : <code>ctld-config.yaml</code> + ctld-tools<a class="headerlink" href="#configurer-ctld--ctld-configyaml--ctld-tools" title="Permanent link">&para;</a></h3>
 <p>Dans <code>mission.yaml</code>, CTLD n'a plus qu'un interrupteur :</p>
 <div class="highlight"><pre><span></span><code><span class="nt">modules</span><span class="p">:</span>
@@ -5945,7 +5945,7 @@ Donnez-lui des paliers par nombre d'intrus (<code>groups_by_enemy_count</code>) 
 <p>Tant que CTLD 2 n'a pas de version stable, <strong>toutes</strong> ses releases sont publiées en <em>pre-release</em> — la page d'accueil du dépôt n'en affiche donc aucune, et le lien « Releases » est le seul chemin.</p>
 <p>Ne vous fiez pas non plus au premier élément de la liste : l'entrée <strong>« CTLD dev build »</strong> n'est pas une release, mais la compilation du dernier commit fusionné, et elle repasse en tête à chaque reconstruction. Les vraies releases portent une étiquette <code>published-v…</code> — c'est parmi celles-là que vous choisissez, avec le critère ci-dessous.</p>
 </div>
-<p>Prenez la release <strong>qui correspond à la version de CTLD embarquée dans votre VEAF MCT</strong> : l'outil et le moteur évoluent ensemble. Cette version est écrite en clair dans l'entête du script installé chez vous, <code>published/src/scripts/community/CTLD.lua</code> :</p>
+<p>Prenez la release <strong>qui correspond à la version de CTLD embarquée dans votre VEAF MCT</strong> : l'outil et le moteur évoluent ensemble. Cette version est écrite en clair dans l'en-tête du script installé chez vous, <code>published/src/scripts/community/CTLD.lua</code> :</p>
 <div class="highlight"><pre><span></span><code>    CTLD.lua - Combined Transport and Logistics Dispatcher for DCS World
     Version : 2.0.0-rc7
 </code></pre></div>
@@ -6027,7 +6027,7 @@ Revers de la médaille, c'est le comportement de CTLD dans toute zone de troupes
 <p>CTLD parle la langue de votre mission : VEAF aligne sa langue sur <code>mission.language</code> au démarrage, donc une mission en français a un menu CTLD en français, sans rien avoir à régler.</p>
 <p>Deux cas où ce n'est pas ce qui se passe :</p>
 <ul>
-<li>vous avez mis un <code>i18n_lang:</code> dans votre <code>ctld-config.yaml</code> — votre réglage explicite gagne, c'est voulu ;</li>
+<li>vous avez mis un <code>i18n_lang:</code> dans votre <code>ctld-config.yaml</code> — votre réglage explicite l'emporte, c'est voulu ;</li>
 <li>CTLD ne parle pas cette langue. Il fournit <code>en</code>, <code>fr</code>, <code>es</code> et <code>ko</code> ; pour toute autre, il reste dans sa langue par défaut et l'écrit une fois dans le journal, plutôt que d'afficher la clé de traduction à la place de chaque texte.</li>
 </ul>
 <h4 id="ce-qui-a-changé-par-rapport-à-ctld-v1">Ce qui a changé par rapport à CTLD v1<a class="headerlink" href="#ce-qui-a-changé-par-rapport-à-ctld-v1" title="Permanent link">&para;</a></h4>
@@ -6062,7 +6062,7 @@ Revers de la médaille, c'est le comportement de CTLD dans toute zone de troupes
 <p>Les outils livrent CTLD 2.1.0 depuis la 6.39.0. Trois défauts changent par rapport à CTLD 2.0.0 :</p>
 <ul>
 <li><strong>Les groupes déposés agissent seuls.</strong> Troupes et véhicules déposés vont vers l'ennemi le plus proche dans <code>maximumSearchDistance</code> (4000 m), sinon marchent vers un point au hasard dans <code>maximumMoveDistance</code> (2000 m). Mettez les deux à <code>0</code> pour qu'ils restent où ils sont déposés.</li>
-<li><strong>Ce que CTLD crée se conduit</strong> (joueurs Combined Arms, game masters). <code>spawnedUnitsPlayerCanDrive: false</code> rend le comportement de 2.0.0.</li>
+<li><strong>Ce que CTLD crée se conduit</strong> (joueurs Combined Arms, game masters). <code>spawnedUnitsPlayerCanDrive: false</code> rétablit le comportement de 2.0.0.</li>
 <li><strong>Une zone <code>troopZones</code> ou <code>wpZones</code> marquée <code>no</code> reste inactive</strong> jusqu'à son activation.</li>
 </ul>
 <p>Un <code>ctld-config.yaml</code> existant garde ses valeurs : <code>validate</code> signale les nouveaux réglages, <code>ctld-upgrade</code> les écrit à leur valeur par défaut.
@@ -6409,7 +6409,7 @@ simples listes et s'écrivent directement en YAML.</p>
 </tr>
 </tbody>
 </table>
-<p>Le second cas n'est pas « un CSAR inaccessible » : c'est l'absence de CSAR. Pas de MAYDAY, pas de balise ADF, pas de groupe de blessé posé au fond de l'eau jusqu'à la fin de la mission. Un flight n'attend donc pas un sauvetage qui n'existe pas.</p>
+<p>Le second cas n'est pas « un CSAR inaccessible » : c'est l'absence de CSAR. Pas de MAYDAY, pas de balise ADF, pas de groupe de blessé posé au fond de l'eau jusqu'à la fin de la mission. Un vol n'attend donc pas un sauvetage qui n'existe pas.</p>
 <p>L'eau peu profonde ne compte pas comme la pleine mer : un survivant qui a pied à quelques mètres d'une plage reste récupérable là où il est.</p>
 <div class="admonition note">
 <p class="admonition-title"><code>CSAR.lua</code> n'est pas modifié</p>
@@ -6455,7 +6455,7 @@ simples listes et s'écrivent directement en YAML.</p>
 <p class="admonition-title">Un cas où les modes 1 et 2 ne s'appliquent pas</p>
 <p>Les modes 1 et 2 verrouillent <strong>un appareil précis</strong>, désigné par son identifiant DCS. Quand le
 pilote s'est éjecté et que son appareil a déjà disparu du monde, cet identifiant n'existe plus :
-la sanction est alors <strong>passée</strong>, et le journal DCS le dit (<code>csarMode … the sanction is skipped</code>).</p>
+la sanction est alors <strong>ignorée</strong>, et le journal DCS le dit (<code>csarMode … the sanction is skipped</code>).</p>
 <p>Ce n'est pas un choix par défaut mais un refus délibéré : verrouiller un appareil au hasard
 priverait de son avion un pilote qui n'a rien fait. Le mode <code>3</code> n'a pas ce problème — il ne
 dépend que du nom du joueur — et s'applique toujours.</p>
@@ -6472,7 +6472,7 @@ DO SCRIPT FILE → mission-script.lua  (votre code personnalisé)
 <p>L'ordre des deux premières lignes compte : CTLD lit sa configuration au chargement. Ce même fichier lui demande d'attendre le framework VEAF plutôt que de démarrer tout seul, ce qui permet à VEAF de router ses messages dans les logs VEAF — y compris son rapport de démarrage, qui signale une configuration incomplète ou périmée.</p>
 <p>CSAR, lui, garde l'ancien mécanisme : <code>veaf-scripts.lua</code> détecte la table globale <code>csar</code> et enveloppe sa fonction <code>initialize()</code>.</p>
 <h3 id="csar-lua-fallback">Fallback Lua — CSAR dans mission-script.lua<a class="headerlink" href="#csar-lua-fallback" title="Permanent link">&para;</a></h3>
-<p>Pour les surcharges par type d'appareil ou d'autres paramètres complexes non supportés par YAML :</p>
+<p>Pour les surcharges par type d'appareil ou d'autres paramètres complexes non pris en charge par YAML :</p>
 <div class="highlight"><pre><span></span><code><span class="kr">if</span><span class="w"> </span><span class="nv">csar</span><span class="w"> </span><span class="kr">then</span>
 <span class="w">    </span><span class="kd">local</span><span class="w"> </span><span class="nv">initializeCSAR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 <span class="w">    </span><span class="kr">if</span><span class="w"> </span><span class="nv">initializeCSAR</span><span class="w"> </span><span class="kr">then</span>
@@ -6532,7 +6532,7 @@ DO SCRIPT FILE → mission-script.lua  (votre code personnalisé)
 <h2 id="ressources">Ressources<a class="headerlink" href="#ressources" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../scripts/">Référence des scripts</a> — tous les scripts avec les détails de configuration</li>
-<li><a href="../../CLI_REFERENCE/">Référence CLI</a> — les 37 commandes de <code>veaf-tools</code>, arguments et options</li>
+<li><a href="../../CLI_REFERENCE/">Référence CLI</a> — les 45 commandes de <code>veaf-tools</code>, arguments et options</li>
 <li><a href="../../LUA_API_REFERENCE/">Référence API Lua</a> — documentation complète de l'API Lua</li>
 <li><a href="https://github.com/VEAF/VEAF-Demo-Mission-v6">Mission de démo v6</a> — chaque fonctionnalité en jeu, avec une visite guidée (<a href="#demo-mission">voir plus haut</a>)</li>
 <li><a href="https://www.veaf.org/discord">Discord VEAF</a> — aide communautaire</li>

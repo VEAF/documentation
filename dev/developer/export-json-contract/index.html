@@ -3242,10 +3242,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#exemples-travaillés" class="md-nav__link">
+  <a href="#exemples-détaillés" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exemples travaillés
+        Exemples détaillés
       
     </span>
   </a>
@@ -3808,10 +3808,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#exemples-travaillés" class="md-nav__link">
+  <a href="#exemples-détaillés" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Exemples travaillés
+        Exemples détaillés
       
     </span>
   </a>
@@ -3934,7 +3934,7 @@ Ce document est le <strong>contrat figé</strong> entre les deux outils.</p>
 Exporter ce parse en JSON permet au plugin de lire <strong>n'importe quelle</strong> mission (un <code>.miz</code> venu d'un
 forum, d'un DM, un dossier extrait) sans exécuter de Lua non fiable. Le plugin ne garde <code>lua54</code> <strong>que</strong>
 pour exécuter ses propres checks <code>.lua</code>.</p>
-<p>Le seul problème dur est de mapper fidèlement les <strong>tables Lua</strong> vers le <strong>JSON</strong> et retour. Les clés
+<p>La seule vraie difficulté est de mapper fidèlement les <strong>tables Lua</strong> vers le <strong>JSON</strong> et retour. Les clés
 d'un object JSON sont <strong>toujours des strings</strong> : un object JSON ne peut donc pas distinguer une clé
 <strong>entière</strong> Lua d'une clé <strong>string</strong> Lua — or DCS a les deux, parfois dans la <em>même</em> table :</p>
 <ul>
@@ -4007,7 +4007,7 @@ jamais. Garanties :</p>
 <li>Chaque paire est un array JSON de <strong>exactement deux</strong> éléments ; <code>pair[0]</code> est <strong>uniquement</strong> un
   nombre ou une string.</li>
 </ul>
-<h3 id="exemples-travaillés">Exemples travaillés<a class="headerlink" href="#exemples-travaillés" title="Permanent link">&para;</a></h3>
+<h3 id="exemples-détaillés">Exemples détaillés<a class="headerlink" href="#exemples-détaillés" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nt">&quot;trigrules&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;comment&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;init&quot;</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;comment&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;win&quot;</span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
 <span class="nt">&quot;trig&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;actions&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="s2">&quot;a_do_script(...)&quot;</span><span class="w"> </span><span class="p">],</span><span class="w"> </span><span class="nt">&quot;flag&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
 <span class="nt">&quot;pylons&quot;</span><span class="p">:</span><span class="w">   </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;__luaTable__&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="s2">&quot;AIM-9&quot;</span><span class="p">],[</span><span class="mi">2</span><span class="p">,</span><span class="s2">&quot;AIM-120&quot;</span><span class="p">],[</span><span class="mi">8</span><span class="p">,</span><span class="s2">&quot;fuel&quot;</span><span class="p">],[</span><span class="mi">11</span><span class="p">,</span><span class="s2">&quot;AIM-9&quot;</span><span class="p">]]</span><span class="w"> </span><span class="p">},</span>
@@ -4018,8 +4018,8 @@ jamais. Garanties :</p>
 restent des arrays, donc <code>#t</code> / <code>ipairs</code> marchent après décodage. <code>failures</code> reste un object à clés
 string — <strong>jamais coercé</strong>.</p>
 <h2 id="3-tables-vides">3. Tables vides<a class="headerlink" href="#3-tables-vides" title="Permanent link">&para;</a></h2>
-<p>Une table Lua vide <code>{}</code> exporte en <code>{}</code> JSON. C'est <strong>neutre pour la parité</strong> : un <code>{}</code> JSON et un <code>[]</code>
-JSON décodent tous deux vers une table Lua vide où <code>#t == 0</code> et <code>next(t) == nil</code>. Le décodeur doit
+<p>Une table Lua vide <code>{}</code> s'exporte en <code>{}</code> JSON. C'est <strong>neutre pour la parité</strong> : un <code>{}</code> JSON et un <code>[]</code>
+JSON se décodent tous deux en une table Lua vide où <code>#t == 0</code> et <code>next(t) == nil</code>. Le décodeur doit
 produire une table Lua vide pour <strong>les deux</strong>.</p>
 <h2 id="4-scalaires-strings-encodage">4. Scalaires, strings, encodage<a class="headerlink" href="#4-scalaires-strings-encodage" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4048,19 +4048,19 @@ produire une table Lua vide pour <strong>les deux</strong>.</p>
 <li>array vide <strong>et</strong> object vide → table Lua vide.</li>
 </ol>
 <p>Avec ces règles, les tables décodées reproduisent la sortie <code>load()</code> <strong>table pour table</strong> (array-ness
-<em>et</em> types de clés), donc les checks du plugin rendent des findings identiques — et restent corrects
+<em>et</em> types de clés), donc les checks du plugin produisent des constats identiques — et restent corrects
 pour les <em>futurs</em> checks qui liront des tables que les checks d'aujourd'hui ignorent.</p>
 <h2 id="7-note-sur-la-forme-json">7. Note sur la forme JSON<a class="headerlink" href="#7-note-sur-la-forme-json" title="Permanent link">&para;</a></h2>
 <p>Avec l'enveloppe, <code>--format json</code> est une représentation <strong>fidèle au Lua</strong> : des tables fréquentes
 comme <code>pylons</code> et <code>callsign</code> deviennent des wrappers <code>__luaTable__</code>, moins ergonomiques pour un
 consommateur JSON générique (<code>jq</code>…). C'est voulu — ce JSON est le contrat de parsing du plugin. Les
-vues human-friendly sont <strong><code>--format yaml</code></strong> (clés entières natives via PyYAML) et <strong><code>--format
+vues lisibles par un humain sont <strong><code>--format yaml</code></strong> (clés entières natives via PyYAML) et <strong><code>--format
 markdown</code></strong>.</p>
 <h2 id="8-ressources-entrée-miz">8. Ressources (entrée <code>.miz</code>)<a class="headerlink" href="#8-ressources-entrée-miz" title="Permanent link">&para;</a></h2>
 <p>Quand l'entrée est un <code>.miz</code>, <code>veaf-tools mission export --extract-dir &lt;dir&gt;</code> <strong>extrait</strong> aussi les ressources
 embarquées de l'archive — scripts <code>.lua</code> et <code>l10n/DEFAULT/*</code> (sons/images) — vers un dossier annexe
-reproduisant le layout de l'archive, pour que le plugin exécute ses checks <code>.lua</code> et résolve les noms de
-fichiers de <code>mapResource</code> sans dézipper. Les fichiers data déjà portés par le JSON sont ignorés. Pour un
+reproduisant l'arborescence de l'archive, pour que le plugin exécute ses checks <code>.lua</code> et résolve les noms de
+fichiers de <code>mapResource</code> sans dézipper. Les fichiers de données déjà portés par le JSON sont ignorés. Pour un
 dossier mission déjà extrait, rien n'est extrait.</p>
 <h2 id="hors-périmètre-côté-plugin">Hors périmètre (côté plugin)<a class="headerlink" href="#hors-périmètre-côté-plugin" title="Permanent link">&para;</a></h2>
 <p>Le décodeur JSON→Lua, le reroutage du <code>missionLoader.lua</code> du plugin hors de <code>load()</code>, et le bundling de
