@@ -4512,10 +4512,21 @@ A zone taken loses its battery and the new owner draws its own, as for the long 
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">Hama</span><span class="p p-Indicator">,</span><span class="nt"> at</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> airfield</span><span class="p">:</span><span class="w"> </span><span class="nv">Hama</span><span class="w"> </span><span class="p p-Indicator">},</span><span class="nt"> size</span><span class="p">:</span><span class="w"> </span><span class="nv">airfield</span><span class="p p-Indicator">,</span><span class="nt"> side</span><span class="p">:</span><span class="w"> </span><span class="nv">red</span><span class="p p-Indicator">,</span><span class="nt"> medium_range_sam</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <h2 id="save">The save<a class="headerlink" href="#save" title="Permanent link">&para;</a></h2>
-<p>The mission writes its state every <code>save_seconds</code> (60 s) and at mission end to:</p>
+<p>The mission writes its state every <code>save_seconds</code> (60 s) and at mission end, in turn to one of two files:</p>
 <div class="highlight"><pre><span></span><code>&lt;Saved Games&gt;\DCS\Missions\Saves\&lt;campaign name&gt;\persistent.state
+&lt;Saved Games&gt;\DCS\Missions\Saves\&lt;campaign name&gt;\persistent.state.b
 </code></pre></div>
-<p>At start it reads that file back: each zone takes back its owner, its garrison with its losses and its capture in progress, a factory its buildings standing or destroyed, an airfield its weapon stocks; the credits, each side's resources and the current intelligence come back too.
+<p>A save never goes in one frame: the mission notes the state in memory at one instant, then writes it a little at a time, <code>save_batch_units</code> items per tick (50; a unit, a destroyed building or a zone's garrison unit is an item).
+On a big campaign the write lasts a few seconds.
+A save is always written to the <strong>older</strong> of the two files, so the other one stays whole if the server stops in the middle.
+A whole file ends with a line <code>-- VEAF-STATE-COMPLETE &lt;n&gt;</code>, where <code>&lt;n&gt;</code> is the save's number, also written at the top of the file; a file without that line was cut short.
+The end of the campaign and the end of the mission write their save in one go, the same way.</p>
+<p>At start the mission reads the newer of the two <strong>whole</strong> files, and the log says which one.
+A <code>persistent.state</code> written before this version, without that line, is read only when neither file is whole; the next save replaces it.
+The <code>persistent.state.tmp</code> left by those versions stays the last resort while neither file is whole; the mission then resumes from it and writes <code>persistent.state.b</code> first. Once a file is whole it is no longer read: it can be deleted.</p>
+<p><strong>Backing up a campaign</strong>: copy <strong>both</strong> files, <code>persistent.state</code> and <code>persistent.state.b</code>.
+Put them back side by side in the campaign's folder; the mission picks the whole one itself.</p>
+<p>What the save read back restores: each zone takes back its owner, its garrison with its losses and its capture in progress, a factory its buildings standing or destroyed, an airfield its weapon stocks; the credits, each side's resources and the current intelligence come back too.
 A zone added to <code>campaign.yaml</code> since starts from its declared state; a zone removed is ignored, and the log says so.</p>
 <p>What is <strong>not</strong> restored after a restart: the aircraft, helicopters and convoys under way. They are lost; the zones and garrisons are not, and the survivors of a convoy paid from a reserve go back to it.
 What survives comes home: an assault convoy, a paid spawn still standing or a delivery of the network on its way when the server stopped pay their price back into their side's resources at the next load.</p>
@@ -4529,6 +4540,7 @@ The campaign starts again from its declared state at the next load of the missio
 The mission never reads this block back: it is computed again at every save.</p>
 <div class="highlight"><pre><span></span><code><span class="nv">sitac</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nv">theatre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Syria&quot;</span><span class="p">,</span><span class="w"> </span><span class="nv">campaign</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Bouclier de l&#39;Oronte&quot;</span><span class="p">,</span><span class="w"> </span><span class="nv">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">5432.1</span><span class="p">,</span><span class="w"> </span><span class="c1">-- simulation time, in seconds</span>
+<span class="w">  </span><span class="nv">player_side</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;blue&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nv">zones</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nv">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Minakh&quot;</span><span class="p">,</span><span class="w"> </span><span class="nv">waypoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nv">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;airfield&quot;</span><span class="p">,</span><span class="w"> </span><span class="nv">lat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">36.52</span><span class="p">,</span><span class="w"> </span><span class="nv">lon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">37.04</span><span class="p">,</span><span class="w"> </span><span class="nv">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;blue&quot;</span><span class="p">,</span>
 <span class="w">      </span><span class="nv">garrison</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">alive</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="nv">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nv">awake</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
@@ -4577,9 +4589,10 @@ The mission never reads this block back: it is computed again at every save.</p>
 <li><code>front</code> is the <strong>front line</strong> as the F10 map draws it: a list of segments, each <code>{ { lat, lon }, { lat, lon } }</code>, the edges between the cells of zones of different owners. It is empty when one side holds every zone.</li>
 <li><code>territory</code> gives each zone's <strong>cell</strong> (the tinted territory of the F10 map): <code>zone</code>, <code>owner</code> and <code>polygon</code>, a list of <code>{ lat, lon }</code> points (Leaflet's order). The cells come from the same computation as the front; their outer edge is the box around the zones, widened by <code>territory.margin</code>.</li>
 <li><code>convoys</code> keeps only the assault convoys still on the road; <code>units</code> counts their vehicles alive.</li>
+<li><code>player_side</code> says which side is the players' (<code>"blue"</code> or <code>"red"</code>, the <code>player_side</code> of <code>campaign.yaml</code>): the bot and the website use it to choose the stock, the units and the supply they show the public; when it is absent they take blue.</li>
 <li><code>sides</code> gives the players' side's credits and each side's resources, when they are counted.</li>
 <li><code>units</code> lists the units the map can place: <code>{ side, kind, type, group, lat, lon, mgrs, zone, detected }</code>, plus <code>route</code> on the first vehicle of each convoy.
-  <code>kind</code> is <code>garrison</code> (a living unit of the garrison of a zone held by a side, at its <strong>current</strong> position, not at its home point; a neutral zone has none) or <code>convoy</code> (a vehicle of a convoy under way; <code>zone</code> is its destination, <code>route</code> the two ends of the axis the F10 map draws, as <code>[lat, lon]</code> pairs). No aircraft.
+  <code>kind</code> is <code>garrison</code> (a living unit of the garrison of a zone held by a side, at its <strong>current</strong> position in the world when its zone is awake; at its recorded point when the zone sleeps or the unit is not in the world yet; a neutral zone has none) or <code>convoy</code> (a vehicle of a convoy under way; <code>zone</code> is its destination, <code>route</code> the two ends of the axis the F10 map draws, as <code>[lat, lon]</code> pairs). No aircraft.
   <code>detected</code> is true for the players' side; for the other side it is the zone's reveal at the time of the save (garrison) or whether the players were told of the convoy. The file is not public: the bot filters by access level.</li>
 <li><code>mgrs</code>, on every unit and every entry of <code>zones</code>, is the string DCS computes with <code>coord.LLtoMGRS</code> to 1 m (grid zone, 100 km square, then easting and northing as 5 + 5 digits), for example <code>37S BV 12345 67890</code>: the site displays it without converting anything.</li>
 <li><code>supply</code> gives, <strong>per side</strong> (<code>blue</code>, <code>red</code>), the supply network: <code>{ stock, per_hour, factories, routes, deliveries }</code>.
@@ -5463,6 +5476,11 @@ A <code>KO</code> line is enough to know where to look.</p>
 <td><code>save_seconds</code></td>
 <td>60</td>
 <td>interval between two saves</td>
+</tr>
+<tr>
+<td><code>save_batch_units</code></td>
+<td>50</td>
+<td>items a save writes per tick (units, destroyed buildings, a zone's garrison units): an estimate, not measured in game yet</td>
 </tr>
 <tr>
 <td><code>wake_radius</code></td>
