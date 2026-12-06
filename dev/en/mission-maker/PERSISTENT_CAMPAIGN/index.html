@@ -4543,11 +4543,27 @@ On a big campaign the write lasts a few seconds.
 A save is always written to the <strong>older</strong> of the two files, so the other one stays whole if the server stops in the middle.
 A whole file ends with a line <code>-- VEAF-STATE-COMPLETE &lt;n&gt;</code>, where <code>&lt;n&gt;</code> is the save's number, also written at the top of the file; a file without that line was cut short.
 The end of the campaign and the end of the mission write their save in one go, the same way.</p>
+<p>The <strong>destroyed scenery</strong> (the buildings and poles that fell) has a file of its own, also in two copies:</p>
+<div class="highlight"><pre><span></span><code>&lt;Saved Games&gt;\DCS\Missions\Saves\&lt;campaign name&gt;\persistent.scenery
+&lt;Saved Games&gt;\DCS\Missions\Saves\&lt;campaign name&gt;\persistent.scenery.b
+</code></pre></div>
+<p>On a campaign that has run for a while it is most of the save's weight (over ten thousand objects, close to 800 KB), and it changes only when an object falls.
+So the mission writes it <strong>only when an object has fallen</strong> since the last write, without waiting for the 60 s: the write starts on the next tick (10 s at most) and lasts a few seconds.
+A burst inside one tick costs one write; under continuous destruction the file is whole about twenty seconds after the fall, and the mission rewrites another as soon as one more object has fallen.
+It follows the state's rules: two files in turn, the older one rewritten, a <code>-- VEAF-STATE-COMPLETE &lt;n&gt;</code> line to say a file is whole, and the end of the mission writes it in one go.
+<code>persistent.state</code> no longer carries it: on the Bouclier de l'Oronte campaign's save it falls from 972 KB to 204 KB.
+The state still carries it until the scenery file is known whole: at the reload a whole file must hold everything; otherwise a write of this mission must have gone through, with no failure since.
+A file of another campaign, or one that lacks something, does not count.
+So the state grows back for a few seconds after a fall, until the scenery file is whole: it is small again at the next save.</p>
 <p>At start the mission reads the newer of the two <strong>whole</strong> files, and the log says which one.
 A <code>persistent.state</code> written before this version, without that line, is read only when neither file is whole; the next save replaces it.
 The <code>persistent.state.tmp</code> left by those versions stays the last resort while neither file is whole; the mission then resumes from it and writes <code>persistent.state.b</code> first. Once a file is whole it is no longer read: it can be deleted.</p>
-<p><strong>Backing up a campaign</strong>: copy <strong>both</strong> files, <code>persistent.state</code> and <code>persistent.state.b</code>.
-Put them back side by side in the campaign's folder; the mission picks the whole one itself.</p>
+<p>At the same start the mission reads the newer of the two <strong>whole</strong> scenery files.
+A <code>persistent.state</code> from before these files, still carrying the scenery, is read once and merged by id with them; the first write puts it in <code>persistent.scenery</code>.
+A campaign that starts from its declared state (reset, no state, another campaign, unreadable state) ignores these files: it starts from the declared scenery.
+If the files exist, the mission rewrites them at once, in one go, at the reload, with that scenery; whatever falls afterwards is added as usual.</p>
+<p><strong>Backing up a campaign</strong>: copy <strong>all four</strong> files, <code>persistent.state</code>, <code>persistent.state.b</code>, <code>persistent.scenery</code> and <code>persistent.scenery.b</code>.
+Put them back side by side in the campaign's folder; the mission picks the whole ones itself.</p>
 <p>What the save read back restores: each zone takes back its owner, its garrison with its losses and its capture in progress, a factory its buildings standing or destroyed, an airfield its weapon stocks; the credits, each side's resources and the current intelligence come back too.
 A zone added to <code>campaign.yaml</code> since starts from its declared state; a zone removed is ignored, and the log says so.</p>
 <p>What is <strong>not</strong> restored after a restart: the aircraft, helicopters and convoys under way. They are lost; the zones and garrisons are not, and the survivors of a convoy paid from a reserve go back to it.

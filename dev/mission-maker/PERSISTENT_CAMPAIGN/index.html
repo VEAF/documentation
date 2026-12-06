@@ -4543,11 +4543,27 @@ Sur une grosse campagne, l'écriture dure quelques secondes.
 Une sauvegarde va toujours dans le <strong>plus ancien</strong> des deux fichiers : l'autre reste entier si le serveur s'arrête au milieu.
 Un fichier entier finit par une ligne <code>-- VEAF-STATE-COMPLETE &lt;n&gt;</code>, où <code>&lt;n&gt;</code> est le numéro de la sauvegarde, écrit aussi en tête du fichier ; un fichier sans cette ligne a été coupé.
 La fin de la campagne et la fin de la mission écrivent leur sauvegarde d'un seul coup, de la même façon.</p>
+<p>Le <strong>décor détruit</strong> (les bâtiments et les poteaux tombés) a son fichier à part, lui aussi en deux exemplaires :</p>
+<div class="highlight"><pre><span></span><code>&lt;Saved Games&gt;\DCS\Missions\Saves\&lt;nom de la campagne&gt;\persistent.scenery
+&lt;Saved Games&gt;\DCS\Missions\Saves\&lt;nom de la campagne&gt;\persistent.scenery.b
+</code></pre></div>
+<p>Sur une campagne qui a duré, c'est l'essentiel du poids de la sauvegarde (plus de dix mille objets, près de 800 Ko), et il ne change que lorsqu'un objet tombe.
+La mission ne l'écrit donc <strong>que si un objet est tombé</strong> depuis la dernière écriture, sans attendre les 60 s : l'écriture commence au tick suivant (10 s au plus) et dure quelques secondes.
+Une rafale dans un même tick coûte une seule écriture ; sous destruction continue, le fichier est entier une vingtaine de secondes après la chute, et la mission en réécrit un autre dès qu'un objet de plus est tombé.
+Il suit les mêmes règles que l'état : deux fichiers tour à tour, le plus ancien réécrit, une ligne <code>-- VEAF-STATE-COMPLETE &lt;n&gt;</code> pour dire qu'un fichier est entier, et la fin de la mission l'écrit d'un seul coup.
+<code>persistent.state</code> ne le porte plus : sur la sauvegarde de la campagne Bouclier de l'Oronte, il tombe de 972 Ko à 204 Ko.
+L'état le porte encore tant que le fichier du décor n'est pas connu entier : à la reprise, il faut qu'un fichier entier contienne tout ; sinon, il faut qu'une écriture de cette mission ait abouti, sans échec depuis.
+Un fichier d'une autre campagne, ou qui ne contient pas tout, ne compte pas.
+L'état regrossit donc quelques secondes après une chute, le temps que le fichier du décor soit entier : l'état est de nouveau petit à la sauvegarde suivante.</p>
 <p>Au démarrage, la mission lit le plus récent des deux fichiers <strong>entiers</strong>, et le journal dit lequel.
 Un <code>persistent.state</code> écrit avant cette version, sans cette ligne, n'est lu que si aucun des deux fichiers n'est entier ; la sauvegarde suivante le remplace.
 Le <code>persistent.state.tmp</code> laissé par ces versions reste le dernier recours tant qu'aucun des deux fichiers n'est entier ; la mission repart alors de lui et écrit d'abord dans <code>persistent.state.b</code>. Dès qu'un fichier est entier, il n'est plus lu : on peut le supprimer.</p>
-<p><strong>Sauvegarder une campagne</strong> : copiez <strong>les deux</strong> fichiers, <code>persistent.state</code> et <code>persistent.state.b</code>.
-Remettez-les côte à côte dans le dossier de la campagne ; la mission choisit elle-même celui qui est entier.</p>
+<p>Au même démarrage, la mission lit le plus récent des deux fichiers <strong>entiers</strong> du décor.
+Un <code>persistent.state</code> d'avant ces fichiers, qui porte encore le décor, est lu une fois et fusionné par identifiant avec eux ; la première écriture le met dans <code>persistent.scenery</code>.
+Une campagne qui repart de son état déclaré (remise à zéro, aucun état, autre campagne, état illisible) ignore ces fichiers : elle repart du décor déclaré.
+Si les fichiers existent, la mission les réécrit tout de suite, d'un seul coup, au chargement, avec ce décor ; ce qui tombe ensuite s'y ajoute comme d'habitude.</p>
+<p><strong>Sauvegarder une campagne</strong> : copiez <strong>les quatre</strong> fichiers, <code>persistent.state</code>, <code>persistent.state.b</code>, <code>persistent.scenery</code> et <code>persistent.scenery.b</code>.
+Remettez-les côte à côte dans le dossier de la campagne ; la mission choisit elle-même ceux qui sont entiers.</p>
 <p>Ce que la sauvegarde relue rend : chaque zone reprend son camp, sa garnison avec ses pertes et sa capture en cours, une usine ses bâtiments debout ou détruits, un aérodrome ses stocks d'armement ; les crédits, les ressources de chaque camp et le renseignement en cours reviennent aussi.
 Une zone ajoutée à <code>campaign.yaml</code> depuis part de son état déclaré ; une zone retirée est ignorée, et le journal le dit.</p>
 <p>Ce qui <strong>n'est pas</strong> repris après un redémarrage : les avions, hélicoptères et convois en route. Ils sont perdus, les zones et les garnisons non ; les survivants d'un convoi payé sur une réserve y retournent.
