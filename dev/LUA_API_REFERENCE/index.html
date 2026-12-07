@@ -7236,10 +7236,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#veafradiotransmitmessagemessage-frequencies-modulations-name-coalition-position-quiet" class="md-nav__link">
+  <a href="#veafradiotransmitmessagemessage-frequencies-modulations-name-coalition-position-quiet-voice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        veafRadio.transmitMessage(message, frequencies, modulations, name, coalition, position, quiet)
+        veafRadio.transmitMessage(message, frequencies, modulations, name, coalition, position, quiet, voice)
       
     </span>
   </a>
@@ -11631,10 +11631,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#veafradiotransmitmessagemessage-frequencies-modulations-name-coalition-position-quiet" class="md-nav__link">
+  <a href="#veafradiotransmitmessagemessage-frequencies-modulations-name-coalition-position-quiet-voice" class="md-nav__link">
     <span class="md-ellipsis">
       
-        veafRadio.transmitMessage(message, frequencies, modulations, name, coalition, position, quiet)
+        veafRadio.transmitMessage(message, frequencies, modulations, name, coalition, position, quiet, voice)
       
     </span>
   </a>
@@ -15180,24 +15180,27 @@ ICLS: 13
 <span class="w">  </span><span class="nv">quiet</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">boolean</span><span class="w">          </span><span class="c1">-- Suppress confirmation</span>
 <span class="p">}</span>
 </code></pre></div></p>
-<h5 id="veafradiotransmitmessagemessage-frequencies-modulations-name-coalition-position-quiet"><code>veafRadio.transmitMessage(message, frequencies, modulations, name, coalition, position, quiet)</code><a class="headerlink" href="#veafradiotransmitmessagemessage-frequencies-modulations-name-coalition-position-quiet" title="Permanent link">&para;</a></h5>
+<h5 id="veafradiotransmitmessagemessage-frequencies-modulations-name-coalition-position-quiet-voice"><code>veafRadio.transmitMessage(message, frequencies, modulations, name, coalition, position, quiet, voice)</code><a class="headerlink" href="#veafradiotransmitmessagemessage-frequencies-modulations-name-coalition-position-quiet-voice" title="Permanent link">&para;</a></h5>
 <p>Transmet un message via SRS.</p>
 <p><strong>Paramètres :</strong></p>
 <ul>
 <li><code>message</code> (string) — Texte du message (TTS)</li>
-<li><code>frequencies</code> (table) — Tableau de fréquences</li>
-<li><code>modulations</code> (table) — Tableau de modulations</li>
+<li><code>frequencies</code> (string) — Fréquences en MHz, séparées par des virgules : <code>"251.0,305.0"</code></li>
+<li><code>modulations</code> (string) — Modulations, une par fréquence ou une pour toutes : <code>"AM,FM"</code></li>
 <li><code>name</code> (string) — Nom/indicatif de la transmission</li>
 <li><code>coalition</code> (coalition, optionnel) — Coalition</li>
 <li><code>position</code> (vec3, optionnel) — Origine de la transmission</li>
 <li><code>quiet</code> (boolean, optionnel) — Masquer la confirmation</li>
+<li><code>voice</code> (string, optionnel) — Nom d'une voix de la passerelle SRS VEAF ; sans effet avec <code>DCS-SR-ExternalAudio.exe</code></li>
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
+<p><strong>Description :</strong> Sur un serveur piloté par DCSServerBot (<code>dcsbot.sendBotTable</code> existe), le message part au plugin <code>srsgateway</code> du bot, qui le confie à la passerelle SRS VEAF ; <code>DCS-SR-ExternalAudio.exe</code> n'est pas lancé.
+Sans le bot, ou avec <code>veafRadio.SRS_VIA_DCSSERVERBOT = false</code>, la mission lance l'exe comme avant (<a href="../mission-maker/scripts/veafGroundAI/#srs-voice">Faire parler la mission</a>).</p>
 <p><strong>Exemple :</strong>
 <div class="highlight"><pre><span></span><code><span class="nv">veafRadio</span><span class="p">.</span><span class="nf">transmitMessage</span><span class="p">(</span>
 <span class="w">  </span><span class="s2">&quot;À tous les appareils, retour à la base&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="p">{</span><span class="mf">251.0</span><span class="p">,</span><span class="w"> </span><span class="mf">305.0</span><span class="p">},</span>
-<span class="w">  </span><span class="p">{</span><span class="s2">&quot;AM&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;AM&quot;</span><span class="p">},</span>
+<span class="w">  </span><span class="s2">&quot;251.0,305.0&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="s2">&quot;AM,AM&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="s2">&quot;Tour&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">BLUE</span><span class="p">,</span>
 <span class="w">  </span><span class="nv">airbasePos</span><span class="p">,</span>
@@ -15208,15 +15211,15 @@ ICLS: 13
 <p>Joue un fichier MP3 via SRS.</p>
 <p><strong>Paramètres :</strong></p>
 <ul>
-<li><code>path</code> (string) — Chemin du fichier MP3</li>
-<li>Autres paramètres identiques à <code>transmitMessage</code></li>
+<li><code>path</code> (string) — Chemin du fichier MP3 ou OGG ; avec DCSServerBot, le fichier doit être dans un dossier autorisé du plugin <code>srsgateway</code></li>
+<li>Autres paramètres identiques à <code>transmitMessage</code>, sans <code>voice</code></li>
 </ul>
 <p><strong>Retourne :</strong> Rien</p>
 <p><strong>Exemple :</strong>
 <div class="highlight"><pre><span></span><code><span class="nv">veafRadio</span><span class="p">.</span><span class="nf">playToRadio</span><span class="p">(</span>
 <span class="w">  </span><span class="s2">&quot;D:</span><span class="se">\\</span><span class="s2">Sounds</span><span class="se">\\</span><span class="s2">airraid.mp3&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="p">{</span><span class="mf">305.0</span><span class="p">},</span>
-<span class="w">  </span><span class="p">{</span><span class="s2">&quot;AM&quot;</span><span class="p">},</span>
+<span class="w">  </span><span class="s2">&quot;305.0&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="s2">&quot;AM&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="s2">&quot;Alert&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">BLUE</span><span class="p">,</span>
 <span class="w">  </span><span class="kc">nil</span><span class="p">,</span>
