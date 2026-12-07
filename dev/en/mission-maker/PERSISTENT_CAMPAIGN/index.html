@@ -1987,6 +1987,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The mission's objectives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chained missions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Chained missions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#national-economy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The nation's economy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#save" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2273,6 +2312,17 @@
     <span class="md-ellipsis">
       
         Checking a mission in game
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#garrison-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An army that is not the runtime's
       
     </span>
   </a>
@@ -4184,6 +4234,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The mission's objectives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chained missions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Chained missions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#national-economy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The nation's economy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#save" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4477,6 +4566,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#garrison-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An army that is not the runtime's
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#settings" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4585,7 +4685,7 @@ For a persistent campaign that file keeps nothing useful: delete it in the File 
 The game under way lives in the server's save, and does not change.</p>
 <h2 id="declare">Declaring a persistent campaign<a class="headerlink" href="#declare" title="Permanent link">&para;</a></h2>
 <p>It is a <a href="../CAMPAIGN/#declare">multi-mission campaign</a> <code>campaign.yaml</code> with <code>mode: persistent</code>, and, when needed, a <code>dynamic:</code> block.
-The objectives and the number of missions play no part: winning is holding every zone.</p>
+The number of missions plays no part. The objectives, if any, decide the victory: see <a href="#objectives">the mission's objectives</a>. With none, winning is holding every zone.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">campaign</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Georgian Front</span>
 <span class="w">  </span><span class="nt">theatre</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Caucasus</span>
@@ -4768,6 +4868,152 @@ A zone taken loses its battery and the new owner draws its own, as for the long 
 <span class="nt">zones</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">Hama</span><span class="p p-Indicator">,</span><span class="nt"> at</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> airfield</span><span class="p">:</span><span class="w"> </span><span class="nv">Hama</span><span class="w"> </span><span class="p p-Indicator">},</span><span class="nt"> size</span><span class="p">:</span><span class="w"> </span><span class="nv">airfield</span><span class="p p-Indicator">,</span><span class="nt"> side</span><span class="p">:</span><span class="w"> </span><span class="nv">red</span><span class="p p-Indicator">,</span><span class="nt"> medium_range_sam</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>
+<h2 id="objectives">The mission's objectives<a class="headerlink" href="#objectives" title="Permanent link">&para;</a></h2>
+<p>A persistent mission can have objectives besides its zones.
+With none, it is won when the enemy holds no zone left.
+With objectives, it is won when <strong>all</strong> of them are met.
+It is lost when you hold no zone left, or when an objective to spare is touched.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">campaign</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">objectives</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">destroy</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> zone</span><span class="p">:</span><span class="w"> </span><span class="nv">Tkibuli</span><span class="p p-Indicator">,</span><span class="nt"> kind</span><span class="p">:</span><span class="w"> </span><span class="nv">factory</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># every building of the factory</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">capture</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Senaki</span><span class="p p-Indicator">]</span><span class="w">                           </span><span class="c1"># the players hold the zone</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">intercept_convoys</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span><span class="w">                        </span><span class="c1"># three enemy convoys destroyed</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">intercept_raids</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">                          </span><span class="c1"># one bomber raid shot down</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">destroy_battery</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Kutaisi</span><span class="w">                    </span><span class="c1"># the zone&#39;s long-range battery</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">spare</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Poti</span><span class="w">                                 </span><span class="c1"># cause no loss in this zone</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Objective</th>
+<th>Met when</th>
+<th>Final?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>destroy</code></td>
+<td>Every building of the factory or depot is destroyed (<code>kind: factory</code> or <code>depot</code>)</td>
+<td>Yes: a rebuilt factory does not take the objective back</td>
+</tr>
+<tr>
+<td><code>capture</code></td>
+<td>The players hold every zone named</td>
+<td>No: a zone retaken by the enemy is not held any more</td>
+</tr>
+<tr>
+<td><code>intercept_convoys</code></td>
+<td>The number of enemy convoys destroyed is reached</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>intercept_raids</code></td>
+<td>The number of enemy raids shot down is reached</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>destroy_battery</code></td>
+<td>The long-range battery's group is destroyed, or the zone lost its whole garrison</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>spare</code></td>
+<td>No unit and no building of the zone is lost</td>
+<td>The failure is final and loses the mission</td>
+</tr>
+</tbody>
+</table>
+<p><code>campaign validate</code> refuses an objective the mission cannot measure.
+A <code>destroy</code> without <code>kind: factory</code> or <code>depot</code> is refused: the mission does not measure the destruction of a garrison.
+A <code>destroy_battery</code> on a zone without <code>long_range_sam: true</code> is refused too, and so is one on a zone that lists its own <code>garrison</code>: that list draws no battery, so the objective could never be met.
+The <code>intercept_convoys</code>, <code>intercept_raids</code>, <code>destroy_battery</code> and <code>spare</code> objectives exist in a persistent campaign only.</p>
+<p>A met objective is announced to the players by a radio message.
+The <em>Campaign</em> radio menu, <em>Situation</em> entry, lists the objectives: <code>[x]</code> met, <code>[ ]</code> to do, <code>[!]</code> failed, with the count of convoys and raids.
+The state of the objectives is written into the <a href="#save">save</a>: a server restart does not reset them.
+The mission briefing lists the objectives.</p>
+<p>Known limits: the objective is not drawn on the F10 map yet, and a precise bridge or building cannot be an objective (its DCS id is only found in game).</p>
+<h2 id="chain">Chained missions<a class="headerlink" href="#chain" title="Permanent link">&para;</a></h2>
+<p>A persistent campaign can be played as <strong>several persistent missions, one after the other</strong>.
+Each mission is a sector of the theatre: it has its own zones and objectives, and ends when all its objectives are met.
+You declare the whole theatre once in <code>campaign.yaml</code>, then cut it into <code>sectors</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">campaign</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">persistent</span>
+<span class="w">  </span><span class="nt">missions</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span><span class="w">            </span><span class="c1"># the number of sectors</span>
+<span class="nt">sectors</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Coast</span>
+<span class="w">    </span><span class="nt">zones</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Kobuleti</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Senaki</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">objectives</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">capture</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Senaki</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">North</span>
+<span class="w">    </span><span class="nt">zones</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Tkibuli</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">bridgehead</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Kobuleti</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Senaki</span><span class="p p-Indicator">]</span><span class="w">     </span><span class="c1"># 2 to 4 zones of the earlier sectors</span>
+<span class="w">    </span><span class="nt">objectives</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">destroy</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> zone</span><span class="p">:</span><span class="w"> </span><span class="nv">Tkibuli</span><span class="p p-Indicator">,</span><span class="nt"> kind</span><span class="p">:</span><span class="w"> </span><span class="nv">factory</span><span class="w"> </span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<ul>
+<li>Objectives are declared in each sector, not at the top of <code>campaign</code>.</li>
+<li>The <strong>bridgehead</strong> is 2 to 4 zones of the earlier sectors that the next mission starts on the players' side. You choose them, the tool does not compute them. The first sector has none.</li>
+<li>A zone is in one sector only. The zones of a sector must be connected to each other, bridgehead included.</li>
+<li><code>campaign validate</code> warns about a zone in no sector, and about a sector of more than 14 zones.</li>
+</ul>
+<p>When a mission is won or lost, the server writes the <code>persistent.result</code> file next to the save.
+Fetch it, then start the next mission:</p>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">next</span> <span class="p">.</span> <span class="p">-</span><span class="n">-result</span> <span class="s2">&quot;C:\path\to\persistent.result&quot;</span>
+</code></pre></div>
+<p><code>campaign next --result</code> records the finished mission in <code>campaign-registry.yaml</code> (in the campaign folder, off the server: a reset does not touch it), then builds the next mission.
+Without <code>--result</code>, it builds the mission being played again.</p>
+<ul>
+<li>A <strong>defeat</strong> is not recorded: the same mission is played again.</li>
+<li>A result of another campaign or another mission is refused, and nothing is written. A victory result with an objective not met is refused too. After a victory, the same result given twice is refused, since the next mission is the one expected. After a defeat, the same mission is replayed: the next result is accepted.</li>
+<li>When the last sector is won, <code>campaign next</code> says there is no next mission.</li>
+<li>The next mission starts from the state declared in <code>campaign.yaml</code>: only the bridgehead keeps what the players took. You stop the finished mission and start the next one on the server.</li>
+<li>The mission file carries the mission number: <code>Campagne_02</code> for <code>mission_file: Campagne</code>.</li>
+</ul>
+<h3 id="national-economy">The nation's economy<a class="headerlink" href="#national-economy" title="Permanent link">&para;</a></h3>
+<p>A mission of a chain only holds the factories of its sector, but the enemy has all those of the campaign.
+At every <code>campaign next</code>, the tool <strong>computes</strong> the enemy's starting stock and background production from the factories it has left.
+With <code>F</code> the factories the enemy declares in the whole campaign, <code>D</code> those the registry says are destroyed, <code>b</code> the background production an hour, <code>p</code> what a factory makes an hour (<code>factory.per_hour</code>) and <code>s</code> the starting stock:</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Computation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The nation's capacity</td>
+<td><code>b + p × F</code></td>
+</tr>
+<tr>
+<td>What it makes now</td>
+<td><code>b + p × (F − D)</code></td>
+</tr>
+<tr>
+<td>Target</td>
+<td>the greater of "what it makes now" and <code>floor</code> × the capacity</td>
+</tr>
+<tr>
+<td>The mission's starting stock</td>
+<td><code>s</code> × target ÷ capacity, rounded</td>
+</tr>
+<tr>
+<td>The mission's background production</td>
+<td>target − <code>p</code> × the enemy factories of the mission, rounded</td>
+</tr>
+</tbody>
+</table>
+<p>A mission's background production carries the nation's factories the mission does not hold: the runtime adds the production of the sector's own factories itself.
+With no factory destroyed, the economy is the one the campaign declares, whatever the sector.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">economy</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">floor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.3</span><span class="w">        </span><span class="c1"># at least 30% of the capacity, the default</span>
+</code></pre></div>
+<ul>
+<li>The floor (<code>floor</code>, from 0 to 1) only acts when the players destroyed almost the whole nation: the mission stays playable.</li>
+<li>Every mission must hold at least one enemy factory: <code>campaign validate</code> refuses a sector without one, because the players must have a factory to destroy.</li>
+<li><code>resources.start</code> and <code>resources.background_per_hour</code> also take a number per side: <code>{ blue: 800, red: 300 }</code>. The players' side keeps what the campaign declares.</li>
+<li><code>campaign next</code> prints the computed economy, and the MCP action returns it in its <code>economy</code> field.</li>
+</ul>
 <h2 id="save">The save<a class="headerlink" href="#save" title="Permanent link">&para;</a></h2>
 <p>The mission writes its state every <code>save_seconds</code> (60 s) and at mission end, in turn to one of two files:</p>
 <div class="highlight"><pre><span></span><code>&lt;Saved Games&gt;\DCS\Missions\Saves\&lt;campaign name&gt;\persistent.state
@@ -5787,6 +6033,68 @@ ECONOMY SUMMARY red resources spent 1020: flight 480 (x8), convoy 300 (x3), rein
 <h2 id="self-check">Checking a mission in game<a class="headerlink" href="#self-check" title="Permanent link">&para;</a></h2>
 <p>F10 → Other → VEAF → Campaign → <strong>Self-check (admin)</strong> prints one <code>OK</code> or <code>KO</code> line per mechanism: zones placed, save read and written, outcome, dormancy, captures, factories, territory, both sides' resources, network (deliveries and zones cut off), paid spawns, sappers, warehouses, helicopters, air, bombers, credits, tasks, intelligence.
 A <code>KO</code> line is enough to know where to look.</p>
+<h2 id="garrison-types">An army that is not the runtime's<a class="headerlink" href="#garrison-types" title="Permanent link">&para;</a></h2>
+<p>The runtime draws a zone's garrison from tables written per side and era: blue is Western, red is former Warsaw Pact.
+A campaign whose red side is Israel, or another Western army, declares its own tables in <code>garrison_types</code>.
+The block is read like <code>dynamic.air</code>: <code>campaign validate</code> refuses a type the runtime cannot spawn.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">garrison_types</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">red</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">armor</span><span class="p">:</span><span class="w">                              </span><span class="c1"># per armour level, 1 to 5</span>
+<span class="w">      </span><span class="nt">3</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Merkava_Mk4</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">5</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Merkava_Mk4</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;M-1</span><span class="nv"> </span><span class="s">Abrams&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">infantry_ifv</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> 0</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Land_Rover_109_S3</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># the infantry&#39;s vehicle, levels 0 to 5</span>
+<span class="w">    </span><span class="nt">infantry</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;Soldier</span><span class="nv"> </span><span class="s">M4</span><span class="nv"> </span><span class="s">GRG&quot;</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">long_range_sam</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">patriot</span><span class="p p-Indicator">]</span><span class="w">           </span><span class="c1"># group aliases of veaf-units.yaml</span>
+<span class="w">    </span><span class="nt">medium_range_sam</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">hawk</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">nasams</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">air_defense_like</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">blue</span><span class="w">              </span><span class="c1"># blue&#39;s short-range air defence</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Holds</th>
+<th>Replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>armor</code></td>
+<td>A list of types per level (1 to 5)</td>
+<td>The armour of garrisons and escorts</td>
+</tr>
+<tr>
+<td><code>infantry_ifv</code></td>
+<td>A list of types per level (0 to 5)</td>
+<td>The vehicle that goes with the infantry</td>
+</tr>
+<tr>
+<td><code>infantry</code></td>
+<td>A list of types</td>
+<td>The foot soldiers</td>
+</tr>
+<tr>
+<td><code>long_range_sam</code></td>
+<td>Group aliases</td>
+<td>Long-range batteries (a zone's <code>long_range_sam: true</code>)</td>
+</tr>
+<tr>
+<td><code>medium_range_sam</code></td>
+<td>Group aliases</td>
+<td>Medium-range batteries (a zone's <code>medium_range_sam</code>)</td>
+</tr>
+<tr>
+<td><code>air_defense_like</code></td>
+<td><code>blue</code> or <code>red</code></td>
+<td>Short-range air defence: the side draws the other side's lines</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Only the campaign's own era (<code>era</code>) is replaced. What the block does not name stays as the runtime has it.</li>
+<li>The block only applies to a <code>persistent</code> campaign. An episodic one gets a warning.</li>
+<li>A side with no exact equivalent must tell the players: DCS has no Iron Dome, no David's Sling, no Arrow. The Patriot, the Hawk or the NASAMS stand in for them, and the briefing says so.</li>
+<li>Limit: short-range air defence is written into the code per side. <code>air_defense_like</code> picks the other side's lines, it does not let you name each type.</li>
+</ul>
 <h2 id="settings">Every setting<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
