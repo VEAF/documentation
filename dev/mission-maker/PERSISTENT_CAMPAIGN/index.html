@@ -2062,6 +2062,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="La carte sur le site">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#realtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Le temps réel du game master
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4309,6 +4326,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="La carte sur le site">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#realtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Le temps réel du game master
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5188,6 +5222,40 @@ Le site déduit le niveau du rôle de campagne le plus haut de l'utilisateur ; u
 Un rôle de campagne se donne à la main (Administration, Utilisateurs) ou depuis Discord : dans Administration, Rôles Discord, une ligne par identifiant de rôle Discord, associée à l'un des trois rôles de campagne.
 Les rôles sont alors posés ou retirés à la connexion puis toutes les heures, d'après les rôles du membre sur le Discord de VEAF ; il faut un compte Discord lié.
 Côté serveur, le Caddyfile de <code>VEAF-Servers</code> laisse passer <code>/serverapi/campaign/list</code> et <code>/serverapi/campaign/sitac</code> vers le bot.</p>
+<h3 id="realtime">Le temps réel du game master<a class="headerlink" href="#realtime" title="Permanent link">&para;</a></h3>
+<p>La sauvegarde n'est réécrite que toutes les <code>save_seconds</code> (60 s) : rafraîchir la carte plus vite ne montre rien de neuf.
+Pour suivre les avions au plus près, la mission envoie aussi les positions directement au bot, mais seulement à la demande.</p>
+<ul>
+<li>Le plugin <code>campaign</code> du bot ouvre un <strong>bail</strong> en appelant <code>veafCampaign.realtimeLease(secondes)</code> dans la mission : 60 s par défaut, 300 s au plus.
+  Le site renouvelle ce bail tant qu'un game master garde le bouton « Temps réel » allumé ; sans renouvellement, la mission s'arrête d'elle-même à la fin du bail.</li>
+<li>Pendant le bail, la mission envoie au bot les avions des joueurs toutes les <code>realtime.players_seconds</code> (1 s) : position, cap, altitude et vitesse.</li>
+<li>Elle envoie aussi les unités au sol toutes les <code>realtime.ground_seconds</code> (3 s), par lots de <code>realtime.batch_units</code> (50) par tick, pour qu'un tick ne parcoure jamais toutes les unités.</li>
+<li>Sans bail, la mission n'envoie rien. Sans DCSServerBot, elle n'envoie rien non plus et ne signale aucune erreur.</li>
+<li>À chaque capture, la mission lance une sauvegarde puis, une fois le fichier écrit, demande au bot de le relire (<code>campaignRefresh</code>) : la zone change de couleur sur la carte sans attendre la lecture suivante. Ce push part avec ou sans bail.</li>
+</ul>
+<p>Les messages envoyés au bot, par <code>dcsbot.sendBotTable</code> :</p>
+<table>
+<thead>
+<tr>
+<th><code>command</code></th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>campaignLivePlayers</code></td>
+<td><code>time</code>, <code>players</code> : la forme de <code>players</code> dans le bloc <code>sitac</code> (<code>coalition</code>, <code>unitType</code>, <code>playerName</code>, <code>latitude</code>, <code>longitude</code>, <code>altitude</code>), plus <code>name</code> (l'unité), <code>heading</code> (degrés depuis le nord de la carte) et <code>speed</code> (m/s)</td>
+</tr>
+<tr>
+<td><code>campaignLiveUnits</code></td>
+<td><code>time</code>, <code>pass</code> (numéro du passage), <code>first</code> (rang de la première unité du lot dans le passage), <code>count</code>, <code>total</code> (unités du passage), <code>last</code> (vrai sur le lot qui finit le passage), <code>units</code> : la forme de <code>units</code> dans le bloc <code>sitac</code>, plus <code>name</code></td>
+</tr>
+<tr>
+<td><code>campaignRefresh</code></td>
+<td><code>time</code>, <code>captures</code> : la liste des <code>{ zone, side }</code> que la sauvegarde qui vient d'être écrite contient</td>
+</tr>
+</tbody>
+</table>
 <h2 id="dormancy">Les zones en sommeil<a class="headerlink" href="#dormancy" title="Permanent link">&para;</a></h2>
 <p>Loin des joueurs, une zone n'a aucune unité dans le monde : sa garnison n'est qu'une ligne de la sauvegarde, avec ses pertes.
 Elle réapparaît exactement comme elle était :</p>
@@ -6114,6 +6182,21 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <td><code>save_batch_units</code></td>
 <td>50</td>
 <td>éléments écrits par tick d'une sauvegarde (unités, bâtiments détruits, unités de garnison d'une zone) : une estimation, pas encore mesurée en jeu</td>
+</tr>
+<tr>
+<td><code>realtime.players_seconds</code></td>
+<td>1</td>
+<td>secondes entre deux envois des avions des joueurs au bot, pendant le <a href="#realtime">temps réel</a></td>
+</tr>
+<tr>
+<td><code>realtime.ground_seconds</code></td>
+<td>3</td>
+<td>secondes entre deux passages sur les unités au sol, pendant le temps réel</td>
+</tr>
+<tr>
+<td><code>realtime.batch_units</code></td>
+<td>50</td>
+<td>unités au sol envoyées par tick d'un passage</td>
 </tr>
 <tr>
 <td><code>wake_radius</code></td>

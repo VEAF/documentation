@@ -2062,6 +2062,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The map on the website">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#realtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The game master's real time
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4309,6 +4326,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The map on the website">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#realtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The game master's real time
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5188,6 +5222,40 @@ The website takes the level from the user's highest campaign role; a visitor wit
 A campaign role is given by hand (Administration, Users) or from Discord: in Administration, Discord roles, one row per Discord role id, mapped to one of the three campaign roles.
 The roles are then granted or removed at login and every hour, from the member's roles on the VEAF Discord server; a linked Discord account is required.
 On the server side, the <code>VEAF-Servers</code> Caddyfile lets <code>/serverapi/campaign/list</code> and <code>/serverapi/campaign/sitac</code> through to the bot.</p>
+<h3 id="realtime">The game master's real time<a class="headerlink" href="#realtime" title="Permanent link">&para;</a></h3>
+<p>The save is written again only every <code>save_seconds</code> (60 s): refreshing the map faster shows nothing new.
+To follow the aircraft closely, the mission also sends positions straight to the bot, but only on demand.</p>
+<ul>
+<li>The bot's <code>campaign</code> plugin opens a <strong>lease</strong> by calling <code>veafCampaign.realtimeLease(seconds)</code> in the mission: 60 s by default, 300 s at most.
+  The website renews the lease while a game master keeps the "Temps réel" (real-time) switch on; with no renewal, the mission stops by itself when the lease runs out.</li>
+<li>During the lease, the mission sends the bot the players' aircraft every <code>realtime.players_seconds</code> (1 s): position, heading, altitude and speed.</li>
+<li>It also sends the ground units every <code>realtime.ground_seconds</code> (3 s), in batches of <code>realtime.batch_units</code> (50) per tick, so that no tick walks every unit.</li>
+<li>With no lease, the mission sends nothing. Without DCSServerBot, it sends nothing either and reports no error.</li>
+<li>At each capture, the mission starts a save and, once the file is written, asks the bot to read it again (<code>campaignRefresh</code>): the zone changes colour on the map without waiting for the next read. This push goes out with or without a lease.</li>
+</ul>
+<p>The messages sent to the bot, through <code>dcsbot.sendBotTable</code>:</p>
+<table>
+<thead>
+<tr>
+<th><code>command</code></th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>campaignLivePlayers</code></td>
+<td><code>time</code>, <code>players</code>: the shape of <code>players</code> in the <code>sitac</code> block (<code>coalition</code>, <code>unitType</code>, <code>playerName</code>, <code>latitude</code>, <code>longitude</code>, <code>altitude</code>), plus <code>name</code> (the unit), <code>heading</code> (degrees from the map's north) and <code>speed</code> (m/s)</td>
+</tr>
+<tr>
+<td><code>campaignLiveUnits</code></td>
+<td><code>time</code>, <code>pass</code> (the pass number), <code>first</code> (rank of the batch's first unit in the pass), <code>count</code>, <code>total</code> (units in the pass), <code>last</code> (true on the batch that ends the pass), <code>units</code>: the shape of <code>units</code> in the <code>sitac</code> block, plus <code>name</code></td>
+</tr>
+<tr>
+<td><code>campaignRefresh</code></td>
+<td><code>time</code>, <code>captures</code>: the list of <code>{ zone, side }</code> the save just written holds</td>
+</tr>
+</tbody>
+</table>
 <h2 id="dormancy">Sleeping zones<a class="headerlink" href="#dormancy" title="Permanent link">&para;</a></h2>
 <p>Away from the players, a zone has no unit in the world: its garrison is only a line of the save, losses included.
 It comes back exactly as it was:</p>
@@ -6114,6 +6182,21 @@ The block is read like <code>dynamic.air</code>: <code>campaign validate</code> 
 <td><code>save_batch_units</code></td>
 <td>50</td>
 <td>items a save writes per tick (units, destroyed buildings, a zone's garrison units): an estimate, not measured in game yet</td>
+</tr>
+<tr>
+<td><code>realtime.players_seconds</code></td>
+<td>1</td>
+<td>seconds between two sends of the players' aircraft to the bot, during the <a href="#realtime">real time</a></td>
+</tr>
+<tr>
+<td><code>realtime.ground_seconds</code></td>
+<td>3</td>
+<td>seconds between two passes over the ground units, during the real time</td>
+</tr>
+<tr>
+<td><code>realtime.batch_units</code></td>
+<td>50</td>
+<td>ground units sent per tick of a pass</td>
 </tr>
 <tr>
 <td><code>wake_radius</code></td>
