@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -4405,11 +4461,11 @@
 </blockquote>
 <hr />
 <h2 id="objectif">Objectif<a class="headerlink" href="#objectif" title="Permanent link">&para;</a></h2>
-<p>Définit des zones d'espace aérien protégées défendues par des intercepteurs IA. Quand un aéronef hostile entre dans la zone, un vol QRA est scramblé. Une fois la QRA détruite, la zone n'est plus défendue jusqu'à la prochaine réinitialisation (quand tous les intrus ont quitté la zone). Gère plusieurs groupes, le réarmement, la dépendance à une base aérienne, les messages radio de statut, et une chaîne logistique (stock limité d'aéronefs avec ravitaillement optionnel).</p>
+<p>Définit des zones d'espace aérien protégées défendues par des intercepteurs IA. Quand un avion ennemi piloté par un joueur entre dans la zone, un vol QRA est scramblé ; les IA ennemies ne la déclenchent pas. Une fois la QRA détruite, la zone n'est plus défendue jusqu'à la prochaine réinitialisation (quand tous les intrus ont quitté la zone). Gère plusieurs groupes, le réarmement, la dépendance à une base aérienne, les messages radio de statut, et une chaîne logistique (stock limité d'aéronefs avec ravitaillement optionnel).</p>
 <hr />
 <h2 id="dépendances">Dépendances<a class="headerlink" href="#dépendances" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>veafRadio</code> — messages de statut (optionnel)</li>
+<li><code>veafRadio</code> — sous-menu de contrôle <code>radio_menu</code> (optionnel)</li>
 <li><code>veafSpawn</code> — spawn du groupe IA</li>
 </ul>
 <hr />
@@ -4428,6 +4484,7 @@
 <span class="w">  </span><span class="p">:</span><span class="nf">setName</span><span class="p">(</span><span class="s2">&quot;QRA-North&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setTriggerZone</span><span class="p">(</span><span class="s2">&quot;ZONE-QRA-NORTH&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">RED</span><span class="p">)</span>
+<span class="w">  </span><span class="p">:</span><span class="nf">addEnnemyCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">BLUE</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">addGroup</span><span class="p">(</span><span class="s2">&quot;MiG-29 QRA&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">start</span><span class="p">()</span>
 </code></pre></div>
@@ -4440,9 +4497,9 @@
 <span class="w">    </span><span class="nt">definitions</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;QRA-Nord&quot;</span><span class="w">                  </span><span class="c1"># REQUIS — identifiant et préfixe radio</span>
 <span class="w">        </span><span class="nt">coalition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RED</span><span class="w">                    </span><span class="c1"># REQUIS — RED | BLUE</span>
-<span class="w">        </span><span class="nt">enemy_coalitions</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">BLUE</span><span class="p p-Indicator">]</span><span class="w">          </span><span class="c1"># coalitions qui déclenchent le scramble</span>
+<span class="w">        </span><span class="nt">enemy_coalitions</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">BLUE</span><span class="p p-Indicator">]</span><span class="w">          </span><span class="c1"># REQUIS en pratique — sans elle, rien ne déclenche la QRA</span>
 <span class="w">        </span><span class="nt">trigger_zone</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ZONE-QRA-NORD&quot;</span><span class="w">    </span><span class="c1"># zone de trigger DCS définissant l&#39;espace aérien</span>
-<span class="w">        </span><span class="nt">zone_radius</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30000</span><span class="w">               </span><span class="c1"># rayon en mètres (alternative à trigger_zone)</span>
+<span class="w">        </span><span class="c1"># zone_radius: 30000             # rayon en mètres, pour une zone qui suit une unité (follow_unit)</span>
 <span class="w">        </span><span class="c1"># simple_groups: [&quot;Vol QRA MiG-29&quot;]  # OU une liste simple, toujours scramblée — jamais avec</span>
 <span class="w">        </span><span class="c1">#                                    # groups_by_enemy_count, à côté duquel elle ne décolle pas</span>
 <span class="w">        </span><span class="nt">groups_by_enemy_count</span><span class="p">:</span><span class="w">           </span><span class="c1"># réponse proportionnelle au nombre d&#39;intrus</span>
@@ -4520,9 +4577,9 @@
 <tr>
 <td><code>enemy_coalitions</code></td>
 <td>string[]</td>
-<td><em>(opposée)</em></td>
-<td>Non</td>
-<td>Coalitions qui déclenchent un scramble</td>
+<td><code>[]</code></td>
+<td><strong>Oui en pratique</strong></td>
+<td>Coalitions dont les joueurs déclenchent un scramble. Il n'y a pas de valeur par défaut : sans cette clé, la QRA ne voit aucun ennemi, ne décolle jamais et n'envoie aucun message</td>
 </tr>
 <tr>
 <td><code>trigger_zone</code></td>
@@ -4536,14 +4593,14 @@
 <td>entier</td>
 <td>—</td>
 <td>Non</td>
-<td>Rayon de zone en mètres (sans zone de trigger)</td>
+<td>Rayon de zone en mètres, pour une zone qui suit une unité (<code>follow_unit</code>) sans trigger zone. Avec une <code>trigger_zone</code>, c'est le rayon de la trigger zone qui compte ; sans l'une ni l'autre, la zone n'a pas de centre et la QRA ne fait rien</td>
 </tr>
 <tr>
 <td><code>simple_groups</code></td>
 <td>string[]</td>
 <td><code>[]</code></td>
 <td>Non</td>
-<td>Noms de groupes DCS à toujours scrambler, ou commandes VEAF (<code>[0,0]-spawn shilka, country russia</code>, <code>-sa6</code>) : une entrée qui commence par <code>[</code> ou <code>-</code> est une commande, <code>validate</code> ne la cherche pas dans la mission. <strong>Sans</strong> <code>groups_by_enemy_count</code> : à côté, ces groupes ne décollent jamais (une règle de niveau 1 les remplace, un niveau le plus bas supérieur à 1 empêche le niveau 1 de se déclencher), et <code>validate</code> le signale</td>
+<td>Noms de groupes DCS à toujours scrambler, ou commandes VEAF (<code>[0,0]-spawn shilka, country russia</code>, <code>-sa6</code>) : une entrée qui commence par <code>[</code> ou <code>-</code> est une commande, <code>validate</code> ne la cherche pas dans la mission. <strong>Jamais avec</strong> <code>groups_by_enemy_count</code> : à côté, ces groupes ne décollent jamais (une règle de niveau 1 les remplace, un niveau le plus bas supérieur à 1 empêche le niveau 1 de se déclencher), et <code>validate</code> le signale</td>
 </tr>
 <tr>
 <td><code>groups_by_enemy_count</code></td>
@@ -4576,14 +4633,14 @@
 <tr>
 <td><code>delay_before_rearming</code></td>
 <td>entier</td>
-<td><code>0</code></td>
+<td>— (aucun délai)</td>
 <td>Non</td>
 <td>Secondes avant réinitialisation après départ des intrus</td>
 </tr>
 <tr>
 <td><code>delay_before_activating</code></td>
 <td>entier</td>
-<td><code>0</code></td>
+<td>— (aucun délai)</td>
 <td>Non</td>
 <td>Secondes entre la première intrusion, une fois la QRA prête, et son décollage — <strong>pas</strong> depuis le début de la mission. Un intrus qui sort de la zone n'arrête pas le compte : la QRA décolle au premier contrôle après le délai qui trouve un intrus dans la zone, et le compte ne repart qu'une fois la QRA réarmée. Aucun réglage ne met une QRA en ligne à une heure donnée de la mission</td>
 </tr>
@@ -4680,6 +4737,7 @@
 <span class="w">    </span><span class="nt">definitions</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;QRA-Nord&quot;</span>
 <span class="w">        </span><span class="nt">coalition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RED</span>
+<span class="w">        </span><span class="nt">enemy_coalitions</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">BLUE</span><span class="p p-Indicator">]</span>
 <span class="w">        </span><span class="nt">trigger_zone</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ZONE-QRA-NORD&quot;</span>
 <span class="w">        </span><span class="nt">simple_groups</span><span class="p">:</span>
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;MiG-29</span><span class="nv"> </span><span class="s">QRA</span><span class="nv"> </span><span class="s">Nord&quot;</span>
@@ -4771,6 +4829,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 <span class="w">    </span><span class="nt">definitions</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;QRA-Sud&quot;</span>
 <span class="w">        </span><span class="nt">coalition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RED</span>
+<span class="w">        </span><span class="nt">enemy_coalitions</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">BLUE</span><span class="p p-Indicator">]</span>
 <span class="w">        </span><span class="nt">trigger_zone</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ZONE-QRA-SUD&quot;</span>
 <span class="w">        </span><span class="nt">simple_groups</span><span class="p">:</span>
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;Interception</span><span class="nv"> </span><span class="s">Su-27&quot;</span>
@@ -4844,7 +4903,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </tr>
 <tr>
 <td><code>:addRandomGroup(groups, number, bias)</code></td>
-<td>Piocher aléatoirement <code>number</code> groupes dans une liste</td>
+<td><strong>Ne fonctionne pas aujourd'hui</strong> : le tirage est rangé à l'intérieur du palier 1 au lieu de le remplacer, et rien n'est tiré. Pour piocher <code>number</code> groupes dans une liste, écrivez <code>:setRandomGroupsToDeployByEnemyQuantity(1, groups, number, bias)</code></td>
 </tr>
 <tr>
 <td><code>:setGroupsToDeployByEnemyQuantity(n, groups)</code></td>
@@ -4871,7 +4930,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </tr>
 <tr>
 <td><code>:addEnnemyCoalition(side)</code></td>
-<td>Ajouter une coalition ennemie (défaut : l'opposée de la coalition qui défend)</td>
+<td>Ajouter une coalition ennemie. <strong>Obligatoire en pratique</strong> : il n'y a pas de défaut, et une QRA sans coalition ennemie ne décolle jamais</td>
 </tr>
 </tbody>
 </table>
@@ -4958,7 +5017,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </tbody>
 </table>
 <h3 id="messages-et-callbacks">Messages et callbacks<a class="headerlink" href="#messages-et-callbacks" title="Permanent link">&para;</a></h3>
-<p>Les chaînes de message acceptent <code>%s</code>, remplacé par le nom ou la description de la QRA. Les callbacks reçoivent l'instance QRA en premier argument.</p>
+<p>Les chaînes de message acceptent <code>%s</code>, remplacé par le nom ou la description de la QRA. Les callbacks ne reçoivent pas l'instance QRA : <code>onDeploy</code> reçoit le nombre d'intrus dans la zone, <code>onAirbaseDown</code> et <code>onAirbaseUp</code> l'objet base aérienne, les autres rien.</p>
 <table>
 <thead>
 <tr>
@@ -5021,7 +5080,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </tr>
 <tr>
 <td><code>:setQRAmaxCount(n)</code></td>
-<td>Nombre maximum de groupes actifs simultanément (<code>-1</code> = illimité)</td>
+<td>Plafond de groupes en stock : un ravitaillement ne le dépasse pas (<code>-1</code> = illimité)</td>
 </tr>
 <tr>
 <td><code>:setQRAresupplyDelay(seconds)</code></td>
@@ -5029,7 +5088,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </tr>
 <tr>
 <td><code>:setQRAmaxResupplyCount(n)</code></td>
-<td>Nombre maximum de cycles de ravitaillement (<code>-1</code> = illimité)</td>
+<td>Nombre total de groupes que les ravitaillements peuvent livrer (<code>-1</code> = illimité)</td>
 </tr>
 <tr>
 <td><code>:setQRAminCountforResupply(n)</code></td>
@@ -5062,9 +5121,9 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </table>
 <hr />
 <h2 id="fonctionnement">Fonctionnement<a class="headerlink" href="#fonctionnement" title="Permanent link">&para;</a></h2>
-<p>Une zone QRA surveille un volume d'espace aérien défini par une trigger zone DCS. Dès qu'un aéronef hostile y pénètre, la QRA décolle — à condition d'être prête. Quand la QRA est abattue, la zone entre en état de réarmement ; elle redevient active une fois les ennemis partis et le minuteur de réarmement expiré.</p>
+<p>Une zone QRA surveille un volume d'espace aérien défini par une trigger zone DCS. Dès qu'un avion ennemi piloté par un joueur y pénètre, la QRA décolle — à condition d'être prête, et après <code>delay_before_activating</code>. Quand la QRA est abattue, la zone entre en état de réarmement ; elle redevient active une fois les ennemis partis et le minuteur de réarmement expiré.</p>
 <h3 id="machine-à-états">Machine à états<a class="headerlink" href="#machine-à-états" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>STOP ──start()──► READY ──(intrus entre)──► ACTIVE ──(QRA détruite)──► DEAD
+<div class="highlight"><pre><span></span><code>STOP ──start()──► READY ──(intrus entre)──► READY_WAITINGFORMORE ──(délai d&#39;activation)──► ACTIVE ──(QRA détruite)──► DEAD
   ▲                 ▲                                                      │
   │                 └──────────(tous les intrus partis + délai réarm.)─────┘
   │                                                     │
@@ -5081,7 +5140,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 <tbody>
 <tr>
 <td><code>STOP</code></td>
-<td>Inactive — <code>stop()</code> a été appelé ou la QRA n'a jamais démarré</td>
+<td>Inactive — <code>stop()</code> a été appelé, ou un lien (navire, groupe, static) a été détruit</td>
 </tr>
 <tr>
 <td><code>READY</code></td>
@@ -5089,7 +5148,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 </tr>
 <tr>
 <td><code>READY_WAITINGFORMORE</code></td>
-<td>QRA décollée ; des intrus supplémentaires ont déclenché le déploiement de groupes additionnels</td>
+<td>Un intrus est entré : la QRA attend la fin de <code>delay_before_activating</code> avant de décoller. Rien n'a encore décollé</td>
 </tr>
 <tr>
 <td><code>ACTIVE</code></td>
@@ -5125,6 +5184,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 <span class="w">    </span><span class="nt">definitions</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;QRA-North&quot;</span>
 <span class="w">        </span><span class="nt">coalition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RED</span>
+<span class="w">        </span><span class="nt">enemy_coalitions</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">BLUE</span><span class="p p-Indicator">]</span>
 <span class="w">        </span><span class="nt">trigger_zone</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ZONE-QRA-NORTH&quot;</span>
 <span class="w">        </span><span class="nt">simple_groups</span><span class="p">:</span>
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;MiG-29</span><span class="nv"> </span><span class="s">QRA</span><span class="nv"> </span><span class="s">North&quot;</span>
@@ -5137,6 +5197,7 @@ Un multirôle en attaque au sol qui garde deux AIM-120 d'escorte compte : le men
 <span class="w">  </span><span class="p">:</span><span class="nf">setName</span><span class="p">(</span><span class="s2">&quot;QRA-North&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setTriggerZone</span><span class="p">(</span><span class="s2">&quot;ZONE-QRA-NORTH&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">RED</span><span class="p">)</span>
+<span class="w">  </span><span class="p">:</span><span class="nf">addEnnemyCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">BLUE</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">addGroup</span><span class="p">(</span><span class="s2">&quot;MiG-29 QRA North&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">start</span><span class="p">()</span>
 </code></pre></div>
@@ -5184,7 +5245,7 @@ sa route.</p>
 </tr>
 <tr>
 <td><code>setQRAmaxCount(n)</code></td>
-<td>Plafond strict de groupes actifs simultanément</td>
+<td>Plafond de groupes en stock : un ravitaillement ne le dépasse pas</td>
 </tr>
 <tr>
 <td><code>setQRAresupplyDelay(s)</code></td>
@@ -5196,7 +5257,7 @@ sa route.</p>
 </tr>
 <tr>
 <td><code>setQRAmaxResupplyCount(n)</code></td>
-<td>Nombre maximum de cycles de ravitaillement (<code>-1</code> = illimité)</td>
+<td>Nombre total de groupes que les ravitaillements peuvent livrer (<code>-1</code> = illimité)</td>
 </tr>
 <tr>
 <td><code>setResupplyAmount(n)</code></td>
@@ -5218,7 +5279,7 @@ sa route.</p>
 <tr>
 <td><code>groups_available</code></td>
 <td><code>setQRAcount</code></td>
-<td>Groupes en stock au départ ; à <code>0</code>, la QRA démarre vide et attend un ravitaillement</td>
+<td>Groupes en stock au départ. À <code>0</code>, la QRA démarre vide ; elle n'est ravitaillée que si <code>max_ready</code> ou <code>resupply_below</code> est donné, sinon elle reste à court pour toute la mission</td>
 </tr>
 <tr>
 <td><code>max_ready</code></td>
@@ -5252,6 +5313,7 @@ sa route.</p>
 <span class="w">    </span><span class="nt">definitions</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;QRA-LIMITED&quot;</span>
 <span class="w">        </span><span class="nt">coalition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RED</span>
+<span class="w">        </span><span class="nt">enemy_coalitions</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">BLUE</span><span class="p p-Indicator">]</span>
 <span class="w">        </span><span class="nt">trigger_zone</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ZONE-LIMITED&quot;</span>
 <span class="w">        </span><span class="nt">simple_groups</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">&quot;F-15C</span><span class="nv"> </span><span class="s">QRA</span><span class="nv"> </span><span class="s">1&quot;</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">&quot;F-15C</span><span class="nv"> </span><span class="s">QRA</span><span class="nv"> </span><span class="s">2&quot;</span><span class="p p-Indicator">]</span>
 <span class="w">        </span><span class="nt">logistics</span><span class="p">:</span>
@@ -5301,6 +5363,7 @@ sa route.</p>
 <span class="w">  </span><span class="p">:</span><span class="nf">setName</span><span class="p">(</span><span class="s2">&quot;QRA-NORTH&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setTriggerZone</span><span class="p">(</span><span class="s2">&quot;ZONE-NORTH-DEFENSE&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">RED</span><span class="p">)</span>
+<span class="w">  </span><span class="p">:</span><span class="nf">addEnnemyCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">BLUE</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">addGroup</span><span class="p">(</span><span class="s2">&quot;MiG-29S QRA North-1&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">addGroup</span><span class="p">(</span><span class="s2">&quot;MiG-29S QRA North-2&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setAirportLink</span><span class="p">(</span><span class="s2">&quot;Beslan&quot;</span><span class="p">)</span>
@@ -5312,16 +5375,18 @@ sa route.</p>
 <span class="w">  </span><span class="p">:</span><span class="nf">setName</span><span class="p">(</span><span class="s2">&quot;QRA-SOUTH&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setTriggerZone</span><span class="p">(</span><span class="s2">&quot;ZONE-SOUTH-DEFENSE&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">RED</span><span class="p">)</span>
+<span class="w">  </span><span class="p">:</span><span class="nf">addEnnemyCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">BLUE</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">addGroup</span><span class="p">(</span><span class="s2">&quot;Su-27 QRA South&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setSilent</span><span class="p">(</span><span class="kc">true</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">start</span><span class="p">()</span>
 </code></pre></div>
 <h3 id="exemple--stock-limité-avec-ravitaillement">Exemple : stock limité avec ravitaillement<a class="headerlink" href="#exemple--stock-limité-avec-ravitaillement" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="c1">-- 4 groupes au total, max 2 actifs simultanément, +1 groupe toutes les 30 min</span>
+<div class="highlight"><pre><span></span><code><span class="c1">-- 4 groupes en stock au départ, stock plafonné à 2 par les ravitaillements, +1 groupe toutes les 30 min</span>
 <span class="nv">VeafQRA</span><span class="p">:</span><span class="nf">new</span><span class="p">()</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setName</span><span class="p">(</span><span class="s2">&quot;QRA-LIMITED&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setTriggerZone</span><span class="p">(</span><span class="s2">&quot;ZONE-LIMITED&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">RED</span><span class="p">)</span>
+<span class="w">  </span><span class="p">:</span><span class="nf">addEnnemyCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">BLUE</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">addGroup</span><span class="p">(</span><span class="s2">&quot;F-15C QRA 1&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">addGroup</span><span class="p">(</span><span class="s2">&quot;F-15C QRA 2&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setQRAcount</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>

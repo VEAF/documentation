@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://veaf.github.io/documentation/dev/mission-maker/persistent-campaign/admin/">
       
       
-        <link rel="prev" href="../pilot-guide/">
+        <link rel="prev" href="../site-map/">
       
       
         <link rel="next" href="../../PERSISTENT_CAMPAIGN/">
@@ -599,6 +599,34 @@
     
   
     DCS se comporte mal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
   
 
     
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3956,7 +4012,7 @@ Les détails de chaque mécanisme sont dans la <a href="../../PERSISTENT_CAMPAIG
 <li>La météo, la date et l'heure sont réglées par le serveur (preset MizEdit avec RealWeather), pas par la mission.</li>
 </ul>
 <h2 id="save-files">Les fichiers de sauvegarde<a class="headerlink" href="#save-files" title="Permanent link">&para;</a></h2>
-<p>Dans le dossier de la campagne, quatre fichiers :</p>
+<p>Dans le dossier de sauvegarde de la campagne (<code>&lt;Saved Games&gt;\DCS\Missions\Saves\&lt;nom de la campagne&gt;\</code>), quatre fichiers :</p>
 <table>
 <thead>
 <tr>
@@ -3979,9 +4035,10 @@ Les détails de chaque mécanisme sont dans la <a href="../../PERSISTENT_CAMPAIG
 Un fichier <strong>entier</strong> finit par une ligne <code>-- VEAF-STATE-COMPLETE &lt;n&gt;</code>, et un fichier sans cette ligne a été coupé.
 Au démarrage, la mission lit le plus récent des deux fichiers entiers, et le journal dit lequel.</p>
 <p>Si DCS est arrêté de force au milieu d'une écriture, l'autre fichier reste entier : on repart du plus récent des deux.</p>
+<p>À une victoire ou une défaite, la mission écrit aussi <code>persistent.result</code> dans ce dossier : c'est lui que lit <code>campaign next --result</code> pour préparer la mission suivante (voir <a href="../../PERSISTENT_CAMPAIGN/#chain">Des missions enchaînées</a>).</p>
 <h3 id="backup">Sauvegarder une campagne<a class="headerlink" href="#backup" title="Permanent link">&para;</a></h3>
 <p>Copiez <strong>les quatre</strong> fichiers.
-Pour restaurer, remettez-les côte à côte dans le dossier de la campagne : la mission choisit elle-même ceux qui sont entiers.
+Pour restaurer, remettez-les côte à côte dans ce dossier de sauvegarde : la mission choisit elle-même ceux qui sont entiers.
 Copiez toujours les deux fichiers de chaque paire : l'un peut être coupé, l'autre est alors le seul entier.</p>
 <h3 id="not-restored">Ce qui n'est pas repris après un redémarrage<a class="headerlink" href="#not-restored" title="Permanent link">&para;</a></h3>
 <p>Les avions, hélicoptères et convois en route au moment de l'arrêt sont perdus.
@@ -3999,7 +4056,7 @@ Une victoire ou une défaite fait la même chose.</p>
 <li>une zone retirée est ignorée, et le journal le dit ;</li>
 <li>une garnison déjà générée garde sa composition : pour la générer de nouveau avec de nouvelles règles, il faut une remise à zéro.</li>
 </ul>
-<p>La vérification refuse une zone ajoutée après le démarrage tant que le fichier <code>campaign-state.yaml</code> du dossier de la campagne existe. Pour une campagne persistante, il ne garde rien d'utile : supprimez-le.</p>
+<p>La vérification refuse une zone ajoutée après le démarrage tant que le fichier <code>campaign-state.yaml</code> du dossier de la campagne existe. Pour une campagne persistante, il ne garde rien d'utile : supprimez-le, puis relancez <code>campaign init</code> et <code>campaign next</code> sur le dossier de la campagne.</p>
 <h2 id="monitor">Surveiller<a class="headerlink" href="#monitor" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>En jeu</strong> : F10 → Autres → VEAF → Campagne → <strong>Auto-contrôle (admin)</strong> affiche une ligne <code>OK</code> ou <code>KO</code> par mécanisme : zones placées, sauvegarde relue et écrite, dormance, captures, usines, réseau.</li>
@@ -4020,7 +4077,8 @@ Voir <a href="../../PERSISTENT_CAMPAIGN/#debug-log">Le journal de mise au point<
 <ul>
 <li>Chaque sauvegarde ajoute un bloc <code>sitac</code> au fichier d'état. Le plugin <code>campaign</code> du bot lit les deux fichiers d'état et garde le plus récent qui soit entier.</li>
 <li>Le site rafraîchit la carte toutes les 30 secondes : elle est aussi fraîche que la sauvegarde.</li>
-<li>Le reverse proxy doit laisser passer <code>/serverapi/campaign/list</code> et <code>/serverapi/campaign/sitac</code> vers le bot.</li>
+<li>Le reverse proxy doit laisser passer vers le bot, depuis l'adresse du site seulement, <code>/serverapi/campaign/list</code>, <code>/serverapi/campaign/sitac</code> et <code>/serverapi/campaign/live</code> en GET, et <code>/serverapi/campaign/live/lease</code> en POST.
+  Les deux dernières servent au bouton « Temps réel » du game master ; sans elles, le bouton échoue et la carte reste à la minute.</li>
 <li><code>player_side</code> dans <code>campaign.yaml</code> dit au bot et au site de quel camp parler en vue publique.</li>
 </ul>
 <h3 id="roles">Les trois niveaux et les rôles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h3>

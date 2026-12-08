@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3881,12 +3937,13 @@
 <li><code>veafMarkers</code> — marker event handler (<code>_transport</code>)</li>
 <li><code>veafSpawn</code>, <code>veafUnits</code>, <code>veafNamedPoints</code>, <code>veafSecurity</code></li>
 </ul>
+<p>The build adds <code>SPAWN</code> when <code>TRANSPORTMISSION</code> is enabled.</p>
 <hr />
 <h2 id="enable">Enable<a class="headerlink" href="#enable" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafTransportMission</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
 <blockquote>
-<p><strong>Enabled by default</strong> in the shipped <code>mission.yaml</code>. It is marker-driven (<code>_transport</code>) and needs no configuration — just place a <code>_transport</code> marker.</p>
+<p><strong>Enabled by default</strong> in the shipped <code>mission.yaml</code> (<code>TRANSPORTMISSION: true</code> under <code>modules:</code>); the build calls <code>initialize()</code> for you. It is marker-driven (<code>_transport</code>) and needs no configuration — just place a <code>_transport</code> marker.</p>
 </blockquote>
 <hr />
 <h2 id="key-concepts">Key Concepts<a class="headerlink" href="#key-concepts" title="Permanent link">&para;</a></h2>
@@ -3898,7 +3955,9 @@
 </ul>
 <hr />
 <h2 id="marker-command">Marker command<a class="headerlink" href="#marker-command" title="Permanent link">&para;</a></h2>
-<p>Place a marker on the F10 map and type <code>_transport</code> in its text, optionally followed by parameters separated by commas.</p>
+<p>Place a marker on the F10 map and type <code>_transport</code> in its text, followed by parameters separated by commas; <code>from</code> is mandatory.
+The command is reserved to <code>SENIOR_PILOT</code> pilots (level 10 or more in the server's <code>veaf-pilots.txt</code>); others must give the password with <code>password</code>.
+The marker is removed unless security refuses the command.</p>
 <div class="highlight"><pre><span></span><code>_transport, size 3, defense 2, from FARP London
 </code></pre></div>
 <h3 id="marker-parameters">Marker parameters<a class="headerlink" href="#marker-parameters" title="Permanent link">&para;</a></h3>
@@ -3940,29 +3999,30 @@
 <td><code>password &lt;pwd&gt;</code></td>
 <td>string</td>
 <td>—</td>
-<td>Security password unlocking the command</td>
+<td>Password that opens the command to a pilot who is not <code>SENIOR_PILOT</code></td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="f10-radio-menu">F10 Radio Menu<a class="headerlink" href="#f10-radio-menu" title="Permanent link">&para;</a></h2>
-<p>The <strong>TRANSPORT MISSION</strong> menu always exposes:</p>
+<p>The <strong>F10 → Other → VEAF → TRANSPORT MISSION</strong> menu always exposes:</p>
 <ul>
 <li><strong>HELP</strong> — usage reminder</li>
 </ul>
 <p>Once a mission is generated, it adds:</p>
 <ul>
 <li><strong>Drop zone information</strong> — count of friendly units at the drop zone, plus its coordinates (Lat/Lon, MGRS, bearing/range from bullseye), altitude and wind</li>
-<li><strong>Skip current objective</strong> — cancel the current mission and clean up</li>
+<li><strong>Skip current objective</strong> — cancel the current mission and clean up; reserved to <code>SENIOR_PILOT</code> pilots</li>
 <li><strong>Drop zone markers</strong> (submenu)</li>
-<li><strong>Request smoke on drop zone</strong> — green smoke over the drop zone</li>
-<li><strong>Request illumination flare over drop zone</strong></li>
+<li><strong>Request smoke on drop zone</strong> — green smoke over the drop zone; the next request is possible 3 minutes later</li>
+<li><strong>Request illumination flare over drop zone</strong> — the next request is possible 2 minutes later</li>
 </ul>
 <hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../veafCombatZone/">veafCombatZone</a> — for combat objective zones</li>
-<li><a href="../../../LUA_API_REFERENCE/">Lua API Reference</a> — full <code>veafTransportMission</code> API</li>
+<li><a href="../veafNamedPoints/">veafNamedPoints</a> — declare the named point given to <code>from</code></li>
+<li><a href="../veafSecurity/">veafSecurity</a> — pilot levels and passwords</li>
 </ul>
 
 

@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ALIASES/" class="md-nav__link">
         
   
@@ -1762,6 +1790,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mission-maker/persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -4001,16 +4057,21 @@
 <tbody>
 <tr>
 <td>Fichiers Lua (<code>src/scripts/veaf/</code>, <code>test/lua/</code>)</td>
-<td><code>stylua --check src/scripts/veaf/ test/lua/</code> puis <code>poetry run test-lua</code></td>
+<td><code>stylua --check src/scripts/veaf/ test/lua/</code> puis <code>luacheck --config .luacheckrc src/scripts/veaf/</code> puis <code>poetry run test-lua</code></td>
 </tr>
 <tr>
 <td>Code Python (<code>src/python/</code>, <code>test/python/</code>, <code>veaf_build/</code>)</td>
 <td><code>poetry run ruff check src/python/ test/python/ veaf_build/</code> puis <code>poetry run ruff format --check src/python/ test/python/ veaf_build/</code> puis <code>poetry run mypy src/python/veaf-tools</code> puis <code>poetry run pytest</code></td>
 </tr>
+<tr>
+<td>Documentation (<code>doc/</code>, <code>mkdocs.yml</code>)</td>
+<td><code>poetry run docs-check</code></td>
+</tr>
 </tbody>
 </table>
 <blockquote>
-<p>Sur Windows, <code>stylua</code> est installé dans <code>~/.local/bin/stylua.exe</code> par défaut (voir <a href="GUIDE/#stylua-setup">guide de setup</a>).</p>
+<p>Sur Windows, <code>stylua</code> est installé dans <code>~/.local/bin/stylua.exe</code> par défaut (voir <a href="GUIDE/#stylua-setup">guide de setup</a>).
+<code>luacheck</code> s'installe mal sous Windows : s'il manque sur ton poste, le job <code>Luacheck</code> de la CI fait le contrôle, et il bloque le merge comme les autres.</p>
 </blockquote>
 <hr />
 <h2 id="référence-complète">Référence complète<a class="headerlink" href="#référence-complète" title="Permanent link">&para;</a></h2>
@@ -4019,7 +4080,7 @@
 <li><a href="../TESTING/">Guide de test</a> — infrastructure de test <strong>Lua</strong> en détail ; le côté Python (pytest, aides partagées) est couvert dans le <a href="GUIDE/#shared-test-helpers">guide développeur</a></li>
 <li><a href="export-json-contract/">Contrat JSON <code>export</code></a> — format de sortie de <code>veaf-tools mission export</code> consommé par le plugin BFR <code>dcs-mission-tools</code></li>
 <li><a href="radio-preset-projection/">Projection des presets radio par type</a> — comment le build projette les <code>channel_lists</code> sur les radios de chaque appareil (canal 0, slots réservés, fusion — AJS-37, OH-58D, Mi-24P…)</li>
-<li><a href="mission-editing-mcp/">Serveur MCP d'édition de mission</a> — <code>veaf-mission-mcp</code>, actions editor-parity (mutation directe du <code>.miz</code>) vs actions VMCT, catalogue v1 (<code>describe_mission</code>, <code>add_group</code>)</li>
+<li><a href="mission-editing-mcp/">Serveur MCP d'édition de mission</a> — <code>veaf-mission-mcp</code>, actions editor-parity (mutation directe du <code>.miz</code>) vs actions VMCT, catalogue des actions</li>
 </ul>
 <hr />
 <h2 id="ressources-externes--api-dcs">Ressources externes — API DCS<a class="headerlink" href="#ressources-externes--api-dcs" title="Permanent link">&para;</a></h2>
@@ -4041,7 +4102,8 @@
 <ul>
 <li><strong><code>poetry run check-vendored</code></strong> compare chaque pin à l'upstream <strong>via l'API GitHub uniquement</strong> (aucun téléchargement d'artefact) — dernier tag de release ou dernier commit du fichier — et signale <code>drifted</code> / <code>up-to-date</code> / <code>manual</code> (sortie <code>--format table|json|markdown</code>, code de sortie ≠ 0 si quelque chose est actionnable).</li>
 <li>Le workflow planifié <strong><code>vendored-drift-watch.yml</code></strong> (cron hebdomadaire + <code>workflow_dispatch</code>) le lance et <strong>ouvre ou met à jour une seule issue récap</strong> listant les dérives + les rappels de re-vérification manuelle, chacun avec ses <code>manual_steps</code>. <strong>Notification seulement — jamais de mise à jour automatique</strong> (c'est la vision COMMUNITY-AUTOUPDATE).</li>
-<li><strong>Dépôt qui ne publie que des pré-versions</strong> : l'API GitHub <code>/releases/latest</code> les saute par construction, donc un tel dépôt répond 404 et se voit classé en erreur indéfiniment — CTLD est resté 17 jours en retard de cette façon. Poser <code>prereleases: true</code> sur la surveillance fait lister les releases au lieu d'interroger <code>/releases/latest</code>. À ne <strong>pas</strong> poser sur un dépôt qui publie des versions stables : une bêta y passerait pour une dérive. Ajouter <code>tag_pattern</code> (expression régulière, ex. <code>^published-v</code>) partout où le dépôt republie aussi un tag mobile — CTLD réécrit <code>dev</code> à chaque construction de <code>master</code>, et sans motif c'est toujours elle la plus récente.</li>
+<li><strong>Dépôt qui ne publie que des pré-versions</strong> : l'API GitHub <code>/releases/latest</code> les saute par construction, donc un tel dépôt répond 404 et se voit classé en erreur indéfiniment — CTLD est resté 17 jours en retard de cette façon, avant sa première version stable (2.0.0, 2026-11-07). Poser <code>prereleases: true</code> sur la surveillance fait lister les releases au lieu d'interroger <code>/releases/latest</code>. À ne <strong>pas</strong> poser sur un dépôt qui publie des versions stables : une bêta y passerait pour une dérive.
+CTLD fait exception, voulue : il publie des versions stables depuis la 2.0.0, mais VMCT prend aussi ses release candidates, donc <code>prereleases: true</code> y reste (commentaire de l'entrée <code>ctld</code> dans <code>vendored.yaml</code>). Ajouter <code>tag_pattern</code> (expression régulière, ex. <code>^published-v</code>) partout où le dépôt republie aussi un tag mobile — CTLD réécrit <code>dev</code> à chaque construction de <code>master</code>, et sans motif c'est toujours elle la plus récente.</li>
 </ul>
 
 

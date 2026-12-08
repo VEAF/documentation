@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1942,6 +1970,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3967,6 +4023,10 @@ It reappears exactly as it was.</p>
 <td>An enemy ground group that is not a garrison</td>
 <td>10 km (<code>ground_wake_radius</code>)</td>
 </tr>
+<tr>
+<td>A player of its own side, landed or flying low (under 300 m above the ground) and slow (under 150 km/h)</td>
+<td>5 km (<code>friendly_wake_radius</code>): a helicopter coming to load finds its base guarded</td>
+</tr>
 </tbody>
 </table>
 <p>A zone goes back to sleep when nobody has come for 10 minutes (<code>sleep_seconds</code>), except near the front.
@@ -4004,7 +4064,7 @@ The full tables are in <a href="../../PERSISTENT_CAMPAIGN/#shop">Credits and sho
 <li><strong>Helicopters and A-10s are rarely targeted</strong>: a 25% draw (<code>air.cap_helicopter_chance</code>), made once per aircraft.</li>
 <li><strong>Light sweeps.</strong> When no fighter is airborne, a light aircraft may leave (20% chance per minute, <code>air.sweep_chance</code>).</li>
 <li><strong>Strikes.</strong> Every 15 minutes (<code>air.strike_seconds</code>), a CAS or SEAD strike, alternating, on a zone bordering enemy territory. CAS leaves aside a zone covered by a defence of 15 km range or more: that is SEAD's job.</li>
-<li><strong>Bomber raids.</strong> Every hour (<code>bombers.seconds</code>), a combined raid targets one of our factories from a base more than 80 km away. Everything takes off from the runway. The SEAD leaves first and fires all its anti-radiation missiles in one salvo, the bomber follows 30 seconds behind, then leaves by the way it came. That is the players' interception window.</li>
+<li><strong>Bomber raids.</strong> Every hour (<code>bombers.seconds</code>), a combined raid targets first one of our factories or depots with a building still standing, else our zone with the most units, from a base more than 80 km away. Everything takes off from the runway. The SEAD leaves first and fires all its anti-radiation missiles in one salvo, the bomber follows 30 seconds behind, then leaves by the way it came. That is the players' interception window.</li>
 <li><strong>Escort</strong> is bought in the shop: two fighters for your own group.</li>
 </ul>
 <p>Everything takes off from an enemy airfield, never from nowhere: a pilot can intercept it on the ground or at take-off.
@@ -4022,7 +4082,7 @@ The <code>veafSupport</code> module places them by itself:</p>
 <p>See <a href="../../PERSISTENT_CAMPAIGN/#support">AWACS and tankers</a>.</p>
 <h2 id="air-defence">Air defence<a class="headerlink" href="#air-defence" title="Permanent link">&para;</a></h2>
 <p>Both sides' SAMs run under Skynet: a red site shuts down under an anti-radiation missile, then lights up again.
-Long-range SAMs are rare (two per side at most), and the CAP and strikes steer around them.
+Long-range SAMs are rare (two per side at most, by default), and the CAP and strikes steer around them.
 See <a href="../../PERSISTENT_CAMPAIGN/#skynet">SAM sites under Skynet</a>.</p>
 <h2 id="intel">Intelligence<a class="headerlink" href="#intel" title="Permanent link">&para;</a></h2>
 <p>An enemy zone's garrison is <strong>unknown</strong> ("unknown force" on the map) until it is reconnoitred for an hour: by an overflight under 1,500 m above ground, by a bought JTAC drone or intel, or by the "Spy" team dropped within 5 km.
@@ -4038,7 +4098,8 @@ On the "Bouclier de l'Oronte" campaign, the state went from 972 KB to 204 KB.</p
 Aircraft, helicopters and convoys under way at the moment of the stop are lost, and their price goes back to their side's resources.</p>
 <p>File names, their backup and the reset are in <a href="../admin/#save-files">Administer</a>.</p>
 <h2 id="end">End of game<a class="headerlink" href="#end" title="Permanent link">&para;</a></h2>
-<p>The game ends when a side holds no zone any more: victory if it is the enemy, defeat if it is us.
+<p>Without objectives, the game ends when a side holds no zone any more: victory if it is the enemy, defeat if it is us.
+With <a href="../../PERSISTENT_CAMPAIGN/#objectives">objectives</a>, victory comes when they are all met; defeat, when we hold no zone any more or an objective to spare is hit.
 It is announced to everyone, and the campaign starts again from zero at the next mission load.</p>
 <h2 id="debug-log">Understanding what the AI does: the log<a class="headerlink" href="#debug-log" title="Permanent link">&para;</a></h2>
 <p>Every AI decision is written to <code>dcs.log</code> with its reason: <code>[CAMPAIGN DECISION]</code>, <code>[CAMPAIGN FLIGHT]</code>, <code>[CAMPAIGN SUPPLY]</code>, <code>[CAMPAIGN STATUS]</code>…

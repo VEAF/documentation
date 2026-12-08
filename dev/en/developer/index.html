@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ALIASES/" class="md-nav__link">
         
   
@@ -1762,6 +1790,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mission-maker/persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -4001,16 +4057,21 @@
 <tbody>
 <tr>
 <td>Lua files (<code>src/scripts/veaf/</code>, <code>test/lua/</code>)</td>
-<td><code>stylua --check src/scripts/veaf/ test/lua/</code> then <code>poetry run test-lua</code></td>
+<td><code>stylua --check src/scripts/veaf/ test/lua/</code> then <code>luacheck --config .luacheckrc src/scripts/veaf/</code> then <code>poetry run test-lua</code></td>
 </tr>
 <tr>
 <td>Python code (<code>src/python/</code>, <code>test/python/</code>, <code>veaf_build/</code>)</td>
 <td><code>poetry run ruff check src/python/ test/python/ veaf_build/</code> then <code>poetry run ruff format --check src/python/ test/python/ veaf_build/</code> then <code>poetry run mypy src/python/veaf-tools</code> then <code>poetry run pytest</code></td>
 </tr>
+<tr>
+<td>Documentation (<code>doc/</code>, <code>mkdocs.yml</code>)</td>
+<td><code>poetry run docs-check</code></td>
+</tr>
 </tbody>
 </table>
 <blockquote>
-<p>On Windows, <code>stylua</code> is installed at <code>~/.local/bin/stylua.exe</code> by default (see <a href="GUIDE/#stylua-setup">setup guide</a>).</p>
+<p>On Windows, <code>stylua</code> is installed at <code>~/.local/bin/stylua.exe</code> by default (see <a href="GUIDE/#stylua-setup">setup guide</a>).
+<code>luacheck</code> is hard to install on Windows: if your machine lacks it, the CI <code>Luacheck</code> job does the check, and it blocks the merge like the others.</p>
 </blockquote>
 <hr />
 <h2 id="full-reference">Full reference<a class="headerlink" href="#full-reference" title="Permanent link">&para;</a></h2>
@@ -4019,7 +4080,7 @@
 <li><a href="../TESTING/">Testing Guide</a> — <strong>Lua</strong> test infrastructure in detail; the Python side (pytest, shared helpers) is covered in the <a href="GUIDE/#shared-test-helpers">developer guide</a></li>
 <li><a href="export-json-contract/"><code>export</code> JSON contract</a> — <code>veaf-tools mission export</code> output format consumed by the BFR <code>dcs-mission-tools</code> plugin</li>
 <li><a href="radio-preset-projection/">Per-type radio-preset projection</a> — how the build projects <code>channel_lists</code> onto each aircraft's radios (channel 0, reserved slots, fusion — AJS-37, OH-58D, Mi-24P…)</li>
-<li><a href="mission-editing-mcp/">Mission-editing MCP server</a> — <code>veaf-mission-mcp</code>, editor-parity actions (direct <code>.miz</code> mutation) vs VMCT actions, v1 catalog (<code>describe_mission</code>, <code>add_group</code>)</li>
+<li><a href="mission-editing-mcp/">Mission-editing MCP server</a> — <code>veaf-mission-mcp</code>, editor-parity actions (direct <code>.miz</code> mutation) vs VMCT actions, action catalog</li>
 </ul>
 <hr />
 <h2 id="external-references--dcs-api">External references — DCS API<a class="headerlink" href="#external-references--dcs-api" title="Permanent link">&para;</a></h2>
@@ -4041,7 +4102,8 @@
 <ul>
 <li><strong><code>poetry run check-vendored</code></strong> compares each pin against upstream <strong>via the GitHub API only</strong> (no artifact download) — latest release tag or latest file commit — and reports <code>drifted</code> / <code>up-to-date</code> / <code>manual</code> (<code>--format table|json|markdown</code>, non-zero exit on anything actionable).</li>
 <li>The scheduled <strong><code>vendored-drift-watch.yml</code></strong> workflow (weekly cron + <code>workflow_dispatch</code>) runs it and <strong>opens or updates a single recap issue</strong> listing the drifts + the manual re-check reminders, each with its <code>manual_steps</code>. <strong>Notify only — never auto-update</strong> (that is the COMMUNITY-AUTOUPDATE vision).</li>
-<li><strong>A repo that publishes nothing but pre-releases</strong>: GitHub's <code>/releases/latest</code> skips them by design, so such a repo answers 404 and reads as an error for ever — CTLD sat 17 days behind that way. Set <code>prereleases: true</code> on the watch and the releases are listed instead. Do <strong>not</strong> set it on a repo that cuts stable releases: a beta would then read as drift. Add <code>tag_pattern</code> (a regular expression, e.g. <code>^published-v</code>) wherever the repo also republishes a moving tag — CTLD rewrites <code>dev</code> on every <code>master</code> build, and without a pattern that tag is always the newest thing there.</li>
+<li><strong>A repo that publishes nothing but pre-releases</strong>: GitHub's <code>/releases/latest</code> skips them by design, so such a repo answers 404 and reads as an error for ever — CTLD sat 17 days behind that way, before its first stable release (2.0.0, 2026-11-07). Set <code>prereleases: true</code> on the watch and the releases are listed instead. Do <strong>not</strong> set it on a repo that cuts stable releases: a beta would then read as drift.
+CTLD is a deliberate exception: it has cut stable releases since 2.0.0, but VMCT also takes its release candidates, so <code>prereleases: true</code> stays on (see the comment on the <code>ctld</code> entry in <code>vendored.yaml</code>). Add <code>tag_pattern</code> (a regular expression, e.g. <code>^published-v</code>) wherever the repo also republishes a moving tag — CTLD rewrites <code>dev</code> on every <code>master</code> build, and without a pattern that tag is always the newest thing there.</li>
 </ul>
 
 

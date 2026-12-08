@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3088,7 +3144,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#chat--remote-commands" class="md-nav__link">
+  <a href="#chat-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
         Chat / Remote Commands
@@ -4025,7 +4081,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#chat--remote-commands" class="md-nav__link">
+  <a href="#chat-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
         Chat / Remote Commands
@@ -4103,14 +4159,18 @@
 <hr />
 <h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>veafRadio</code> — optional weather menu</li>
+<li><code>veafRadio</code> — the weather menu, always built</li>
 <li><code>veafNamedPoints</code> — for location-based weather reports</li>
+<li><code>veafAirbases</code> and <code>veafAirfieldFrequencies</code> — airfields and tower frequencies</li>
+<li><code>veafEventHandler</code>, <code>veafRemote</code>, <code>veafTime</code> — slot welcome brief, chat commands, sunrise and sunset</li>
 </ul>
 <hr />
 <h2 id="enable">Enable<a class="headerlink" href="#enable" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafWeather</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
-<p>No parameters required.</p>
+<blockquote>
+<p><strong>Enabled by default</strong> in the shipped <code>mission.yaml</code> (<code>WEATHER: true</code> under <code>modules:</code>); the build calls <code>initialize()</code> for you.</p>
+</blockquote>
 <hr />
 <h2 id="design-time-weather-injection">Design-Time Weather Injection<a class="headerlink" href="#design-time-weather-injection" title="Permanent link">&para;</a></h2>
 <p>Weather is injected at build time (before the mission is loaded) using <code>veaf-tools.exe</code>:</p>
@@ -4139,7 +4199,7 @@
 </code></pre></div>
 <hr />
 <h2 id="f10-radio-menu">F10 Radio Menu<a class="headerlink" href="#f10-radio-menu" title="Permanent link">&para;</a></h2>
-<p>When the <code>WEATHER</code> module is enabled, a <strong>"WEATHER AND ATC"</strong> submenu appears in the F10 menu:</p>
+<p>When the <code>WEATHER</code> module is enabled, a <strong>F10 → Other → VEAF → WEATHER AND ATC</strong> submenu appears:</p>
 <table>
 <thead>
 <tr>
@@ -4152,12 +4212,12 @@
 <tr>
 <td>Weather on closest point</td>
 <td>Per group</td>
-<td>Wind, visibility, QNH, temperature at nearest named point</td>
+<td>Wind, visibility, QNH and QFE, temperature at nearest named point — units and format suited to the player's aircraft</td>
 </tr>
 <tr>
 <td>ATC on closest airbase</td>
 <td>Per group</td>
-<td>Runway in use, QFE/QNH, pattern info and <a href="#tower-frequencies">tower frequencies</a> at nearest airbase</td>
+<td>Runway in use, wind, visibility and clouds, temperature, QNH, sunrise or sunset and <a href="#tower-frequencies">tower frequencies</a> at nearest airbase</td>
 </tr>
 <tr>
 <td>ATC and weather in one go</td>
@@ -4166,11 +4226,12 @@
 </tr>
 <tr>
 <td>Fog settings → ...</td>
-<td>All (secured)</td>
+<td><code>SENIOR_PILOT</code> pilots</td>
 <td>Change fog conditions (see below)</td>
 </tr>
 </tbody>
 </table>
+<p>These commands are also reachable from the multiplayer chat (see <a href="#chat-commands">Chat commands</a>).</p>
 <hr />
 <h2 id="runtime-weather-reports">Runtime Weather Reports<a class="headerlink" href="#runtime-weather-reports" title="Permanent link">&para;</a></h2>
 <p>Get a weather report programmatically for a position (a <code>vec3</code>):</p>
@@ -4179,9 +4240,10 @@
 </code></pre></div>
 <p>The remaining arguments are optional: <code>getWeatherString(vec3, dcsElementName, unitSystem, iSurfaceAltitudeMeters)</code>. Passing a DCS unit name as <code>dcsElementName</code> tailors the report to the aircraft type (unit system, LASTE data for the A-10).</p>
 <h3 id="qnh-units">QNH units<a class="headerlink" href="#qnh-units" title="Permanent link">&para;</a></h3>
-<p>The QNH and QFE are always shown <strong>in hPa and in inHg</strong>, whatever the aircraft or the theatre: in the slot welcome message, the weather report, the ATIS (a carrier's included) and a combat zone's weather.
+<p>The QNH (and the QFE, in the weather report) are always shown <strong>in hPa and in inHg</strong>, whatever the aircraft or the theatre: in the slot welcome message, the weather report, the ATIS (a carrier's included) and a combat zone's weather.
 A pilot sets the altimeter in whichever unit it takes, without converting: <code>1013Hpa|29.91inHg</code>.
-Eastern aircraft (MiG, Su, Russian helicopters…), a Russian carrier and a combat zone's weather get mmHg as well: <code>1013Hpa|29.91inHg|760mmHg</code>.</p>
+The weather report of an Eastern aircraft (MiG, Su, Russian helicopters…), a Russian carrier's ATIS and a combat zone's weather get mmHg as well: <code>1013Hpa|29.91inHg|760mmHg</code>.
+An airfield's ATIS and the slot welcome brief do not, even for a MiG.</p>
 <p>The unit system picked for the aircraft still changes the wind, the visibility and the altitudes; it no longer drops any pressure unit.</p>
 <hr />
 <h2 id="fog-management">Fog Management<a class="headerlink" href="#fog-management" title="Permanent link">&para;</a></h2>
@@ -4280,7 +4342,7 @@ Eastern aircraft (MiG, Su, Russian helicopters…), a Russian carrier and a comb
 </table>
 <p>For the wind the mission sets, see <a href="../../concepts/weather-variants/#wind">Weather variants — the wind</a>.</p>
 <hr />
-<h2 id="chat--remote-commands">Chat / Remote Commands<a class="headerlink" href="#chat--remote-commands" title="Permanent link">&para;</a></h2>
+<h2 id="chat-commands">Chat / Remote Commands<a class="headerlink" href="#chat-commands" title="Permanent link">&para;</a></h2>
 <p>These commands go through the chat window (requires <code>veafRemote</code> and the
 <a href="../veafServerHook/">server hook</a>) — this module has no marker command. The three aliases
 <code>/weather</code>, <code>/atc</code> and <code>/atis</code> are interchangeable; the word that follows picks the action:</p>
@@ -4293,7 +4355,7 @@ Eastern aircraft (MiG, Su, Russian helicopters…), a Russian carrier and a comb
 </thead>
 <tbody>
 <tr>
-<td><code>/atis</code> (or <code>/weather</code>, <code>/atc</code>, with no argument)</td>
+<td><code>/atis</code> (or <code>/weather</code>, <code>/atc</code>, with no argument or followed by <code>all</code>)</td>
 <td>ATC + weather report at current position</td>
 </tr>
 <tr>
@@ -4315,12 +4377,17 @@ Eastern aircraft (MiG, Su, Russian helicopters…), a Russian carrier and a comb
 </tbody>
 </table>
 <p>The fog name is case-insensitive. Use the exact constant names listed above (without the <code>veafWeather.</code> prefix).</p>
+<blockquote>
+<p>⚠️ <strong><code>fog</code> through the chat is not protected</strong>: unlike the radio menu, any connected pilot can change the fog with <code>/weather fog …</code>.</p>
+</blockquote>
 <hr />
 <h2 id="welcome-brief">Welcome brief on taking a slot<a class="headerlink" href="#welcome-brief" title="Permanent link">&para;</a></h2>
 <p>When a pilot takes a slot, a short message follows a few seconds later: the nearest airbase, the <strong>runway
 in service</strong> derived from the wind, and the current weather.</p>
 <div class="highlight"><pre><span></span><code>Welcome to Kobuleti — runway in service 13
-WIND 270/10 QNH 1013 ...
+Wind 270°M @ 10kts
+…
+QNH 1013Hpa|29.91inHg
 Tower 262.000 UHF / 133.000 VHF / 40.800 FM — TACAN 67X
 </code></pre></div>
 <p>The message goes <strong>to his group only</strong>, not to the coalition: it is about <em>his</em> airfield, and broadcast to
@@ -4329,14 +4396,14 @@ everyone it would become noise the moment two pilots take slots at different bas
 <ul>
 <li><strong>It is delayed by a few seconds.</strong> A pilot who has just entered his aircraft is still loading his
   cockpit, and a message shown at that instant is one he never reads.</li>
-<li><strong>It repeats on every slot entry.</strong> A pilot who changes airfield wants the new airfield's runway, and
-  "once per session" would withhold exactly the information that changed.</li>
+<li><strong>It comes once per slot and per mission.</strong> A pilot who changes slot gets the new airfield's runway;
+  taking again a slot already taken in the same mission does not repeat the brief.</li>
 <li><strong>A carrier has no runway in service</strong> — it turns into the wind, so the runway is mobile. It gives its
   <strong>current heading (true)</strong> instead, in the same words the carrier group's ATC uses. A <strong>helipad</strong> has
   neither: it gives the weather alone.</li>
 <li>
-<p>The <strong>full</strong> report (ATIS) stays in the radio menu. The greeting is deliberately shorter: a message that
-  fills the screen at every slot change stops being read.</p>
+<p>The brief's weather is the radio menu's ATIS without its header: the brief adds the airfield and its
+  runway in service.</p>
 </li>
 <li>
 <p>It ends with the <a href="#tower-frequencies">tower frequencies</a>, as the ATIS does.</p>

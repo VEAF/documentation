@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3873,14 +3929,22 @@
 </blockquote>
 <hr />
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>Defines zones that protect a coalition: any unit from another coalition that enters them is warned, then dealt with. Useful for protecting carrier operating areas, friendly airbases, or rear-area safe zones from enemy intrusion.</p>
+<p>Defines zones that protect a coalition: any player from another coalition that enters them is warned, then dealt with.
+Only units flown or driven by a player are followed: an AI entering the zone is not dealt with. Useful for protecting carrier operating areas, friendly airbases, or rear-area safe zones from enemy intrusion.</p>
 <hr />
 <h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>veafSpawn</code> — destroys the intruder or the missile with flak</li>
+<li><code>veafShortcuts</code> — deploys the defenses</li>
+</ul>
 <hr />
 <h2 id="enable">Enable<a class="headerlink" href="#enable" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafSanctuary</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
-<p>Then define zones:</p>
+<blockquote>
+<p><strong>Disabled by default</strong>: add <code>SANCTUARY</code> under <code>modules:</code> in <code>mission.yaml</code> (block below); the build then calls <code>initialize()</code> and creates the <code>sanctuary_zones</code> for you.</p>
+</blockquote>
+<p>In <code>mission-script.lua</code>, you can also define zones in Lua:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">local</span><span class="w"> </span><span class="nv">zone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">VeafSanctuaryZone</span><span class="p">:</span><span class="nf">new</span><span class="p">()</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setName</span><span class="p">(</span><span class="s2">&quot;Carrier Zone&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setCoalition</span><span class="p">(</span><span class="nv">coalition</span><span class="p">.</span><span class="py">side</span><span class="p">.</span><span class="py">BLUE</span><span class="p">)</span><span class="w"> </span><span class="c1">-- protected coalition: units of other coalitions are handled</span>
@@ -3969,7 +4033,7 @@
 <td>string</td>
 <td>—</td>
 <td>No</td>
-<td><code>BLUE</code> or <code>RED</code> — protected coalition; units of other coalitions are handled on entry</td>
+<td><code>BLUE</code> or <code>RED</code> — protected coalition; players of other coalitions are handled on entry. Without it, players of every coalition are handled</td>
 </tr>
 <tr>
 <td><code>sanctuary_zones[].delay_warning</code></td>
@@ -3997,7 +4061,7 @@
 <td>boolean</td>
 <td><code>false</code></td>
 <td>No</td>
-<td>Also destroy missiles fired at units located inside the zone</td>
+<td>Also destroy missiles fired by an enemy player at protected units inside the zone; on the 3rd shot, the shooter is shot down</td>
 </tr>
 </tbody>
 </table>
@@ -4059,7 +4123,7 @@
 </tr>
 <tr>
 <td><code>:setOffensesBeforeDestruction(value)</code></td>
-<td>Number of shots at players before the shooter is destroyed</td>
+<td>Number of shots at protected units before the shooter is destroyed (default <code>3</code>; the count is reset 10 minutes after the destruction)</td>
 </tr>
 <tr>
 <td><code>:setMessageWarning(value)</code></td>
@@ -4096,7 +4160,10 @@
 <ul>
 <li>A zone is defined by a polygon, a circle (position + radius) or from a DCS trigger zone (<code>addZoneFromTriggerZone</code>)</li>
 <li>No instant kill by default: <code>delay_instant</code> is -1 (disabled); the warning → defenses → destruction escalation follows the configured delays</li>
-<li>Works for both aircraft and ground units</li>
+<li>Follows only units flown or driven by a player; AI are neither warned nor dealt with</li>
+<li>Zones are checked every 15 seconds, so a delay is honoured to within 15 seconds</li>
+<li>While an intruder is in the zone, the protected coalition gets a message naming them at every check</li>
+<li>Deployed defenses are removed 75 seconds after they appear</li>
 <li>Does not affect the coalition that owns the sanctuary</li>
 </ul>
 <hr />

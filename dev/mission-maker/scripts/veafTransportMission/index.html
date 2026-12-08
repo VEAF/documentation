@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3881,12 +3937,13 @@
 <li><code>veafMarkers</code> — gestionnaire d'événement de marqueur (<code>_transport</code>)</li>
 <li><code>veafSpawn</code>, <code>veafUnits</code>, <code>veafNamedPoints</code>, <code>veafSecurity</code></li>
 </ul>
+<p>Le build ajoute <code>SPAWN</code> quand <code>TRANSPORTMISSION</code> est activé.</p>
 <hr />
 <h2 id="activation">Activation<a class="headerlink" href="#activation" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafTransportMission</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
 <blockquote>
-<p><strong>Activé par défaut</strong> dans le <code>mission.yaml</code> livré. Piloté par marqueur (<code>_transport</code>), sans configuration requise — posez simplement un marqueur <code>_transport</code>.</p>
+<p><strong>Activé par défaut</strong> dans le <code>mission.yaml</code> livré (<code>TRANSPORTMISSION: true</code> sous <code>modules:</code>) ; le build appelle <code>initialize()</code> pour vous. Piloté par marqueur (<code>_transport</code>), sans configuration requise — posez simplement un marqueur <code>_transport</code>.</p>
 </blockquote>
 <hr />
 <h2 id="concepts-clés">Concepts clés<a class="headerlink" href="#concepts-clés" title="Permanent link">&para;</a></h2>
@@ -3898,7 +3955,9 @@
 </ul>
 <hr />
 <h2 id="commande-par-marqueur">Commande par marqueur<a class="headerlink" href="#commande-par-marqueur" title="Permanent link">&para;</a></h2>
-<p>Posez un marqueur sur la carte F10 et tapez <code>_transport</code> dans son texte, suivi, si besoin, de paramètres séparés par des virgules.</p>
+<p>Posez un marqueur sur la carte F10 et tapez <code>_transport</code> dans son texte, suivi de paramètres séparés par des virgules ; <code>from</code> est obligatoire.
+La commande est réservée aux pilotes <code>SENIOR_PILOT</code> (niveau 10 ou plus dans le <code>veaf-pilots.txt</code> du serveur) ; les autres doivent donner le mot de passe avec <code>password</code>.
+Le marqueur est effacé sauf si la sécurité refuse la commande.</p>
 <div class="highlight"><pre><span></span><code>_transport, size 3, defense 2, from FARP London
 </code></pre></div>
 <h3 id="paramètres-du-marqueur">Paramètres du marqueur<a class="headerlink" href="#paramètres-du-marqueur" title="Permanent link">&para;</a></h3>
@@ -3940,29 +3999,30 @@
 <td><code>password &lt;mdp&gt;</code></td>
 <td>string</td>
 <td>—</td>
-<td>Mot de passe de sécurité débloquant la commande</td>
+<td>Mot de passe qui ouvre la commande à un pilote qui n'est pas <code>SENIOR_PILOT</code></td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="menu-radio-f10">Menu radio F10<a class="headerlink" href="#menu-radio-f10" title="Permanent link">&para;</a></h2>
-<p>Le menu <strong>TRANSPORT MISSION</strong> propose toujours :</p>
+<p>Le menu <strong>F10 → Autres → VEAF → MISSION DE TRANSPORT</strong> propose toujours :</p>
 <ul>
-<li><strong>HELP</strong> — rappel d'utilisation</li>
+<li><strong>AIDE</strong> — rappel d'utilisation</li>
 </ul>
 <p>Une fois une mission générée, il ajoute :</p>
 <ul>
-<li><strong>Drop zone information</strong> — nombre d'unités amies sur la zone de livraison, ainsi que ses coordonnées (Lat/Lon, MGRS, relèvement/distance depuis le bullseye), altitude et vent</li>
-<li><strong>Skip current objective</strong> — annule la mission en cours et fait le ménage</li>
-<li><strong>Drop zone markers</strong> (sous-menu)</li>
-<li><strong>Request smoke on drop zone</strong> — fumigène vert sur la zone de livraison</li>
-<li><strong>Request illumination flare over drop zone</strong></li>
+<li><strong>Infos sur la zone de largage</strong> — nombre d'unités amies sur la zone de livraison, ainsi que ses coordonnées (Lat/Lon, MGRS, relèvement/distance depuis le bullseye), altitude et vent</li>
+<li><strong>Passer l'objectif en cours</strong> — annule la mission en cours et fait le ménage ; réservé aux pilotes <code>SENIOR_PILOT</code></li>
+<li><strong>Marquage de la zone de largage</strong> (sous-menu)</li>
+<li><strong>Demander de la fumée sur la zone de largage</strong> — fumigène vert sur la zone de livraison ; la demande suivante est possible 3 minutes plus tard</li>
+<li><strong>Demander une fusée éclairante sur la zone de largage</strong> — la demande suivante est possible 2 minutes plus tard</li>
 </ul>
 <hr />
 <h2 id="voir-aussi">Voir aussi<a class="headerlink" href="#voir-aussi" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../veafCombatZone/">veafCombatZone</a> — pour les zones d'objectif de combat</li>
-<li><a href="../../../LUA_API_REFERENCE/">Référence API Lua</a> — API complète de <code>veafTransportMission</code></li>
+<li><a href="../veafNamedPoints/">veafNamedPoints</a> — déclarer le point nommé donné à <code>from</code></li>
+<li><a href="../veafSecurity/">veafSecurity</a> — niveaux des pilotes et mots de passe</li>
 </ul>
 
 

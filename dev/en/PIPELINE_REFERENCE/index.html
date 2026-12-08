@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ALIASES/" class="md-nav__link">
         
   
@@ -1762,6 +1790,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mission-maker/persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3582,6 +3638,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#channel-kind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Heading on the VEAF website (kind:)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#channel-priority-and-colour-kneeboards" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4307,6 +4374,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#channel-kind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Heading on the VEAF website (kind:)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#channel-priority-and-colour-kneeboards" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4767,16 +4845,6 @@
 </thead>
 <tbody>
 <tr>
-<td><code>presets</code></td>
-<td><code>src/presets.yaml</code></td>
-<td>Injects radio frequency presets into human-piloted aircraft groups</td>
-</tr>
-<tr>
-<td><code>waypoints</code></td>
-<td><code>src/waypoints.yaml</code> or <code>waypoints.yaml</code></td>
-<td>Injects waypoint templates into human-piloted aircraft groups</td>
-</tr>
-<tr>
 <td><code>spawnable_aircrafts</code></td>
 <td><code>src/spawnables.yaml</code></td>
 <td>Injects <strong>spawnable</strong> aircraft groups (<code>veafSpawn-</code> prefix, cloned by <code>veafSpawn</code>)</td>
@@ -4787,8 +4855,18 @@
 <td>Injects <strong>dynamic-slot templates</strong> (<code>dynSpawnTemplate = true</code>, consumed by DCS)</td>
 </tr>
 <tr>
+<td><code>presets</code></td>
+<td><code>src/presets.yaml</code></td>
+<td>Injects radio frequency presets into human-piloted aircraft groups</td>
+</tr>
+<tr>
+<td><code>waypoints</code></td>
+<td><code>src/waypoints.yaml</code> or <code>waypoints.yaml</code></td>
+<td>Injects waypoint templates into human-piloted aircraft groups</td>
+</tr>
+<tr>
 <td><code>warehouses</code></td>
-<td><code>src/warehouses.yaml</code></td>
+<td><code>src/warehouses.yaml</code> or <code>warehouses.yaml</code></td>
 <td>Wires the warehouses for Dynamic Slots</td>
 </tr>
 <tr>
@@ -4803,12 +4881,17 @@
 </tr>
 </tbody>
 </table>
-<p>Each step is <strong>auto-detected</strong>: it runs if its default config file exists. You can override this behaviour in <code>mission.yaml</code>. <strong>Exception</strong>: <code>spawn_data</code> always runs (even with no mission file) to embed the framework spawn database; <code>src/spawn-groups.yaml</code> only extends it.</p>
+<p>The two aircraft steps run first: they create the slots that then receive the presets and the waypoints.
+The section numbers below follow the reading order, not the build order.</p>
+<p>Each step is <strong>on by default</strong>.
+When its file is missing from the mission folder, the build first copies the shipped file (<code>published/src/defaults/mission-folder/</code>) there, with a warning, and the step runs on that copy.
+To skip a step, set it to <code>false</code> in <code>mission.yaml</code>: its file is then not copied.
+<code>spawn_data</code> also embeds the framework spawn database: <code>src/spawn-groups.yaml</code> only extends it.</p>
 <hr />
 <h2 id="controlling-the-pipeline-missionyaml">Controlling the Pipeline (<code>mission.yaml</code>)<a class="headerlink" href="#controlling-the-pipeline-missionyaml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">pipeline</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">presets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">                        </span><span class="c1"># skip even if src/presets.yaml exists</span>
-<span class="w">  </span><span class="nt">waypoints</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                       </span><span class="c1"># auto-detect: runs only if the config file exists</span>
+<span class="w">  </span><span class="nt">waypoints</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">                       </span><span class="c1"># default: runs, shipped file copied when missing</span>
 <span class="w">  </span><span class="nt">spawnable_aircrafts</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">src/my-spawnables.yaml</span><span class="w">        </span><span class="c1"># non-default file path</span>
 <span class="w">    </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">replace</span><span class="w">                       </span><span class="c1"># add (default) | replace</span>
@@ -4831,30 +4914,30 @@
 <tr>
 <td><code>presets</code></td>
 <td>bool | object</td>
-<td>auto</td>
+<td>on</td>
 <td>No</td>
-<td><code>true</code>/unset = auto-detect (run if file exists), <code>false</code> = always skip, object = custom options</td>
+<td><code>true</code>/unset = runs (shipped file copied when missing), <code>false</code> = always skip, object = custom options</td>
 </tr>
 <tr>
 <td><code>waypoints</code></td>
 <td>bool | object</td>
-<td>auto</td>
+<td>on</td>
 <td>No</td>
-<td><code>true</code>/unset = auto-detect (run if file exists), <code>false</code> = always skip, object = custom options</td>
+<td><code>true</code>/unset = runs (shipped file copied when missing), <code>false</code> = always skip, object = custom options</td>
 </tr>
 <tr>
 <td><code>spawnable_aircrafts</code></td>
 <td>bool | object</td>
-<td>auto</td>
+<td>on</td>
 <td>No</td>
-<td><code>true</code>/unset = auto-detect (run if file exists), <code>false</code> = always skip, object = custom options</td>
+<td><code>true</code>/unset = runs (shipped catalogue when the file holds no group, see <a href="#shipped-catalogue-fallback">the fallback</a>), <code>false</code> = always skip, object = custom options</td>
 </tr>
 <tr>
 <td><code>dynamic_slot_templates</code></td>
 <td>bool | object</td>
-<td>auto</td>
+<td>on</td>
 <td>No</td>
-<td><code>true</code>/unset = auto-detect (run if file exists), <code>false</code> = always skip, object = custom options</td>
+<td><code>true</code>/unset = runs (shipped catalogue when the file holds no group, see <a href="#shipped-catalogue-fallback">the fallback</a>), <code>false</code> = always skip, object = custom options</td>
 </tr>
 <tr>
 <td><code>spawn_data</code></td>
@@ -4866,16 +4949,16 @@
 <tr>
 <td><code>warehouses</code></td>
 <td>bool | object</td>
-<td>auto</td>
+<td>on</td>
 <td>No</td>
-<td><code>true</code>/unset = auto-detect (run if <code>src/warehouses.yaml</code> exists), <code>false</code> = always skip, object = custom options</td>
+<td><code>true</code>/unset = runs (<code>src/warehouses.yaml</code> or <code>warehouses.yaml</code>; shipped file copied when missing), <code>false</code> = always skip, object = custom options</td>
 </tr>
 <tr>
 <td><code>weather</code></td>
 <td>bool | object</td>
-<td>auto</td>
+<td>on</td>
 <td>No</td>
-<td><code>true</code>/unset = auto-detect (run if file exists), <code>false</code> = always skip, object = custom options</td>
+<td><code>true</code>/unset = runs (shipped file copied when missing), <code>false</code> = always skip, object = custom options</td>
 </tr>
 </tbody>
 </table>
@@ -4916,12 +4999,13 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Auto-detection</strong> (when not set or <code>true</code>): the step runs only if its default file is found. Absence of the file silently skips the step.</p>
+<p><strong>Missing file</strong> (step unset or <code>true</code>): the build copies the shipped file into the mission folder, with a warning, then runs the step.
+Only <code>false</code> (or <code>enabled: false</code>) prevents both the copy and the step.</p>
 <hr />
 <h2 id="pipeline-step-1-presets">Step 1 — Radio Presets (<code>presets.yaml</code>)<a class="headerlink" href="#pipeline-step-1-presets" title="Permanent link">&para;</a></h2>
-<p>Injects radio frequency presets into every aircraft group that has at least one human pilot (Client/Player skill). Also generates kneeboard PNG images for each preset.</p>
+<p>Injects radio frequency presets into every aircraft group that has at least one human pilot (Client/Player skill). Also generates one kneeboard PNG per aircraft type that receives presets.</p>
 <blockquote>
-<p><strong>Disabling kneeboards</strong>: the step's mapping form accepts a <code>kneeboards</code> sub-flag (default <code>true</code>). Setting <code>pipeline: { presets: { enabled: true, kneeboards: false } }</code> keeps the radio frequency injection but generates no kneeboard PNG plates (<code>KNEEBOARD/&lt;type&gt;/IMAGES/presets[-&lt;coalition&gt;].png</code>).</p>
+<p><strong>Disabling kneeboards</strong>: the step's mapping form accepts a <code>kneeboards</code> sub-flag (default <code>true</code>). Setting <code>pipeline: { presets: { enabled: true, kneeboards: false } }</code> keeps the radio frequency injection but generates no kneeboard PNG plates (<code>KNEEBOARD/&lt;type&gt;/IMAGES/presets[-&lt;coalition&gt;][_&lt;n&gt;].png</code>, plus the shared calibration page <code>KNEEBOARD/IMAGES/00-veaf-calibration.png</code>).</p>
 <p>The kneeboard pages an earlier build wrote are removed from the built mission, with <code>kneeboards: false</code> as with <code>presets: false</code>, and so are those of an aircraft type that no longer gets one. Their copies may stay in <code>src/mission/KNEEBOARD/</code> (<code>extract</code> deletes nothing from the folder): every build leaves them out, and they are safe to delete. A page added by hand in <code>KNEEBOARD/</code> stays.</p>
 </blockquote>
 <h3 id="default-file-location">Default file location<a class="headerlink" href="#default-file-location" title="Permanent link">&para;</a></h3>
@@ -5002,7 +5086,7 @@
 </tr>
 </tbody>
 </table>
-<p>The build automatically assigns each aircraft type's physical radios to the role they match (deduced from their hardware frequency ranges), then projects that role's declared channel list onto it. A channel lacking a frequency for the role's band is silently dropped (reported under <code>validate</code>).</p>
+<p>The build automatically assigns each aircraft type's physical radios to the role they match (deduced from their hardware frequency ranges), then projects that role's declared channel list onto it. A channel lacking a frequency for the role's band is dropped: the build says so with a warning, and <code>validate</code> reports it too.</p>
 <p>Channel <strong>1</strong> of the first radio also becomes the group's frequency: the flight starts on it. The shipped plan therefore puts no Guard on channel 1, nor anywhere: every aircraft reaches Guard with its own control, and a flight used to start on the distress frequency.</p>
 <h3 id="schema--legacy-format-manual-override">Schema — legacy format (manual override)<a class="headerlink" href="#schema--legacy-format-manual-override" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># ── Radio definitions ──────────────────────────────────────────────────────</span>
@@ -5055,6 +5139,13 @@
 <li>a direct <strong>frequency</strong> (MHz): <code>01: 243.0</code>;</li>
 <li>an <strong>object</strong>: <code>01: { freq: 243.0, mod: 1 }</code>, where <code>mod</code> is the modulation (<code>0</code> = AM, <code>1</code> = FM). The <code>mod</code> field is optional; when absent, DCS uses its default.</li>
 </ul>
+<h3 id="channel-kind">Heading on the VEAF website (<code>kind:</code>)<a class="headerlink" href="#channel-kind" title="Permanent link">&para;</a></h3>
+<p>The build also sends the plan's named channels to DCSServerBot, for the VEAF website's radio; nothing to declare in <code>mission.yaml</code>.
+This always reads <code>src/presets.yaml</code>, even with <code>presets: false</code> or another <code>file:</code> under <code>pipeline:</code>.
+<code>kind:</code> files a channel under a heading of that radio: <code>airfield</code>, <code>support</code>, <code>carrier</code>, <code>jtac</code>, <code>flight</code>, <code>beacon</code> or <code>other</code>.
+It goes on the channel's definition in <code>channels_collection</code>, or on a <code>channel_lists</code> entry with no channel name (<code>{freq, title, kind}</code>).
+Without <code>kind:</code>, the heading comes from the collection: <code>flights</code> gives <code>flight</code>, <code>bases</code> and <code>airports-*</code> give <code>airfield</code>, any other gives <code>other</code>.
+Details: <a href="../mission-maker/concepts/radio-presets/#website">On the VEAF website</a>.</p>
 <h3 id="channel-priority-and-colour-kneeboards">Channel priority and colour (kneeboards)<a class="headerlink" href="#channel-priority-and-colour-kneeboards" title="Permanent link">&para;</a></h3>
 <p>On a plan entry (object form), two optional attributes enrich the kneeboard
 (<a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/adr/0012-channel-priority-colour-and-ajs37-packing.md">ADR 0012</a>):</p>
@@ -5089,8 +5180,10 @@ folder (<code>KNEEBOARD/&lt;type&gt;/IMAGES/</code>).</p>
 <p><strong>Default behaviour (normal build):</strong></p>
 <ul>
 <li><strong>Critical aircraft</strong> (<code>dcs_rejects_on_load: true</code> in the specs): if a frequency is out of range, a <code>WARNING</code> is emitted in the log. These are the aircraft for which DCS raises an error when the mission loads.</li>
-<li><strong>Other aircraft</strong>: validation is silent — DCS stores the frequencies but ignores them for out-of-range radios without crashing.</li>
+<li><strong>Other aircraft</strong>: no warning in the log.</li>
 </ul>
+<p>For every aircraft, critical or not, the build removes the out-of-range channels before injecting: otherwise DCS would refuse to save the mission.
+When no frequency of the preset is in the aircraft's range, the group keeps its original radio, with a warning.</p>
 <p><strong>Automatic report:</strong></p>
 <p>After each preset injection, a file <code>presets-validation-report.md</code> is automatically created in the mission folder if at least one aircraft (critical or not) has out-of-range frequencies. The file lists all issues with the invalid values and a YAML snippet to disable them temporarily. If no issues are found, the file is deleted.</p>
 <p>The report, and the build's log, also list <strong>every AI AWACS and tanker whose frequency is on no preset injected for its coalition</strong>: its pilots would find it neither on their radios nor on their kneeboard. It is the sign that the shipped channel plan was kept instead of the mission's; add its channel to <code>src/presets.yaml</code>. A coalition that received no preset is not checked.</p>
@@ -5150,12 +5243,10 @@ Also accepted: waypoints.yaml  (mission root)
 <p>The build also appends a <code>BULLSEYE</code> waypoint, at the mission's own bullseye, to every flight plan: do not declare one.
 It stands on the ground (0 m above it, <code>RADIO</code>), where a targeting pod or a weapon slaved to the steerpoint looks; it was at 20,000 ft <code>BARO</code> until 2026-11-17.</p>
 <h3 id="matching-priority">Matching priority<a class="headerlink" href="#matching-priority" title="Permanent link">&para;</a></h3>
-<p>Flight plans are matched to groups using this priority order:
-1. Aircraft type (<code>type</code>)
-2. Aircraft category (<code>category</code>)
-3. Coalition (<code>coalition</code>)
-4. Country (<code>country</code>)
-5. All other groups (no filters = wildcard)</p>
+<p>When several flight plans fit a group, the one stating the most criteria wins (<code>type</code>, <code>category</code>, <code>coalition</code>, <code>country</code>).
+The criteria are not ranked against each other: a plan stating <code>category</code> and <code>coalition</code> beats a plan stating only <code>type</code>.
+On a tie, the plan declared first in the file wins.
+A plan with no criterion is the wildcard for every other group.</p>
 <h3 id="minimal-example_1">Minimal example<a class="headerlink" href="#minimal-example_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nt">waypoints</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">POTI</span><span class="p">:</span>
@@ -5196,7 +5287,10 @@ It stands on the ground (0 m above it, <code>RADIO</code>), where a targeting po
 <li>the mission folder's file, <strong>when it holds at least one group</strong>;</li>
 <li>otherwise the shipped catalogue, under <code>published/src/defaults/mission-folder/src/</code>.</li>
 </ol>
-<p>An absent or empty file means "I add nothing to the shipped catalogue", not "inject nothing". Two consequences worth knowing:</p>
+<p>An empty file means "I add nothing to the shipped catalogue", not "inject nothing".
+An <strong>absent</strong> file, though, is recreated by the build: it copies the whole shipped catalogue there, with a warning, and that copy no longer follows tool updates.
+So keep the empty file <code>prepare</code> lays down, or empty the copy.
+Two consequences worth knowing:</p>
 <ul>
 <li><code>spawnable_aircrafts: false</code> / <code>dynamic_slot_templates: false</code> remains the only way to disable the step, and the fallback does not resurrect it;</li>
 <li>an explicit <code>file:</code> is taken at its word: when the named path does not exist the step is <strong>skipped</strong> rather than falling back to the shipped catalogue — a typo must not inject a catalogue nobody asked for.</li>
@@ -5213,7 +5307,7 @@ It stands on the ground (0 m above it, <code>RADIO</code>), where a targeting po
 <tbody>
 <tr>
 <td><code>add</code> <em>(default)</em></td>
-<td>Appends all groups from the file; existing groups are preserved</td>
+<td>Appends the file's groups; a group whose name already exists in the mission is left as it is (counted as skipped)</td>
 </tr>
 <tr>
 <td><code>replace</code></td>
@@ -5422,8 +5516,8 @@ Also accepted: versions.yaml  (mission root)
 <span class="w">  </span><span class="nt">longitude</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">35.5</span><span class="w">                       </span><span class="c1"># Decimal degrees, -180 to 180</span>
 <span class="w">  </span><span class="nt">timezone</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Asia/Damascus&quot;</span><span class="w">             </span><span class="c1"># IANA zone, fallback for an unknown theatre (else: the theatre&#39;s DCS clock)</span>
 
-<span class="c1"># ── Base date for all versions ─────────────────────────────────────────────</span>
-<span class="nt">base_date</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2024-03-15&quot;</span><span class="w">                 </span><span class="c1"># ISO 8601 (YYYY-MM-DD)</span>
+<span class="c1"># ── Date used for sunrise and sunset (default: today) ─────────────────────</span>
+<span class="nt">base_date</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;2024-03-15&quot;</span><span class="w">                 </span><span class="c1"># ISO 8601 (YYYY-MM-DD); not the mission&#39;s date</span>
 
 <span class="c1"># ── Mission variants ───────────────────────────────────────────────────────</span>
 <span class="nt">versions</span><span class="p">:</span>
@@ -5618,7 +5712,7 @@ misspelt name tells you what to fix.</p>
 <tr>
 <td>Relative</td>
 <td><code>+1</code>, <code>-7</code></td>
-<td>Days from <code>base_date</code></td>
+<td>Days from the run date (not from <code>base_date</code>)</td>
 </tr>
 </tbody>
 </table>

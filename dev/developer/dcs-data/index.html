@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ALIASES/" class="md-nav__link">
         
   
@@ -1762,6 +1790,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mission-maker/persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -4066,8 +4122,8 @@ veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--units
 veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--radio
 veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--airdromes<span class="w">    </span><span class="c1"># base de référence + dumps runtime committés</span>
 </code></pre></div>
-<p><code>--radio</code>, <code>--airfield-freqs</code>, <code>--cockpit-controls</code>, <code>--cities</code> et <code>--payloads</code> sont exclus
-du run sans flag / <code>--all</code> : radio a des overlays manuels, et les autres lisent une
+<p><code>--radio</code>, <code>--parking</code>, <code>--airfield-freqs</code>, <code>--cockpit-controls</code>, <code>--cities</code> et <code>--payloads</code> sont exclus
+du run sans flag / <code>--all</code> : radio a des overlays manuels, parking vient de captures faites en jeu, et les autres lisent une
 install DCS locale (<code>--dcs-path</code>).</p>
 <p>Le datamine est cloné à un ref <strong>pinné</strong>
 (<code>veaf_build.dcs_data.datamine.DATAMINE_REF</code>), donc la génération est
@@ -4243,17 +4299,21 @@ aucune entrée — l'appelant retombe alors sur les ids. La résolution est inse
 à la casse.</p>
 <h2 id="parking">Les places de parking<a class="headerlink" href="#parking" title="Permanent link">&para;</a></h2>
 <p><code>parking/&lt;theatre&gt;.json</code> liste, <strong>par théâtre</strong>, les emplacements où un appareil peut se garer.
-Séparé des dumps d'aérodromes plutôt que fusionné avec eux : les 15 théâtres déjà capturés n'ont pas
+Séparé des dumps d'aérodromes plutôt que fusionné avec eux : les 14 théâtres déjà capturés n'ont pas
 besoin d'être refaits, et la capture des aérodromes reste la moitié utile si la seconde échoue.</p>
 <p>Capturé en jeu avec le <strong>VEAF dcs-bridge</strong>, <code>Airbase:getParking(false)</code> par aérodrome :</p>
 <div class="highlight"><pre><span></span><code>veaf-tools<span class="w"> </span>dcs<span class="w"> </span>capture-map<span class="w"> </span>--parking
 </code></pre></div>
+<p>La capture riche va dans <code>veaf_build/dcs_data/airbase_dumps/parking/&lt;Théâtre&gt;.json</code>.
+<code>veaf-build update-dcs-data --parking</code> en tire la table allégée que le MCP lit, <code>veaf_libs/data/parking/&lt;Théâtre&gt;.json</code> : numéro d'emplacement, position, altitude, type de terminal, distance à la piste.</p>
 <p><strong>Un appareil garé porte deux numéros distincts, et confondre les deux met l'avion ailleurs</strong> :
 <code>parking</code> et <code>parking_id</code>, qui valent par exemple 28 et 24 sur le même F-14A dans les fixtures de ce
-dépôt. Ce sont les <code>Term_Index</code> et <code>Term_Index_0</code> du runtime. C'est cette paire qui a fait de
+dépôt. C'est cette paire qui a fait de
 <code>add_air_group</code> sur un tarmac une capture de données (ticket 08) puis une écriture (ticket 09) au
-lieu d'une seule tâche : aucune donnée livrée ici ne portait ces numéros — les 15 dumps d'aérodromes
-ne contiennent que <code>{id, name, lat, lon, coalition}</code>.</p>
+lieu d'une seule tâche : aucune donnée livrée ici ne portait ces numéros — les 14 dumps d'aérodromes
+ne contiennent que <code>{id, name, lat, lon, coalition}</code>.
+Mesuré en jeu le 2026-08-15 : <code>parking</code> est le <code>Term_Index</code> de la capture ; <code>parking_id</code> n'y figure pas (<code>Term_Index_0</code> vaut -1 partout) et ne porte rien, un slot posé à la bonne position avec <code>parking_id</code> = <code>parking</code> se gare au bon endroit.
+Le MCP écrit donc <code>parking_id</code> = <code>parking</code> (<code>veaf_build/dcs_data/parking.py</code>).</p>
 <p>Le dump garde <strong>toutes</strong> les clés que chaque emplacement porte, aplaties d'un niveau et en chaînes de
 caractères : le schéma de l'API livré ici déclare quatre champs alors qu'un fichier de mission en
 montre davantage, donc la forme vient du runtime et non du schéma. Un test vérifie qu'un champ inconnu
@@ -4321,7 +4381,7 @@ l'install est remplacé, un théâtre absent est gardé tel quel. On la relance 
 qui apporte une carte. Au 2026-09-29, <code>cities.yaml</code> couvre Afghanistan, Caucasus, Falklands,
 GermanyCW, MarianaIslands, MarianaIslandsWWII, Normandy, PersianGulf, SinaiMap, Syria et
 TheChannel ; Falklands vient de l'ancienne table tapée dans <code>veafNamedPoints.lua</code>, aucune
-install accessible n'ayant cette carte. Kola et Iraq n'ont pas encore de liste : une mission
+install accessible n'ayant cette carte. Kola, Iraq et Nevada n'ont pas encore de liste : une mission
 sur ces cartes le signale au démarrage.</p>
 <h2 id="cockpit-controls">Les index de contrôles de cockpit<a class="headerlink" href="#cockpit-controls" title="Permanent link">&para;</a></h2>
 <p><code>src/python/veaf-tools/veaf_libs/data/cockpit-controls/&lt;type&gt;.yaml</code> décrit, pour un

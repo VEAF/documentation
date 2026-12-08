@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1887,6 +1915,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3833,7 +3889,7 @@ current directory — on purpose. <code>cmd.exe</code> accepts both forms, so <c
 <p>You <strong>never</strong> add a VEAF trigger by hand in the DCS editor. And because step 3 cleans before it
 injects, rebuilding ten times in a row produces the same result ten times.</p>
 <h2 id="pipeline-steps">The pipeline steps<a class="headerlink" href="#pipeline-steps" title="Permanent link">&para;</a></h2>
-<p>Each runs <strong>if its file is present</strong>, in this order:</p>
+<p>They run in this order:</p>
 <table>
 <thead>
 <tr>
@@ -3844,11 +3900,6 @@ injects, rebuilding ten times in a row produces the same result ten times.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>presets</code></td>
-<td><code>src/presets.yaml</code></td>
-<td><a href="../radio-presets/">radio presets</a></td>
-</tr>
-<tr>
 <td><code>spawnable_aircrafts</code></td>
 <td><code>src/spawnables.yaml</code></td>
 <td><a href="../spawnables/">spawnable groups</a></td>
@@ -3857,6 +3908,11 @@ injects, rebuilding ten times in a row produces the same result ten times.</p>
 <td><code>dynamic_slot_templates</code></td>
 <td><code>src/dynamic-slot-templates.yaml</code></td>
 <td><a href="../dynamic-slots/">dynamic slots</a></td>
+</tr>
+<tr>
+<td><code>presets</code></td>
+<td><code>src/presets.yaml</code></td>
+<td><a href="../radio-presets/">radio presets</a></td>
 </tr>
 <tr>
 <td><code>waypoints</code></td>
@@ -3880,6 +3936,13 @@ injects, rebuilding ten times in a row produces the same result ten times.</p>
 </tr>
 </tbody>
 </table>
+<p>Most of them run only when their file is present.
+Three are exceptions:</p>
+<ul>
+<li><code>spawnable_aircrafts</code> and <code>dynamic_slot_templates</code> take the shipped catalogue when your file holds no group;</li>
+<li><code>spawn_data</code> always runs, with or without <code>src/spawn-groups.yaml</code>: the VEAF spawn database must ship with the mission.</li>
+</ul>
+<p>The radio presets come after the two aircraft catalogues: they must find the slots those created.</p>
 <p>To switch one off:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">pipeline</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">weather</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
@@ -3909,7 +3972,7 @@ exits non-zero on an error; <code>--strict</code> also makes it exit on a plain 
 </tr>
 <tr>
 <td><code>build</code> (nothing)</td>
-<td>the name comes from <code>mission.name</code> in <code>mission.yaml</code></td>
+<td><code>mission.name</code> from <code>mission.yaml</code>, followed by the date, for example <code>My-Mission_YYYYMMDD.miz</code>; <code>mission.date_suffix: false</code> drops the date</td>
 </tr>
 </tbody>
 </table>

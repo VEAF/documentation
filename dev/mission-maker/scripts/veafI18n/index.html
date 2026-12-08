@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3814,25 +3870,24 @@
 <p><strong>Module ID:</strong> <code>I18N</code> | <strong>Fichier:</strong> <code>veafI18n.lua</code></p>
 <hr />
 <h2 id="objectif">Objectif<a class="headerlink" href="#objectif" title="Permanent link">&para;</a></h2>
-<p>Contient <strong>le catalogue de traductions</strong> des messages que les scripts VEAF affichent aux joueurs :
-<strong>263 clés</strong>, chacune en français et en anglais. Le français est la langue par défaut
-(<code>veaf.I18N_DEFAULT_LANGUAGE</code>).</p>
+<p>Contient <strong>le catalogue de traductions</strong> des messages que les scripts VEAF affichent aux joueurs : plusieurs centaines de clés (672 au 2026-12-08), chacune en français et en anglais.
+Le français est la langue par défaut (<code>veaf.I18N_DEFAULT_LANGUAGE</code>).</p>
 <p>Ce module ne contient que les données. La fonction de recherche, <code>veaf.t(key, ...)</code>, se trouve dans
 <code>veaf.lua</code> — et c'est délibéré : elle doit rester disponible même si le catalogue n'est pas chargé.</p>
 <p>Page destinée aux <strong>développeurs</strong>.</p>
 <hr />
 <h2 id="lookup">Comment une traduction est résolue<a class="headerlink" href="#lookup" title="Permanent link">&para;</a></h2>
-<p><code>veaf.t("spawn.did_you_mean", "sa6")</code> cherche, dans l'ordre :</p>
+<p><code>veaf.t("marker.did_you_mean", "sa6")</code> cherche, dans l'ordre :</p>
 <ol>
 <li>l'entrée dans la langue configurée (<code>veaf.config.language</code>) ;</li>
 <li>la même entrée en <strong>français</strong>, la langue par défaut, si la traduction manque ;</li>
 <li><strong>la clé elle-même</strong>, si l'entrée n'existe pas du tout.</li>
 </ol>
-<p>Cette troisième étape est ce qui fait qu'un message manquant s'affiche comme <code>spawn.did_you_mean</code> à
+<p>Cette troisième étape est ce qui fait qu'un message manquant s'affiche comme <code>marker.did_you_mean</code> à
 l'écran plutôt que de faire planter le script. Si vous voyez une clé brute en jeu, c'est une entrée
 absente du catalogue.</p>
 <p>Les arguments supplémentaires passent par <code>string.format</code>, <strong>sous <code>pcall</code></strong> : un format qui ne
-correspond pas aux arguments donne le texte non formaté au lieu d'une erreur DCS.</p>
+correspond pas aux arguments donne le texte non formaté au lieu d'une erreur DCS, et laisse un avertissement dans le log DCS.</p>
 <hr />
 <h2 id="add-a-message">Ajouter un message<a class="headerlink" href="#add-a-message" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="p">[</span><span class="s2">&quot;mon.module.message&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
@@ -3841,10 +3896,11 @@ correspond pas aux arguments donne le texte non formaté au lieu d'une erreur DC
 <span class="p">},</span>
 </code></pre></div>
 <p>Puis, dans le module : <code>trigger.action.outText(veaf.t("mon.module.message", groupName), 10)</code>.</p>
-<p><strong>Les deux langues sont obligatoires</strong> — un test de couverture i18n refuse une clé qui n'aurait que
-le français, et un autre refuse une chaîne écrite en dur dans un module. Aujourd'hui les 263 clés ont
-leurs deux langues.</p>
-<p>La convention de nommage est <code>&lt;module&gt;.&lt;sujet&gt;</code> en minuscules, par exemple <code>spawn.unknown_parameters</code>
+<p><strong>Les deux langues sont obligatoires.</strong>
+Pour les menus radio, un test le vérifie (<code>test/python/lua/test_radio_menu_i18n.py</code>) : il refuse un libellé écrit en dur et une clé de menu qui n'a pas ses deux langues.
+Pour les autres messages, rien ne le vérifie automatiquement : c'est à la relecture de le voir.
+Au 2026-12-08, toutes les clés du catalogue ont leurs deux langues.</p>
+<p>La convention de nommage est <code>&lt;module&gt;.&lt;sujet&gt;</code> en minuscules, par exemple <code>marker.unknown_parameters</code>
 ou <code>groundai.cannot_aim</code>.</p>
 <hr />
 <h2 id="choisir-la-langue-dune-mission">Choisir la langue d'une mission<a class="headerlink" href="#choisir-la-langue-dune-mission" title="Permanent link">&para;</a></h2>
@@ -3858,7 +3914,7 @@ ou <code>groundai.cannot_aim</code>.</p>
 <h2 id="voir-aussi">Voir aussi<a class="headerlink" href="#voir-aussi" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../MISSION_YAML_REFERENCE/">Référence mission.yaml</a> — le champ <code>mission.language</code></li>
-<li><a href="../../../developer/GUIDE/">Guide du développeur</a> — les tests de couverture i18n</li>
+<li><a href="../../../developer/GUIDE/">Guide du développeur</a> — lancer les tests Lua et Python</li>
 </ul>
 
 

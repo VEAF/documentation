@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1942,6 +1970,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3967,6 +4023,10 @@ Elle réapparaît exactement comme elle était.</p>
 <td>Un groupe au sol ennemi qui n'est pas une garnison</td>
 <td>10 km (<code>ground_wake_radius</code>)</td>
 </tr>
+<tr>
+<td>Un joueur de son camp, posé ou en vol bas (moins de 300 m du sol) et lent (moins de 150 km/h)</td>
+<td>5 km (<code>friendly_wake_radius</code>) : un hélicoptère qui vient charger trouve sa base gardée</td>
+</tr>
 </tbody>
 </table>
 <p>Une zone se rendort quand personne n'est venu depuis 10 minutes (<code>sleep_seconds</code>), sauf près du front.
@@ -4004,7 +4064,7 @@ Les tables complètes sont dans <a href="../../PERSISTENT_CAMPAIGN/#shop">Crédi
 <li><strong>Hélicoptères et A-10 sont rarement pris pour cible</strong> : un tirage à 25 % (<code>air.cap_helicopter_chance</code>), fait une fois par appareil.</li>
 <li><strong>Balayages légers.</strong> Quand aucun chasseur n'est en l'air, un avion léger peut partir (20 % de chance par minute, <code>air.sweep_chance</code>).</li>
 <li><strong>Frappes.</strong> Toutes les 15 minutes (<code>air.strike_seconds</code>), une frappe CAS ou SEAD, en alternance, sur une zone qui borde le territoire ennemi. La CAS laisse de côté une zone couverte par une défense de 15 km de portée ou plus : c'est le travail de la SEAD.</li>
-<li><strong>Raids de bombardiers.</strong> Toutes les heures (<code>bombers.seconds</code>), un raid combiné vise une de nos usines depuis une base à plus de 80 km. Tout décolle de la piste. La SEAD part en premier et tire tous ses missiles antiradar d'une salve, le bombardier la suit 30 secondes derrière, puis repart par où il est venu. C'est la fenêtre d'interception des joueurs.</li>
+<li><strong>Raids de bombardiers.</strong> Toutes les heures (<code>bombers.seconds</code>), un raid combiné vise d'abord une de nos usines ou un de nos dépôts qui a encore un bâtiment debout, sinon notre zone qui a le plus d'unités, depuis une base à plus de 80 km. Tout décolle de la piste. La SEAD part en premier et tire tous ses missiles antiradar d'une salve, le bombardier la suit 30 secondes derrière, puis repart par où il est venu. C'est la fenêtre d'interception des joueurs.</li>
 <li><strong>L'escorte</strong> s'achète à la boutique : deux chasseurs pour son propre groupe.</li>
 </ul>
 <p>Tout décolle d'un aérodrome ennemi, jamais de nulle part : un pilote peut l'intercepter au sol ou au décollage.
@@ -4022,7 +4082,7 @@ Le module <code>veafSupport</code> les place seul :</p>
 <p>Voir <a href="../../PERSISTENT_CAMPAIGN/#support">AWACS et ravitailleurs</a>.</p>
 <h2 id="air-defence">La défense sol-air<a class="headerlink" href="#air-defence" title="Permanent link">&para;</a></h2>
 <p>Les SAM des deux camps passent sous Skynet : un site rouge s'éteint sous un missile antiradar, puis se rallume.
-Les SAM longue portée sont rares (deux par camp au plus), et la CAP comme les frappes les contournent.
+Les SAM longue portée sont rares (deux par camp au plus, par défaut), et la CAP comme les frappes les contournent.
 Voir <a href="../../PERSISTENT_CAMPAIGN/#skynet">Les SAM sous Skynet</a>.</p>
 <h2 id="intel">Le renseignement<a class="headerlink" href="#intel" title="Permanent link">&para;</a></h2>
 <p>La garnison d'une zone ennemie est <strong>inconnue</strong> (« force inconnue » sur la carte) jusqu'à ce qu'elle soit reconnue pour une heure : par un survol à moins de 1 500 m du sol, par un drone JTAC ou du renseignement acheté, ou par l'équipe espion « Spy » déposée à moins de 5 km.
@@ -4038,7 +4098,8 @@ Sur la campagne « Bouclier de l'Oronte », l'état est passé de 972 Ko à 204 
 Les avions, hélicoptères et convois en route au moment de l'arrêt sont perdus, et leur prix retourne aux ressources de leur camp.</p>
 <p>Les noms des fichiers, leur copie de secours et la remise à zéro sont dans <a href="../admin/#save-files">Administrer</a>.</p>
 <h2 id="end">La fin de partie<a class="headerlink" href="#end" title="Permanent link">&para;</a></h2>
-<p>La partie se termine quand un camp ne tient plus aucune zone : victoire si c'est l'ennemi, défaite si c'est nous.
+<p>Sans objectif, la partie se termine quand un camp ne tient plus aucune zone : victoire si c'est l'ennemi, défaite si c'est nous.
+Avec des <a href="../../PERSISTENT_CAMPAIGN/#objectives">objectifs</a>, la victoire vient quand ils sont tous atteints ; la défaite, quand nous ne tenons plus aucune zone ou qu'un objectif à épargner est touché.
 C'est annoncé à tous, et la campagne repart de zéro au prochain chargement de la mission.</p>
 <h2 id="debug-log">Comprendre ce que fait l'IA : le journal<a class="headerlink" href="#debug-log" title="Permanent link">&para;</a></h2>
 <p>Toutes les décisions de l'IA sont écrites dans le <code>dcs.log</code>, avec leur raison : <code>[CAMPAIGN DECISION]</code>, <code>[CAMPAIGN FLIGHT]</code>, <code>[CAMPAIGN SUPPLY]</code>, <code>[CAMPAIGN STATUS]</code>…

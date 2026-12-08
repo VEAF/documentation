@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -4659,19 +4715,19 @@
 </blockquote>
 <hr />
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>Defines named combat zones in the mission editor that players can activate and deactivate via the F10 radio menu. Each zone tracks enemy unit state, fires objective-completion events, supports scoring, and can contain multiple unit groups with spawning rules.</p>
+<p>Defines named combat zones in the mission editor that players can activate and deactivate via the F10 radio menu. Each zone tracks enemy unit state, fires objective-completion events, and can contain multiple unit groups with spawning rules.</p>
 <hr />
 <h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>veafRadio</code> — F10 menu</li>
 <li><code>veafSpawn</code> — unit spawning backend</li>
-<li><code>veafMarkers</code> — optional marker commands</li>
+<li><code>veafInterpreter</code> — runs the <code>#command</code> tags</li>
+<li><code>veafSecurity</code> — secures activation and deactivation</li>
 </ul>
 <hr />
 <h2 id="enable">Enable<a class="headerlink" href="#enable" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="nv">veafCombatZone</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
-</code></pre></div>
-<p>Individual zones are created and initialised separately (see below).</p>
+<p>The module is on by default: <code>veafCombatZone.initialize()</code> runs on its own at mission start, after the mission's configuration, and builds the radio menu from the zones <strong>already registered</strong>.
+Each zone is created then registered with <code>veafCombatZone.AddZone(zone)</code> (see below); the build does it for you from <code>mission.yaml</code>.</p>
 <hr />
 <h2 id="configuration-missionyaml">Configuration (<code>mission.yaml</code>)<a class="headerlink" href="#configuration-missionyaml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">modules</span><span class="p">:</span>
@@ -4733,7 +4789,7 @@
 <tr>
 <td><code>radio_menu_name</code></td>
 <td>string</td>
-<td><code>"COMBAT ZONES"</code></td>
+<td>"COMBAT ZONES" ("ZONES DE COMBAT" in French)</td>
 <td>F10 top-level menu label</td>
 </tr>
 <tr>
@@ -4845,6 +4901,13 @@
 <td><code>false</code></td>
 <td>No</td>
 <td><code>true</code>: the zone does not appear in the F10 menu at all</td>
+</tr>
+<tr>
+<td><code>user_activation_disabled</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>No</td>
+<td><code>true</code>: players can neither activate nor deactivate the zone from the F10 menu (<code>:disableUserActivation()</code>)</td>
 </tr>
 <tr>
 <td><code>rename_units_sequentially</code></td>
@@ -5118,7 +5181,7 @@ other side's zones under it.</p>
 <p>In Lua: <code>VeafCombatZone:setRadioMenuCoalition(coalition.side.RED)</code> or <code>"all"</code>.</p>
 <hr />
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
-<p>Place all the units that should appear in the zone directly in the DCS Mission Editor, inside the trigger zone, <strong>and name their groups so they start with the zone's name</strong> — this is <a href="#zone-membership">the prefix rule</a>, the one rule that decides what the zone contains. When the mission starts VEAF removes them all — the zone is empty. When a player activates the zone via the F10 menu, all units are respawned at randomised positions within the zone radius. When every enemy unit is destroyed, the zone is marked as completed (optional callback fires, optional chained zones activate).</p>
+<p>Place all the units that should appear in the zone directly in the DCS Mission Editor, inside the trigger zone, <strong>and name their groups so they start with the zone's name</strong> — this is <a href="#zone-membership">the prefix rule</a>, the one rule that decides what the zone contains. When the mission starts VEAF removes them all — the zone is empty. When a player activates the zone via the F10 menu, each group respawns around its original position, scattered within its <a href="#spawn-radius">spawn radius</a> (50 m by default, 0 for a static object). When every enemy unit is destroyed, the zone is marked as completed (optional callback fires, optional chained zones activate).</p>
 <p>This approach gives you full visual design in the editor while keeping the zone inactive at mission start.</p>
 <h3 id="setting-up-in-the-dcs-mission-editor">Setting up in the DCS Mission Editor<a class="headerlink" href="#setting-up-in-the-dcs-mission-editor" title="Permanent link">&para;</a></h3>
 <ol>
@@ -5127,18 +5190,20 @@ other side's zones under it.</p>
 <li><strong>Use unit or group name tags</strong> (see below) to customise spawn behaviour per group.</li>
 <li><strong>Register the zone</strong> in <code>mission-script.lua</code>:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><span class="nv">VeafCombatZone</span><span class="p">:</span><span class="nf">new</span><span class="p">()</span>
-<span class="w">  </span><span class="p">:</span><span class="nf">setMissionEditorZoneName</span><span class="p">(</span><span class="s2">&quot;CZ-Alpha&quot;</span><span class="p">)</span><span class="w">        </span><span class="c1">-- DCS trigger zone name</span>
-<span class="w">  </span><span class="p">:</span><span class="nf">setFriendlyName</span><span class="p">(</span><span class="s2">&quot;Alpha&quot;</span><span class="p">)</span><span class="w">                    </span><span class="c1">-- radio menu label</span>
-<span class="w">  </span><span class="p">:</span><span class="nf">setBriefing</span><span class="p">(</span><span class="s2">&quot;Strike Alpha — Armoured column&quot;</span><span class="p">)</span>
-<span class="w">  </span><span class="p">:</span><span class="nf">initialize</span><span class="p">()</span>
+<div class="highlight"><pre><span></span><code><span class="nv">veafCombatZone</span><span class="p">.</span><span class="nf">AddZone</span><span class="p">(</span>
+<span class="w">  </span><span class="nv">VeafCombatZone</span><span class="p">:</span><span class="nf">new</span><span class="p">()</span>
+<span class="w">    </span><span class="p">:</span><span class="nf">setMissionEditorZoneName</span><span class="p">(</span><span class="s2">&quot;CZ-Alpha&quot;</span><span class="p">)</span><span class="w">        </span><span class="c1">-- DCS trigger zone name</span>
+<span class="w">    </span><span class="p">:</span><span class="nf">setFriendlyName</span><span class="p">(</span><span class="s2">&quot;Alpha&quot;</span><span class="p">)</span><span class="w">                    </span><span class="c1">-- radio menu label</span>
+<span class="w">    </span><span class="p">:</span><span class="nf">setBriefing</span><span class="p">(</span><span class="s2">&quot;Strike Alpha — Armoured column&quot;</span><span class="p">)</span>
+<span class="p">)</span>
 </code></pre></div>
-<p><code>veafCombatZone.initialize()</code> must be called at the module level first.</p>
+<p><code>AddZone</code> initialises the zone and registers it.
+Register all your zones <strong>before</strong> <code>veafCombatZone.initialize()</code> runs, since it builds the radio menu: a zone added later does not show in it.</p>
 <hr />
 <h3 id="zone-membership">The prefix rule — what the zone picks up<a class="headerlink" href="#zone-membership" title="Permanent link">&para;</a></h3>
-<p><strong>A group belongs to the zone if, and only if, its name starts with the trigger zone's name.</strong> Case
-is ignored, and nothing else is looked at. Standing inside the circle is necessary, but it is not
-enough.</p>
+<p><strong>A group belongs to the zone when two conditions hold: it has units inside the trigger zone, and its name starts with the trigger zone's name.</strong>
+Case is ignored.
+Standing inside the circle is therefore necessary, but it is not enough: the name is what sorts the groups found in the circle.</p>
 <p>The name that counts is the <strong>DCS trigger zone's</strong> — <code>zone_name</code> in YAML,
 <code>:setMissionEditorZoneName(...)</code> in Lua. Not the <code>friendly_name</code> shown in the radio menu, which is
 only a label.</p>
@@ -5246,7 +5311,7 @@ destroyed at mission start along with the rest.</p>
 <tr>
 <td><code>#spawngroup="name"</code></td>
 <td><code>#spawngroup="SAM"</code></td>
-<td>Override the spawn group name (useful to target a named template)</td>
+<td>Puts the element in a named batch, which <code>#spawncount</code> applies to. Without this tag, the batch carries the group's name. Does not change which group spawns</td>
 </tr>
 <tr>
 <td><code>#spawndelay=N</code></td>
@@ -5313,7 +5378,7 @@ destroyed at mission start along with the rest.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title"><code>#alarm</code> takes no range</p>
-<p>The alarm state is an enumeration (<code>0</code> AUTO, <code>1</code> GREEN, <code>2</code> RED): <code>#alarm=0-2</code> is not a random state, it is a typo. The tag refuses it as it already refuses an out-of-bounds value.</p>
+<p>The alarm state is an enumeration (<code>0</code> AUTO, <code>1</code> GREEN, <code>2</code> RED): <code>#alarm=0-2</code> is not a random state, it is a typo. Beware: the tag only reads its first digit, so <code>#alarm=0-2</code> gives AUTO, with no warning.</p>
 </div>
 <h3 id="tag-sources">Where tags are read from<a class="headerlink" href="#tag-sources" title="Permanent link">&para;</a></h3>
 <p>A group's tags are the ones carried by <strong>its own name and by the names of all its units</strong>. Tagging a single truck of a convoy is therefore enough, whichever truck it is — no need to tag all four, and no need to guess which one DCS will process first.</p>
@@ -5360,7 +5425,8 @@ destroyed at mission start along with the rest.</p>
 CZ-Alpha-SUPPLY-CONVOY            ← AUTO, with nothing written
 CZ-Alpha-SA6-AMBUSH #alarm=0      ← quiet on purpose
 </code></pre></div>
-<p>An unreadable or out-of-range value (<code>#alarm=7</code>, <code>#alarm=x</code>) falls back to RED and says so in the log, rather than failing the zone.</p>
+<p>An out-of-range value (<code>#alarm=7</code>) falls back to RED and says so in the log, rather than failing the zone.
+An unreadable value (<code>#alarm=x</code>) is reported in the log and ignored: the group keeps the default state for its kind (AUTO for a mobile group, RED for a static).</p>
 <div class="admonition note">
 <p class="admonition-title">Only for mission groups</p>
 <p>The tag applies to groups the zone spawns itself. On a <code>#command=</code> unit, pass the alarm state inside the command instead (<code>-spawn ..., alarm 2</code>), since the spawn is handled by the VEAF marker interpreter.</p>
@@ -5483,8 +5549,8 @@ going anywhere near it. That is <code>veaf.HideNamesFromSpawnedGroups</code>, <s
 </tr>
 <tr>
 <td><code>veafCombatZone.RadioMenuName</code></td>
-<td><code>"COMBAT ZONES"</code></td>
-<td>F10 submenu label</td>
+<td><code>"menu.combatzone.root"</code></td>
+<td><a href="../veafI18n/">i18n</a> key of the F10 menu ("COMBAT ZONES" / "ZONES DE COMBAT")</td>
 </tr>
 <tr>
 <td><code>veafCombatZone.DefaultSpawnRadiusForUnits</code></td>
@@ -5548,19 +5614,20 @@ is already <code>0</code>: one setting for both would start scattering statics t
 <hr />
 <hr />
 <h2 id="defining-a-zone">Defining a Zone<a class="headerlink" href="#defining-a-zone" title="Permanent link">&para;</a></h2>
-<p>In the most common case, elements are populated automatically from the units placed inside the DCS trigger zone via <code>:addZoneElementsFromZoneNamed(...)</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="kd">local</span><span class="w"> </span><span class="nv">strikeZone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">VeafCombatZone</span><span class="p">:</span><span class="nf">new</span><span class="p">()</span>
-<span class="w">  </span><span class="p">:</span><span class="nf">setMissionEditorZoneName</span><span class="p">(</span><span class="s2">&quot;CZ-Strike-Alpha&quot;</span><span class="p">)</span><span class="w">     </span><span class="c1">-- DCS trigger zone name</span>
-<span class="w">  </span><span class="p">:</span><span class="nf">setFriendlyName</span><span class="p">(</span><span class="s2">&quot;Strike Alpha&quot;</span><span class="p">)</span><span class="w">                 </span><span class="c1">-- radio menu label</span>
-<span class="w">  </span><span class="p">:</span><span class="nf">setBriefing</span><span class="p">(</span><span class="s2">&quot;Destroy all vehicles. Expect AAA and MANPADS.&quot;</span><span class="p">)</span>
-<span class="w">  </span><span class="p">:</span><span class="nf">addZoneElementsFromZoneNamed</span><span class="p">(</span><span class="s2">&quot;CZ-Strike-Alpha&quot;</span><span class="p">)</span>
-<span class="w">  </span><span class="p">:</span><span class="nf">initialize</span><span class="p">()</span>
+<p>In the most common case, elements are populated automatically, when the zone initialises, from the groups placed inside the DCS trigger zone (<a href="#zone-membership">the prefix rule</a>):</p>
+<div class="highlight"><pre><span></span><code><span class="kd">local</span><span class="w"> </span><span class="nv">strikeZone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">veafCombatZone</span><span class="p">.</span><span class="nf">AddZone</span><span class="p">(</span>
+<span class="w">  </span><span class="nv">VeafCombatZone</span><span class="p">:</span><span class="nf">new</span><span class="p">()</span>
+<span class="w">    </span><span class="p">:</span><span class="nf">setMissionEditorZoneName</span><span class="p">(</span><span class="s2">&quot;CZ-Strike-Alpha&quot;</span><span class="p">)</span><span class="w">     </span><span class="c1">-- DCS trigger zone name</span>
+<span class="w">    </span><span class="p">:</span><span class="nf">setFriendlyName</span><span class="p">(</span><span class="s2">&quot;Strike Alpha&quot;</span><span class="p">)</span><span class="w">                 </span><span class="c1">-- radio menu label</span>
+<span class="w">    </span><span class="p">:</span><span class="nf">setBriefing</span><span class="p">(</span><span class="s2">&quot;Destroy all vehicles. Expect AAA and MANPADS.&quot;</span><span class="p">)</span>
+<span class="p">)</span>
 </code></pre></div>
+<p><code>:addZoneElementsFromZoneNamed(name)</code> does something else: it borrows the elements of <strong>another</strong> zone, already registered (this is what <code>includes</code> generates).</p>
 <p>You can also build and attach an element manually with <code>:addZoneElement(...)</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">local</span><span class="w"> </span><span class="nv">element</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">VeafCombatZoneElement</span><span class="p">:</span><span class="nf">new</span><span class="p">()</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setName</span><span class="p">(</span><span class="s2">&quot;CZ-Strike-Alpha-ARMOR&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setDcsGroup</span><span class="p">(</span><span class="kc">true</span><span class="p">)</span>
-<span class="w">  </span><span class="p">:</span><span class="nf">setSpawnGroup</span><span class="p">(</span><span class="s2">&quot;CZ-Strike-Alpha-ARMOR&quot;</span><span class="p">)</span><span class="w">    </span><span class="c1">-- DCS group name to spawn</span>
+<span class="w">  </span><span class="p">:</span><span class="nf">setSpawnGroup</span><span class="p">(</span><span class="s2">&quot;CZ-Strike-Alpha-ARMOR&quot;</span><span class="p">)</span><span class="w">    </span><span class="c1">-- the element&#39;s batch, for #spawncount</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setSpawnRadius</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
 
 <span class="nv">strikeZone</span><span class="p">:</span><span class="nf">addZoneElement</span><span class="p">(</span><span class="nv">element</span><span class="p">)</span>
@@ -5596,7 +5663,7 @@ is already <code>0</code>: one setting for both would start scattering statics t
 </tr>
 <tr>
 <td><code>:addZoneElementsFromZoneNamed(zoneName)</code></td>
-<td>Populate elements from the units of a trigger zone</td>
+<td>Borrow the elements of another zone already registered</td>
 </tr>
 <tr>
 <td><code>:addSpawnedGroup(groupOrName)</code></td>
@@ -5604,7 +5671,7 @@ is already <code>0</code>: one setting for both would start scattering statics t
 </tr>
 <tr>
 <td><code>:setActive(bool)</code></td>
-<td>Activate the zone at start</td>
+<td>Sets the "active" flag without spawning anything; to start a zone, use <code>veafCombatZone.ActivateZone(name, true)</code> or <code>active_at_start: true</code></td>
 </tr>
 <tr>
 <td><code>:setTraining(bool)</code></td>
@@ -5655,7 +5722,7 @@ is already <code>0</code>: one setting for both would start scattering statics t
 </tr>
 <tr>
 <td><code>:setSpawnGroup(name)</code></td>
-<td>DCS group name to spawn</td>
+<td>The element's batch, which <code>setSpawnCount</code> applies to (see <code>#spawngroup</code>)</td>
 </tr>
 <tr>
 <td><code>:setVeafCommand(cmd)</code></td>
@@ -5671,7 +5738,7 @@ is already <code>0</code>: one setting for both would start scattering statics t
 </tr>
 <tr>
 <td><code>:setSpawnRadius(m)</code></td>
-<td>Scatter radius around zone centre</td>
+<td>Scatter radius around the element's position</td>
 </tr>
 <tr>
 <td><code>:setSpawnChance(pct)</code></td>
@@ -5679,7 +5746,7 @@ is already <code>0</code>: one setting for both would start scattering statics t
 </tr>
 <tr>
 <td><code>:setSpawnCount(n)</code></td>
-<td>Number of instances to spawn</td>
+<td>Number of elements of its batch guaranteed to spawn (see <code>#spawncount</code>)</td>
 </tr>
 <tr>
 <td><code>:setSpawnDelay(s)</code></td>
@@ -5689,13 +5756,15 @@ is already <code>0</code>: one setting for both would start scattering statics t
 </table>
 <hr />
 <h2 id="f10-radio-menu-per-zone">F10 Radio Menu (per zone)<a class="headerlink" href="#f10-radio-menu-per-zone" title="Permanent link">&para;</a></h2>
+<p>Under <strong>F10 → Other → VEAF → COMBAT ZONES → [zone]</strong>:</p>
 <ul>
-<li><strong>Activate</strong> — spawn the zone's unit groups</li>
-<li><strong>Deactivate</strong> — despawn units, reset the zone</li>
-<li><strong>Info</strong> — status, remaining unit count, briefing</li>
-<li><strong>Smoke</strong> — mark zone with smoke (cooldown applies)</li>
-<li><strong>Flare</strong> — mark zone with flares</li>
+<li><strong>Get info</strong> — status, remaining unit count, briefing (always there)</li>
+<li><strong>Activate zone</strong> — spawn the zone's unit groups (inactive zone)</li>
+<li><strong>Deactivate zone</strong> — despawn units, reset the zone (active zone)</li>
+<li><strong>Request RED smoke on target</strong> — mark the zone with smoke (active zone; "Smoke not available" during the cooldown)</li>
+<li><strong>Request illumination flare on target</strong> — mark the zone with a flare (active zone; "Flare not available" during the cooldown)</li>
 </ul>
+<p>The two marking entries only exist when smoke and flares are enabled for the zone.</p>
 <blockquote>
 <p><strong>Security:</strong> activate and deactivate commands are secured by default: the group acts at the level of its lowest-graded occupant (see <a href="../veafSecurity/">veafSecurity</a>). <a href="#training-mode">Training mode</a> removes this restriction. Info, smoke, and flare requests are always accessible to everyone.</p>
 </blockquote>
@@ -5746,15 +5815,15 @@ is already <code>0</code>: one setting for both would start scattering statics t
 <span class="w">  </span><span class="p">:</span><span class="nf">setFriendlyName</span><span class="p">(</span><span class="s2">&quot;Operation Thunder&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setBriefing</span><span class="p">(</span><span class="s2">&quot;Destroy both armour columns before they reach Senaki.&quot;</span><span class="p">)</span>
 
-<span class="nv">operation</span><span class="p">:</span><span class="nf">addTaskingOrder</span><span class="p">(</span><span class="nv">alphaZone</span><span class="p">)</span><span class="w">                 </span><span class="c1">-- first task</span>
+<span class="nv">operation</span><span class="p">:</span><span class="nf">addTaskingOrder</span><span class="p">(</span><span class="nv">alphaZone</span><span class="p">)</span><span class="w">                 </span><span class="c1">-- first task (trigger zone &quot;OP-THUNDER-ALPHA&quot;)</span>
 <span class="nv">operation</span><span class="p">:</span><span class="nf">addTaskingOrder</span><span class="p">(</span><span class="nv">bravoZone</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">&quot;OP-THUNDER-ALPHA&quot;</span><span class="w"> </span><span class="p">})</span><span class="w">  </span><span class="c1">-- unlocked after Alpha</span>
 <span class="nv">operation</span><span class="p">:</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
-<p><code>VeafCombatOperation = VeafCombatZone:new()</code> — the operation extends <code>VeafCombatZone</code>. Tasks are added with <code>:addTaskingOrder(zone, requiredComplete)</code>, where <code>zone</code> is a <code>VeafCombatZone</code> and <code>requiredComplete</code> is the optional list of zone names that must complete before this one is activated. The operation appears in the radio menu as a single entry.</p>
+<p><code>VeafCombatOperation = VeafCombatZone:new()</code> — the operation extends <code>VeafCombatZone</code>. Tasks are added with <code>:addTaskingOrder(zone, requiredComplete)</code>, where <code>zone</code> is a <code>VeafCombatZone</code> and <code>requiredComplete</code> is the optional list of trigger zone names of tasks, <strong>already added to the operation</strong>, that must complete before this one is activated. The operation appears in the radio menu as a single entry.</p>
 <p>Its menu offers the information, each active task's briefing and, like a zone's, the <strong>Activate zone</strong> command (or <strong>Deactivate zone</strong> while it runs — the label is the zones' one).
 That command is secured, except in training mode, and absent when player activation is off (<code>disableUserActivation()</code>).
 Deactivating the operation deactivates its zones too, and so removes their units; reactivating it does not spawn a zone that is already running a second time.
-An operation can also start on its own (<code>active_at_start: true</code>) or from the <code>-zonestart</code> marker command.</p>
+An operation can also start on its own (<code>active_at_start: true</code>) or from the <code>-zonestart</code> marker command; <code>-zonestop</code> stops it.</p>
 <p>By default the operation sits directly under the combat zones menu.
 The <strong>Operations</strong> submenu only exists when <code>operation_menu_name</code> is set in <code>combat_zone_settings</code>.</p>
 <hr />
@@ -5792,7 +5861,7 @@ The <strong>Operations</strong> submenu only exists when <code>operation_menu_na
 <p>Setting a zone to training mode changes two things:</p>
 <ul>
 <li><strong>No security</strong>: any player can activate or deactivate the zone via the radio menu (normally these commands are restricted to the group's effective level — see <a href="../veafSecurity/">veafSecurity</a>).</li>
-<li><strong>Verbose status</strong>: the zone info message lists remaining units and their approximate positions (using smoke or bearings), giving pilots a clear picture of what is left.</li>
+<li><strong>Verbose status</strong>: the zone info message counts the remaining units by type, giving pilots a clear picture of what is left. It does not give their positions: the smoke, dropped at the centre of the remaining units, is what locates them.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="nv">VeafCombatZone</span><span class="p">:</span><span class="nf">new</span><span class="p">()</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setMissionEditorZoneName</span><span class="p">(</span><span class="s2">&quot;ZONE-TRAINING-A&quot;</span><span class="p">)</span>

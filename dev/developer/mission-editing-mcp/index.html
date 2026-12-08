@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ALIASES/" class="md-nav__link">
         
   
@@ -1762,6 +1790,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mission-maker/persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -5815,7 +5871,7 @@ coordonnées <strong>absolues</strong> dont l'appelant dispose et font l'ancrage
 dans <code>edit_map_drawing</code> : déplacer un dessin, c'est déplacer son ancre, et la forme suit d'elle-même.</p>
 <p><strong>Six formes sont livrées parce que six formes ont été mesurées</strong> : <code>Line</code> (avec <code>lineMode</code>
 <code>segment</code> ou <code>segments</code>, et <code>closed</code> pour une forme qui se referme), <code>Polygon</code> en mode <code>rect</code>
-(<code>width</code>/<code>height</code>/<code>angle</code>, <strong>aucun</strong> point), <code>TextBox</code> (<code>text</code>/<code>font</code>/<code>fontSize</code> ; la police est reprise
+(<code>width</code>/<code>height</code>/<code>angle</code>, <strong>aucun</strong> point), <code>TextBox</code> (<code>text</code>, <code>font_size</code> écrit en <code>fontSize</code> ; la police n'est pas un paramètre, elle est reprise
 d'un vrai dessin, une police absente de DCS ne s'affichant pas du tout), et — ajoutés le 2026-08-15
 depuis <code>bridge-Syria-editeur.miz</code> (ticket 10) — <code>Polygon</code> en mode <code>circle</code> (<code>radius</code>, aucun point ni
 angle), <code>oval</code> (<code>r1</code>/<code>r2</code>/<code>angle</code>) et <code>free</code> (des <code>points</code> relatifs à l'ancre comme une <code>Line</code>, une
@@ -6067,7 +6123,7 @@ trigger existant n'est renuméroté. Trois modes :</p>
 <p>Troisième famille d'actions : éditer le <strong>texte</strong> des fichiers <code>.lua</code> embarqués dans le
 <code>.miz</code> (<code>l10n/DEFAULT/**/*.lua</code>), <strong>sans rebuild</strong> — ni les tables brutes <code>mission.lua</code>
 (editor-parity), ni le pipeline <code>mission.yaml</code> (action VMCT). Brique commune :
-<code>mission_tools.rewrite_miz_members</code> recopie l'archive verbatim et ne remplace que les membres
+<code>mission_tools.miz_tools.rewrite_miz_members</code> recopie l'archive verbatim et ne remplace que les membres
 ciblés (aucune re-sérialisation des tables Lua). Sauvegarde horodatée avant chaque écriture.</p>
 <h3 id="replace_in_mission_files--searchreplace-générique"><code>replace_in_mission_files</code> — search/replace générique<a class="headerlink" href="#replace_in_mission_files--searchreplace-générique" title="Permanent link">&para;</a></h3>
 <p>Remplacement texte ou regexp, <strong>restreint à <code>l10n/DEFAULT/**/*.lua</code></strong> (jamais <code>mission</code>/
@@ -6246,7 +6302,7 @@ déclarer ouvrirait toutes ses bases).</p>
   de 0 m (à terre), là où le théâtre a une grille d'altitude ; sinon « surface not checked ». 3 m est de la
   terre : DCS ne descend jamais sous 0 (ticket 04).</li>
 <li><code>add_air_group(task="AFAC")</code> — un <strong>drone laser</strong> comme ceux de GermanyCW-v6 : premier point avec
-  <code>SetUnlimitedFuel</code> puis une orbite <code>Circle</code> à l'altitude et la vitesse du groupe. Le marquage est celui de
+  <code>SetUnlimitedFuel</code> puis une orbite <code>Circle</code> à l'altitude et la vitesse du groupe, <strong>seulement pour un départ en l'air</strong> (<code>start: "air"</code>) ; sur un autre départ, aucune orbite n'est écrite et l'action rend un avertissement. Le marquage est celui de
   CTLD, par l'entrée <code>modules.ASSETS</code> (<code>jtac</code>, <code>freq</code>, <code>mod</code>) ; CTLD le remonte à <code>JTAC_droneAltitude</code>, il ne
   désigne que des véhicules, à 10 km (ticket 06).</li>
 <li><code>geocode</code> : une requête par seconde au plus (Nominatim) ; un 429 attend ce que demande <code>Retry-After</code>
@@ -6544,7 +6600,7 @@ un <code>add_group</code>.</p>
 <p>Lecture seule. <strong>Localisateur</strong> (pas un validateur de schéma) : vérifie qu'un module VEAF existe
 (via la liste canonique <code>lua_module_scanner</code>), renvoie sa page de doc, et — si <code>mission_yaml_path</code>
 est fourni — son état activé. Les clés de config de chaque module vivent dans sa page de doc.
-Il connaît aussi les scripts communautaires que le build embarque (CTLD, CSAR, AIEN, STTS, TUM, MIST) : <code>kind</code> vaut <code>veaf</code> ou <code>community</code>.</p>
+Il connaît aussi les scripts communautaires que le build embarque (CTLD, CSAR, AIEN, STTS, TUM, MIST, Skynet) : <code>kind</code> vaut <code>veaf</code> ou <code>community</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;module_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;QRA&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;mission_yaml_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;chemin/vers/mission.yaml&quot;</span><span class="p">}</span>
 </code></pre></div>
 <h2 id="composites--une-passe-deux-mondes-vague-8">Composites — une passe, deux mondes (vague 8)<a class="headerlink" href="#composites--une-passe-deux-mondes-vague-8" title="Permanent link">&para;</a></h2>
@@ -6602,7 +6658,7 @@ ferait un Mission Maker à sa première installation.</p>
 <span class="p">}</span>
 </code></pre></div>
 <ul>
-<li><strong>Refuse un dossier non vide</strong> — le scaffolding n'initialise qu'un dossier vide.</li>
+<li><strong>Refuse un dossier non vide</strong> — le scaffolding n'initialise qu'un dossier vide ; les entrées cachées (<code>.git</code>, <code>.claude</code>…) ne comptent pas.</li>
 <li><code>template</code> — <code>minimal</code> / <code>standard</code> / <code>full</code>. Le tier interactif <code>custom</code> n'est <strong>pas</strong> pris en charge
   ici (son sélecteur TUI n'a pas de TTY sous un sous-processus) ; c'est au LLM appelant de <strong>poser
   la question du template</strong> au Mission Maker et de le passer en paramètre.</li>
@@ -6638,7 +6694,7 @@ projection propre au théâtre) ; un Mission Maker raisonne plutôt en lat/long 
 <p>Socle : <code>veaf_libs.coordinates</code> — Transverse Mercator WGS84 pur-Python (pas de <code>pyproj</code>), dont les
 constantes par théâtre viennent de la donnée vendorisée <code>data/dcs-maps.yaml</code> (export MIT de
 <a href="https://github.com/VEAF/dcs-maps">VEAF/dcs-maps</a>, voir <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/adr/0015-coordinate-projection-port.md">ADR 0015</a>)
-— <strong>tous les théâtres DCS</strong> (Caucasus, Syria, PersianGulf, Marianas, Normandy, Nevada, SinaiMap,
+— <strong>tous les théâtres DCS</strong> (Caucasus, Syria, PersianGulf, MarianaIslands, MarianaIslandsWWII, Normandy, Nevada, SinaiMap,
 GermanyCW, Kola, TheChannel, Falklands, Afghanistan, Iraq). Comme les cartes DCS <strong>sont le monde
 réel projeté</strong>, ce socle relie <code>x/y DCS ↔ lat/lon réel</code>.</p>
 <h3 id="describe_map"><code>describe_map</code><a class="headerlink" href="#describe_map" title="Permanent link">&para;</a></h3>
@@ -6733,7 +6789,7 @@ Le camp ennemi est l'opposé de celui qui porte le plus de slots joueurs (bleu p
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;mission_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;chemin/vers/dossier-mission&quot;</span><span class="p">}</span>
 </code></pre></div>
 <h3 id="set_training_plan"><code>set_training_plan</code><a class="headerlink" href="#set_training_plan" title="Permanent link">&para;</a></h3>
-<p>Écriture. Écrit le bloc <code>training:</code> de <code>mission.yaml</code> (commentaires préservés, sauvegarde avant), après les contrôles du build (<code>mission_builder.training_variants.check_training</code>) : refusé avec la liste de tous les problèmes, sinon le build suivant produit aussi <code>_TRAINING_A2G</code>, <code>_CAP</code>, <code>_SEAD</code> et <code>_ALL</code>.</p>
+<p>Écriture. Écrit le bloc <code>training:</code> de <code>mission.yaml</code> (commentaires préservés, sauvegarde avant), après les contrôles du build (<code>mission_builder.training_variants.check_training</code>) : refusé avec la liste de tous les problèmes, sinon le build suivant produit aussi <code>_TRAINING_A2G</code>, <code>_TRAINING_CAP</code>, <code>_TRAINING_SEAD</code> et <code>_TRAINING_ALL</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;mission_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;chemin/vers/dossier-mission&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;training&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;elements&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;groups&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;SA-10 *&quot;</span><span class="p">],</span><span class="w"> </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sam_lr&quot;</span><span class="p">}],</span><span class="w"> </span><span class="nt">&quot;randomize&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]}}</span>
 </code></pre></div>
 <h2 id="prochaines-vagues-hors-périmètre">Prochaines vagues (hors périmètre)<a class="headerlink" href="#prochaines-vagues-hors-périmètre" title="Permanent link">&para;</a></h2>

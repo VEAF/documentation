@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1909,6 +1937,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3924,18 +3980,19 @@ type into the <code>.miz</code>.</p>
 <p>The build looks at each aircraft type's real radios and gives them the matching role. An unknown
 role fails the build.</p>
 <h2 id="gotcha">The gotcha<a class="headerlink" href="#gotcha" title="Permanent link">&para;</a></h2>
-<p><strong>A channel with no frequency in the role's band is dropped, silently.</strong> A channel declaring only a
+<p><strong>A channel with no frequency in the role's band is dropped.</strong> A channel declaring only a
 <code>uhf:</code> value placed under <code>primary_2</code> (VHF) disappears from the projected list — that channel number
 stays empty on the radio. A literal frequency, on the other hand, is never dropped.</p>
-<p>The symptom to watch for: <code>presets-validation-report.md</code> appearing at the root of the mission folder
-after a build. It is only written when something is wrong, and deleted once nothing is.</p>
+<p>The build gives one warning per dropped channel, and <code>validate</code> gives it too, before any build.
+The same finding goes into <code>presets-validation-report.md</code>, at the root of the mission folder.
+That file is only written when something is wrong, and deleted once nothing is.</p>
 <h2 id="capacity">A radio has a capacity<a class="headerlink" href="#capacity" title="Permanent link">&para;</a></h2>
 <p>A cockpit radio holds a fixed number of presets, and a longer list is <strong>cut at the end, with a warning at build</strong>.
 The cut goes by channel number: a channel dropped from a list (out of band) leaves its slot empty so that a pilot's channel N stays N, so the channels past the last slot go, and the others keep their number.
 The build gives one warning for every radio it cut, naming for each the type, the radio, its capacity and how many channels were dropped: those are channels a pilot will not find in the cockpit.
 The cut applies to the presets assigned by hand in <code>presets_assignments</code> too: the shipped blue CH-47F gets only the first 20 channels of <code>radio_fm_30</code>, the list itself staying at 30.</p>
 <p>Example: the OH-58D Kiowa's two FM radios hold 21 presets, <code>C</code>, <code>M</code> then 1 to 19.
-A 30-entry <code>fm_supplement</code> gave them 32, and the DCS client crashed at spawn in multiplayer; the build now stops them at 21.
+A 30-entry <code>fm_supplement</code> gave them 32, and the DCS client crashed at spawn in multiplayer; the build stops them at 21.
 For the Kiowa to get the whole list, keep FM lists at 20 entries or fewer.</p>
 <p>Every radio of every aircraft has its capacity: the channel count the aircraft's module declares itself, in its <code>panelRadio</code> table.
 Warbird radios hold few (4 on the P-51D, 5 on the Spitfire), the AH-64D 10 per radio: a list the whole coalition shares is cut there, and the build says so.

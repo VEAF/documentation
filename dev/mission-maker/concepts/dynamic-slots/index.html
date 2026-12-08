@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1915,6 +1943,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3894,7 +3950,7 @@ depuis, simplement en mettant l'outil à jour.</p>
 <tbody>
 <tr>
 <td>absent, ou vide</td>
-<td>le catalogue livré, en entier — et le build le dit dans son compte rendu</td>
+<td>le catalogue livré, filtré (voir sous le tableau) — et le build le dit dans son compte rendu</td>
 </tr>
 <tr>
 <td>contenant au moins un groupe</td>
@@ -3906,6 +3962,9 @@ depuis, simplement en mettant l'outil à jour.</p>
 </tr>
 </tbody>
 </table>
+<p>Le catalogue livré passe par deux filtres, et votre propre fichier par aucun.
+Le premier retire les appareils d'une autre époque que celle de la mission.
+Le second retire les modèles d'une coalition qui n'a aucune base à slots dynamiques ; <code>all_sides: true</code> sous <code>pipeline: dynamic_slot_templates:</code> les garde, pour une coalition qui en capture une en jeu.</p>
 <p>Autrement dit, un fichier vide veut dire « je n'ajoute rien au catalogue livré », et <strong>pas</strong> « je
 ne veux pas de slots dynamiques ». Pour ne rien injecter du tout, c'est <code>dynamic_slot_templates:
 false</code> sous la clé <code>pipeline:</code> de <code>mission.yaml</code>, et rien d'autre.</p>
@@ -3924,7 +3983,7 @@ aller chercher les nouveautés. Il est sélectif — vous prenez ce que vous vou
 </code></pre></div>
 <p><strong>Un modèle que vous avez déjà n'est jamais remplacé</strong>, même si le catalogue livré en a une version
 différente — c'est bien pour ça que la commande existe plutôt qu'une fusion automatique. Le compte
-rendu les liste comme conservés, pour que vous sachiez ce qui a été laissé de côté et pourquoi.
+rendu donne leur nombre ; ajoutez <code>--verbose</code> pour lire leurs noms.
 Et un modèle que vous avez supprimé exprès reste supprimé tant que vous ne le redemandez pas.</p>
 <p>Le même mécanisme vaut pour <a href="../spawnables/">les groupes spawnables</a> : c'est le même catalogue livré
 et la même commande, avec <code>--kind spawnable</code>.</p>
@@ -3995,7 +4054,7 @@ autres, écrivez la liste vide : <code>farps: {}</code>.</p>
 de modèle ».</p>
 <h2 id="gotcha">Le piège<a class="headerlink" href="#gotcha" title="Permanent link">&para;</a></h2>
 <p><strong>Les modèles livrés sont un point de départ, pas un catalogue prêt à l'emploi.</strong> DCS sert au pilote
-l'appareil <em>tel que le modèle le décrit</em>. Sur les modèles fournis par défaut, un quart seulement
+l'appareil <em>tel que le modèle le décrit</em>. Sur les modèles fournis par défaut, moins d'un tiers
 porte un emport : un A-10C II ou un F/A-18C sortent armés et peints, un UH-1H ou un AV-8B sortent
 <strong>nus</strong>.</p>
 <p>Pour donner des appareils équipés : configurez-les une fois dans une mission, dans l'éditeur DCS,
@@ -4007,7 +4066,7 @@ consulté pour cette mission. C'est voulu — vos emports sont vos emports — e
 <a href="#pull-new-templates"><code>pull-aircraft-groups</code></a> est là pour aller rechercher ce qui vous manque.</p>
 <div class="admonition warning">
 <p class="admonition-title">Deux avertissements à lire</p>
-<p>Le build signale désormais deux situations qui ne cassent rien et rendent pourtant les slots
+<p>Le build signale deux situations qui ne cassent rien et rendent pourtant les slots
 inutilisables. <strong>Un lien de modèle qui ne mène nulle part</strong> : DCS l'affiche en <em>Group template:
 None</em> dans le Resource Manager, ce qui ressemble à un choix délibéré. C'est le reste d'une
 construction plus ancienne, sur un entrepôt que votre configuration ne cible pas — déclarez la
@@ -4020,7 +4079,7 @@ tous les aérodromes sont neutres.</p>
 <p class="admonition-title">Le stock est filtré par ce que le terrain peut garer</p>
 <p><strong>DCS ne propose que ce que le terrain peut garer</strong>, et le build en tient compte : le stock
 n'est rempli qu'avec ce que le parking de l'aérodrome accepte réellement. Un terrain qui n'a que
-des emplacements hélicoptères ne se voit plus attribuer 149 types d'avions qui n'apparaîtront
+des emplacements hélicoptères ne reçoit pas des types d'avions qui n'apparaîtraient
 jamais. Le build ne dit rien à ce sujet — ce n'est pas une erreur, c'est le stock qui devient
 juste. Ce filtrage s'applique sur toutes les cartes dont les données de parking sont embarquées, c'est-à-dire toutes sauf <strong>Iraq et Nevada</strong> ; sur ces deux-là le comportement est inchangé.</p>
 </div>

@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3945,7 +4001,17 @@ opens only the commands declared <code>MM</code>.</p>
 <a href="../../GUIDE/#security-tiers">Mission Maker Guide</a>.</p>
 <hr />
 <h2 id="setting-passwords">Setting Passwords<a class="headerlink" href="#setting-passwords" title="Permanent link">&para;</a></h2>
-<p>Passwords are stored as SHA-1 hashes for security. Use the built-in <code>sha1</code> function:</p>
+<p>The simplest way is the <code>security:</code> block of <code>mission.yaml</code> (see the <a href="../../../MISSION_YAML_REFERENCE/"><code>mission.yaml</code> reference</a>):</p>
+<div class="highlight"><pre><span></span><code><span class="nt">security</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">password_hashes</span><span class="p">:</span><span class="w">          </span><span class="c1"># SENIOR_PILOT password (also opens KNOWN_PILOT)</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;&lt;SHA-1</span><span class="nv"> </span><span class="s">hash&gt;&quot;</span>
+<span class="w">  </span><span class="nt">password_mm_hashes</span><span class="p">:</span><span class="w">       </span><span class="c1"># Mission Master password</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;&lt;SHA-1</span><span class="nv"> </span><span class="s">hash&gt;&quot;</span>
+</code></pre></div>
+<p>Compute the hash with <a href="../../../CLI_REFERENCE/#password-hash"><code>.\veaf-tools.exe mission password-hash</code></a>: it asks for the password with masked input and prints only the hash.
+The build then clears the shipped default passwords before adding yours.
+Consequence: no password opens the <code>ADMIN</code> tier any more; that tier comes from the level listed in <code>veaf-pilots.txt</code>.</p>
+<p>For finer control (an <code>ADMIN</code> password, for instance), write the tables yourself with the built-in <code>sha1</code> function:</p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- In mission-script.lua (after veafSecurity is loaded)</span>
 
 <span class="c1">-- Clear the shipped defaults and set your own. The tables keep the old names:</span>
@@ -4036,7 +4102,11 @@ consulted: the blunt mechanism disabled the precise one.</p>
 </div>
 <hr />
 <h2 id="disabling-security-development--solo">Disabling Security (Development / Solo)<a class="headerlink" href="#disabling-security-development--solo" title="Permanent link">&para;</a></h2>
-<p>For testing or solo missions where security is not needed:</p>
+<p>For testing or solo missions where security is not needed, write in <code>mission.yaml</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">security</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">disabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>The build turns it into the following Lua line, which you can also write yourself in <code>mission-script.lua</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veaf</span><span class="p">.</span><span class="py">SecurityDisabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 </code></pre></div>
 <p>This bypasses all security checks globally.</p>
@@ -4057,7 +4127,7 @@ in v7</strong>: migrate to <code>veaf.SecurityDisabled</code>.</p>
 <h2 id="module-level-security">Module-Level Security<a class="headerlink" href="#module-level-security" title="Permanent link">&para;</a></h2>
 <p>There is no per-module global setting: every command declares its tier as a literal when it is
 registered, and the dispatcher applies the check before running it. Example for spawn:</p>
-<div class="highlight"><pre><span></span><code><span class="c1">-- The second argument is the required tier: &quot;L9&quot;, &quot;L1&quot;, &quot;MM&quot; or &quot;OPEN&quot;</span>
+<div class="highlight"><pre><span></span><code><span class="c1">-- The second argument is the required tier: &quot;KNOWN_PILOT&quot;, &quot;SENIOR_PILOT&quot;, &quot;ADMIN&quot;, &quot;MM&quot; or &quot;OPEN&quot;</span>
 <span class="nv">veafSpawn</span><span class="p">.</span><span class="nf">registerCommandHandler</span><span class="p">(</span><span class="s2">&quot;smoke&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;OPEN&quot;</span><span class="p">,</span><span class="w"> </span><span class="kr">function</span><span class="p">(</span><span class="nv">eventPos</span><span class="p">,</span><span class="w"> </span><span class="nv">options</span><span class="p">,</span><span class="w"> </span><span class="nv">coalition</span><span class="p">,</span><span class="w"> </span><span class="nv">markId</span><span class="p">,</span><span class="w"> </span><span class="nv">bypassSecurity</span><span class="p">)</span>
 <span class="w">  </span><span class="c1">-- ...</span>
 <span class="kr">end</span><span class="p">)</span>

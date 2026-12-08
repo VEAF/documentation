@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ALIASES/" class="md-nav__link">
         
   
@@ -1762,6 +1790,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mission-maker/persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -5017,11 +5073,15 @@
 ├── build-and-release.py          # Backward-compat shim (use veaf-build instead)
 ├── src/
 │   ├── scripts/veaf/             # Lua runtime modules
+│   ├── scripts/community/        # Vendored third-party scripts (MiST, CTLD, Skynet…)
+│   ├── defaults/                 # Default mission folder (mission.yaml…)
 │   └── python/veaf-tools/        # Python CLI source
-│       ├── veaf-tools.py         # Entry point
+│       ├── veaf-tools.py         # Entry point (delegates to veaf_tools.app)
+│       ├── veaf_tools/           # CLI commands (thin adapters)
 │       ├── veaf_libs/            # Shared utilities (logger, progress, miz)
 │       ├── mission_tools/        # Core .miz read/write
-│       └── *_injector/           # One folder per CLI command
+│       ├── veaf_mission_mcp/     # Mission-editing MCP server
+│       └── mission_builder/, campaign_manager/, *_injector/…  # The commands&#39; logic
 ├── published/                    # Compiled Lua output
 ├── dist/                         # PyInstaller .exe output
 ├── build/                        # Temporary build workspace
@@ -5029,6 +5089,9 @@
 │   ├── lua/                      # Lua unit tests
 │   └── python/                   # Python unit tests
 ├── doc/                          # Documentation
+├── docs/                         # Agent notes, ADRs
+├── services/support-bot/         # Discord support bot
+├── vendored.yaml                 # Vendored third-party pins
 ├── .backlog/                     # Lot backlog (PRDs + tickets)
 └── .github/
     └── workflows/                # CI/CD GitHub Actions
@@ -5079,27 +5142,27 @@
 </code></pre></div>
 <p>Or download from <a href="https://git-scm.com/download/win">git-scm.com</a>.</p>
 <h4 id="4-lua-51-for-unit-tests">4. Lua 5.1 (for unit tests)<a class="headerlink" href="#4-lua-51-for-unit-tests" title="Permanent link">&para;</a></h4>
-<p>Lua 5.1 is required to run tests locally. Version <strong>5.1</strong> is mandatory — versions 5.2+ are not compatible with DCS World code.</p>
-<p>Via <a href="https://scoop.sh/">Scoop</a> (recommended Windows package manager):</p>
-<div class="highlight"><pre><span></span><code><span class="c"># Install Scoop if not already present</span>
-<span class="nb">Set-ExecutionPolicy</span> <span class="n">-ExecutionPolicy</span> <span class="n">RemoteSigned</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span>
-<span class="nb">Invoke-RestMethod</span> <span class="n">-Uri</span> <span class="n">https</span><span class="p">://</span><span class="n">get</span><span class="p">.</span><span class="n">scoop</span><span class="p">.</span><span class="n">sh</span> <span class="p">|</span> <span class="nb">Invoke-Expression</span>
-
-<span class="c"># Install Lua 5.1</span>
-<span class="n">scoop</span> <span class="n">install</span> <span class="n">lua51</span>
-</code></pre></div>
+<p>Lua 5.1 is required to run tests locally.
+Version <strong>5.1</strong> is mandatory: DCS embeds Lua 5.1, and under 5.2+ the suite fails in dozens of places that are not regressions.</p>
+<p><strong>If DCS World is installed on your machine, there is nothing to install.</strong>
+DCS ships a genuine Lua 5.1.5, <code>&lt;DCS install folder&gt;\bin\luae.exe</code>, and <code>poetry run test-lua</code> finds it on its own through the Windows registry (key <code>Eagle Dynamics\DCS World</code> or <code>DCS World OpenBeta</code>).</p>
+<p>Otherwise, install a Lua 5.1:</p>
+<ul>
+<li>download a binary from <a href="https://luabinaries.sourceforge.net/">LuaBinaries</a> (<code>lua-5.1.x_Win64_bin.zip</code>);</li>
+<li>extract it to <code>C:\Program Files (x86)\Lua\5.1\</code>: <code>poetry run test-lua</code> looks for <code>lua.exe</code> there even when it is not on PATH;</li>
+<li>or extract it elsewhere and add the folder to the system PATH.</li>
+</ul>
+<p>The <a href="https://github.com/rjpcomputing/luaforwindows/releases">LuaForWindows</a> installer also installs a Lua 5.1.</p>
 <blockquote>
-<p>If another Lua version is already installed through scoop, <code>lua51</code> <strong>replaces its <code>lua</code> shim</strong>
-(the package declares one). The <code>lua51</code> shim stays available for both, and
-<code>poetry run test-lua</code> knows how to find it — but the bare <code>lua</code> command in your terminal will
-have changed version.</p>
+<p><strong>No Lua 5.1 in Scoop</strong> (checked 2026-09-21): <code>scoop install lua</code> installs 5.5, which <code>test-lua</code> refuses, and the <code>lua-for-windows</code> package declares a <code>lua.exe</code> its own archive does not contain.
+There is no <code>lua51</code> package.</p>
 </blockquote>
-<p>Alternatively, download a binary from <a href="https://luabinaries.sourceforge.net/">LuaBinaries</a> (<code>lua-5.1.x_Win64_bin.zip</code>), extract it, and add the folder to the system PATH.</p>
 <p>Verify:</p>
-<div class="highlight"><pre><span></span><code><span class="n">lua</span> <span class="n">-v</span>   <span class="c"># Lua 5.1.x expected</span>
+<div class="highlight"><pre><span></span><code><span class="n">poetry</span> <span class="n">run</span> <span class="nb">test-lua</span>   <span class="c"># finds the interpreter, then runs the suite</span>
 </code></pre></div>
-<p>If it is not 5.1, <code>poetry run test-lua</code> refuses to run and prints what it found: running the suite
-under 5.4 produces dozens of failures that look like regressions in the VEAF code and are not.</p>
+<p><code>poetry run test-lua</code> tries, in order, <code>lua5.1</code>, <code>lua51</code> and <code>lua</code> on PATH, then <code>C:\Program Files (x86)\Lua\5.1\lua.exe</code>, then the DCS <code>luae.exe</code>.
+It queries each one with <code>lua -v</code> and keeps only a 5.1.
+If it finds none, it refuses to run and prints what it found, with install instructions.</p>
 <h4 id="stylua-setup">5. StyLua 2.4.0 (Lua code quality)<a class="headerlink" href="#stylua-setup" title="Permanent link">&para;</a></h4>
 <p>StyLua formats Lua code. <strong>Version 2.4.0 is enforced by CI</strong> — any other version will fail the formatting job.</p>
 <p>Download <code>stylua-windows-x86_64.zip</code> from the <a href="https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.4.0">v2.4.0 release page</a>, then install:</p>
@@ -5156,19 +5219,33 @@ under 5.4 produces dozens of failures that look like regressions in the VEAF cod
 <td>Config file loading</td>
 </tr>
 <tr>
-<td><code>luadata</code></td>
-<td>Lua serialisation/deserialisation</td>
-</tr>
-<tr>
 <td><code>pyinstaller</code></td>
-<td>Build Windows executables</td>
+<td>Build Windows executables (<code>build</code> group)</td>
 </tr>
 <tr>
 <td><code>pillow</code></td>
-<td>Image processing (weather icons)</td>
+<td>Briefing and campaign map images (<code>mission_briefing/</code>, <code>campaign_manager/</code>)</td>
+</tr>
+<tr>
+<td><code>python-pptx</code>, <code>fpdf2</code></td>
+<td>PowerPoint briefing decks and their PDF</td>
+</tr>
+<tr>
+<td><code>pydantic</code></td>
+<td>Configuration models</td>
+</tr>
+<tr>
+<td><code>avwx-engine</code>, <code>astral</code></td>
+<td>Real METARs, sunrise and sunset times (weather)</td>
+</tr>
+<tr>
+<td><code>mcp</code></td>
+<td>Mission-editing MCP server</td>
 </tr>
 </tbody>
 </table>
+<p>The full list is <code>[tool.poetry.dependencies]</code> in <code>pyproject.toml</code>.
+<code>luadata</code> (Lua serialisation) is not a dependency: it is a vendored copy, in <code>src/python/veaf-tools/luadata/</code>.</p>
 <hr />
 <h2 id="lua-runtime-scripts">Lua Runtime Scripts<a class="headerlink" href="#lua-runtime-scripts" title="Permanent link">&para;</a></h2>
 <h3 id="module-structure">Module Structure<a class="headerlink" href="#module-structure" title="Permanent link">&para;</a></h3>
@@ -5176,31 +5253,31 @@ under 5.4 produces dozens of failures that look like regressions in the VEAF cod
 <div class="highlight"><pre><span></span><code><span class="nv">moduleName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{}</span>
 
 <span class="nv">moduleName</span><span class="p">.</span><span class="py">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;MODULE_ID&quot;</span>
-<span class="c1">-- moduleName.LogLevel = &quot;trace&quot;  -- uncomment to increase verbosity</span>
+<span class="c1">-- moduleName.LogLevel = &quot;trace&quot;  -- capped at info outside a --dev build (see Logging)</span>
 
 <span class="nv">veaf</span><span class="p">.</span><span class="py">loggers</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="nv">moduleName</span><span class="p">.</span><span class="py">Id</span><span class="p">,</span><span class="w"> </span><span class="nv">moduleName</span><span class="p">.</span><span class="py">LogLevel</span><span class="p">)</span>
 
 <span class="kr">function</span><span class="w"> </span><span class="nc">moduleName</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 <span class="w">  </span><span class="c1">-- register with markers, radio, event handler</span>
 <span class="kr">end</span>
-
-<span class="kr">function</span><span class="w"> </span><span class="nc">moduleName</span><span class="p">.</span><span class="nf">start</span><span class="p">()</span>
-<span class="w">  </span><span class="c1">-- start watchdogs, scheduled tasks</span>
-<span class="kr">end</span>
 </code></pre></div>
+<p><code>initialize()</code> is the rule, not an obligation: a library with nothing to register (<code>veafSpawn</code>, <code>veafI18n</code>…) has none.
+Modules have no <code>start()</code> function: watchdogs and scheduled tasks are started from <code>initialize()</code>, with <code>veaf.scheduleFunction</code>.</p>
 <h3 id="dependency-order">Dependency Order<a class="headerlink" href="#dependency-order" title="Permanent link">&para;</a></h3>
-<ol>
-<li><code>veaf.lua</code> — must be first</li>
-<li><code>veafEventHandler.lua</code></li>
-<li><code>veafMarkers.lua</code>, <code>veafRadio.lua</code>, <code>veafSecurity.lua</code></li>
-<li>All other modules (any order)</li>
-</ol>
+<p><code>veaf.lua</code> always comes first.
+The other modules follow the order of the <code>LUA_BUNDLE_SCRIPTS</code> list in <code>veaf_build/worker.py</code>, and <strong>the order matters</strong>: a module comes after any module whose table it extends.
+The foundations open the list (<code>veafScheduler</code>, <code>veafMath</code>, <code>veafGeo</code>, <code>veafMissionDb</code>…), then <code>veafEventHandler</code>, <code>veafMarkers</code>, <code>veafRadio</code>, and the rest.
+A new module is added to that list; a file absent from it (and from <code>LUA_BUNDLE_EXCLUDED</code>) would be missing from the bundle, and <code>test_lua_bundle_manifest</code> rejects it.
+In dynamic mode, <code>src/scripts/VeafDynamicLoader.lua</code> carries its own list.</p>
 <h3 id="logging">Logging<a class="headerlink" href="#logging" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nv">veaf</span><span class="p">.</span><span class="py">loggers</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="nv">moduleName</span><span class="p">.</span><span class="py">Id</span><span class="p">):</span><span class="nf">info</span><span class="p">(</span><span class="s2">&quot;Message&quot;</span><span class="p">)</span>
 <span class="nv">veaf</span><span class="p">.</span><span class="py">loggers</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="nv">moduleName</span><span class="p">.</span><span class="py">Id</span><span class="p">):</span><span class="nf">debug</span><span class="p">(</span><span class="s2">&quot;Debug: %s&quot;</span><span class="p">,</span><span class="w"> </span><span class="nv">variable</span><span class="p">)</span>
 <span class="nv">veaf</span><span class="p">.</span><span class="py">loggers</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="nv">moduleName</span><span class="p">.</span><span class="py">Id</span><span class="p">):</span><span class="nf">trace</span><span class="p">(</span><span class="s2">&quot;Trace: %s&quot;</span><span class="p">,</span><span class="w"> </span><span class="nv">veaf</span><span class="p">.</span><span class="nf">lp</span><span class="p">(</span><span class="nv">table</span><span class="p">))</span>
 </code></pre></div>
 <p>Log levels: <code>error</code> (1) → <code>warning</code> (2) → <code>info</code> (3) → <code>debug</code> (4) → <code>trace</code> (5). Default is <code>info</code> (3).</p>
+<p>That default is also a <strong>cap</strong>: <code>veaf.BaseLogLevel</code> is 3, and a logger created with a chattier level (<code>moduleName.LogLevel = "trace"</code>) is brought back to <code>info</code>.
+Only <code>veaf-build build --dev</code> lifts the cap (<code>veaf.Development = true</code> raises <code>BaseLogLevel</code> to <code>trace</code>).
+To raise the level of a normal mission, go through <code>mission.yaml</code> (below).</p>
 <p><strong><code>info</code> or <code>debug</code>?</strong> <code>info</code> is read by someone who did not go looking for it: a module loading, a
 version, a mission-wide setting, something refused, something that will not work. <code>debug</code> is the
 running commentary of one action ("bearing 25 used at 1.054x", "found 3 candidates", "lead vehicle
@@ -5219,10 +5296,13 @@ that level.</p>
 <span class="w">  </span><span class="nt">RADIO</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">logLevel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trace</span>
 </code></pre></div>
-<p>This generates <code>veaf.setConfig("MODULE_ID", "logLevel", "...")</code> calls in <code>veaf-config.lua</code>. Or use <code>--log-modules SPAWN,RADIO</code> on the CLI to silence everything else.</p>
+<p>This generates <code>veaf.setConfig("MODULE_ID", "logLevel", "...")</code> calls in <code>veaf-config.lua</code>. A module's level outranks <code>global_log_level</code>.
+Or use <code>--log-modules SPAWN,RADIO</code> on the CLI: every other module drops to <code>error</code>.</p>
 <p>For <strong>per-module runtime</strong> control (no rebuild), add the Lua call directly in <code>mission-script.lua</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veaf</span><span class="p">.</span><span class="py">loggers</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="s2">&quot;SPAWN&quot;</span><span class="p">):</span><span class="nf">setLevel</span><span class="p">(</span><span class="s2">&quot;debug&quot;</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span><span class="w">  </span><span class="c1">-- force=true bypasses BaseLogLevel cap</span>
 </code></pre></div>
+<p>This call has no effect on a mission that sets <code>global_log_level</code>: the global level replaces the logger's own.
+In that case, use <code>modules: SPAWN: logLevel</code> at build time.</p>
 <h3 id="scheduling-a-function">Scheduling a function<a class="headerlink" href="#scheduling-a-function" title="Permanent link">&para;</a></h3>
 <p>Do not call <code>timer.scheduleFunction</code> or <code>mist.scheduleFunction</code>. Use <code>veaf.scheduleFunction</code>, which
 puts the task on the native DCS timer while keeping the conveniences the code expects: repetition, a
@@ -5277,7 +5357,8 @@ reaching 60 now carries into the degree, as the decimal layout already did) and 
 (a position at exactly zero renders as <code>N</code>/<code>E</code>, the hemisphere test having moved from <code>&gt; 0</code> to
 <code>&gt;= 0</code>).</p>
 <h3 id="what-the-mission-holds">What the mission holds<a class="headerlink" href="#what-the-mission-holds" title="Permanent link">&para;</a></h3>
-<p><code>veafMissionDb.lua</code> answers three questions, and accumulates nothing else.</p>
+<p><code>veafMissionDb.lua</code> first answers three questions: what the editor placed, who the players are, which names VEAF took.
+It also holds unit id allocation (<code>veaf.getNextUnitId</code>) and the destroyed-scenery register (<code>veaf.getDestroyedSceneryInZones</code>, <code>veaf.isSceneryDestroyed</code>).</p>
 <p><strong>The editor snapshot</strong> — every group and unit placed in the Mission Editor, read once from
 <code>env.mission</code>. A <em>mission record</em> is not a live object: it exists for a unit that has not spawned yet
 and for one already destroyed. That is precisely what <code>Unit.getByName</code> cannot do, and why the index
@@ -5285,6 +5366,8 @@ exists at all.</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veaf</span><span class="p">.</span><span class="nf">getUnitRecord</span><span class="p">(</span><span class="nv">unitName</span><span class="p">)</span><span class="w">      </span><span class="c1">-- x, y, alt, type, groupName, coalition, coalitionId, category…</span>
 <span class="nv">veaf</span><span class="p">.</span><span class="nf">getGroupRecord</span><span class="p">(</span><span class="nv">groupName</span><span class="p">)</span>
 <span class="nv">veaf</span><span class="p">.</span><span class="nf">getGroupRecordById</span><span class="p">(</span><span class="nv">groupId</span><span class="p">)</span>
+<span class="nv">veaf</span><span class="p">.</span><span class="nf">getUnitRecordById</span><span class="p">(</span><span class="nv">unitId</span><span class="p">)</span>
+<span class="nv">veaf</span><span class="p">.</span><span class="nf">getGroupRecordForObject</span><span class="p">(</span><span class="nv">name</span><span class="p">)</span><span class="w"> </span><span class="c1">-- a group name, or the name of one of its units (statics)</span>
 <span class="nv">veaf</span><span class="p">.</span><span class="nf">getAllUnitRecords</span><span class="p">()</span><span class="w">          </span><span class="c1">-- to iterate</span>
 <span class="nv">veaf</span><span class="p">.</span><span class="nf">getAllGroupRecords</span><span class="p">()</span>
 <span class="nv">veaf</span><span class="p">.</span><span class="nf">getBullseye</span><span class="p">(</span><span class="s2">&quot;blue&quot;</span><span class="p">)</span><span class="w">          </span><span class="c1">-- straight from env.mission</span>
@@ -5306,13 +5389,15 @@ directly. <code>veaf.mist.getUnitData</code> was removed: it had no caller.</p>
 <hr />
 <h2 id="python-tools">Python Tools<a class="headerlink" href="#python-tools" title="Permanent link">&para;</a></h2>
 <h3 id="cli-architecture">CLI Architecture<a class="headerlink" href="#cli-architecture" title="Permanent link">&para;</a></h3>
-<p>Each <code>veaf-tools.exe</code> subcommand is implemented as a <code>*_injector/</code> package:</p>
-<div class="highlight"><pre><span></span><code>weather_injector/
-├── weather_worker.py    # Entry point (run() method)
-├── weather_manager.py   # Data transformation logic
-├── models.py            # Dataclass definitions
-└── weather_README.py    # Help/documentation strings
+<p>Each <code>veaf-tools.exe</code> command is a thin adapter, in <code>veaf_tools/commands/</code>, over a package that holds the logic: a <code>*_injector/</code> (<code>weather_injector</code>, <code>presets_injector</code>…), or <code>mission_builder</code>, <code>mission_extractor</code>, <code>campaign_manager</code>, <code>mission_briefing</code>.
+A package follows the Worker / Manager / data-model pattern:</p>
+<div class="highlight"><pre><span></span><code>waypoints_injector/
+├── waypoints_injector_worker.py   # Entry point: a class that inherits BaseWorker and implements work()
+├── waypoints_manager.py           # Data transformation logic
+└── waypoints_injector_README.py   # Help/documentation strings
 </code></pre></div>
+<p>Data models go in a <code>models.py</code>, or in a <code>models/</code> package when there are many (<code>weather_injector/models/</code>).
+<code>BaseWorker</code> lives in <code>veaf_libs/base_worker.py</code>.</p>
 <h3 id="logger-pattern">Logger Pattern<a class="headerlink" href="#logger-pattern" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">veaf_libs.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span><span class="p">,</span> <span class="n">console</span>
 
@@ -5324,12 +5409,12 @@ directly. <code>veaf.mist.getUnitData</code> was removed: it had no caller.</p>
 <h3 id="adding-a-new-tool">Adding a New Tool<a class="headerlink" href="#adding-a-new-tool" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Create <code>src/python/veaf-tools/new_feature_injector/</code></li>
-<li>Implement <code>new_feature_worker.py</code> with a <code>run()</code> method</li>
+<li>Implement <code>new_feature_injector_worker.py</code>: a class that inherits <code>BaseWorker</code> and implements <code>work()</code></li>
 <li>Register the command with <code>typer</code> under <code>veaf_tools/commands/</code>, then file it in a group in
    <code>veaf_tools/command_tree.py</code> — an unplaced command fails the tests, because it would vanish from
    <code>--help</code>. Nothing goes into <code>veaf-tools.py</code>: that entry point delegates to
    <code>veaf_tools.app.main()</code> and knows no commands.</li>
-<li>Add YAML config schema in <code>models.py</code></li>
+<li>Add the YAML config schema in the package's <code>models.py</code></li>
 </ol>
 <h3 id="shared-test-helpers">Shared Test Helpers<a class="headerlink" href="#shared-test-helpers" title="Permanent link">&para;</a></h3>
 <p><code>test/python/testlib/</code> holds the helpers several test files share. The folder is on pytest's
@@ -5362,12 +5447,18 @@ assignments out of <code>__init__</code> and fails naming the missing field and 
 3. Builds <code>veaf-tools.exe</code> and <code>veaf-tools-updater.exe</code> via PyInstaller, then starts each once with <code>--help</code>: an executable that does not start fails the build, with its error
 4. Creates <code>published.zip</code> with all artifacts + SHA256 checksum</p>
 <h3 id="publishing-a-release">Publishing a Release<a class="headerlink" href="#publishing-a-release" title="Permanent link">&para;</a></h3>
-<p>Use the release assistant prompt at <code>.prompts/generate-release-notes.md</code> to run the full release preparation interactively. It guides you through:
-1. Extracting changes from <code>[Unreleased]</code> in <code>CHANGELOG.md</code>
-2. Consolidation interview (theme, breaking changes, highlights)
-3. Writing and validating <code>RELEASE_NOTES.md</code>
-4. Administrative closure (CHANGELOG version bump, <code>pyproject.toml</code>, ROADMAP)
-5. Git commands to copy-paste</p>
+<p>Run the Claude Code <code>/release</code> command (<code>.claude/commands/release.md</code>) to prepare the release interactively.
+It guides you through:
+- <strong>Step 0</strong>: the pre-release checks (demo mission acceptance run, review of the whole documentation)
+- <strong>Step 1</strong>: Extracting changes from <code>[Unreleased]</code> in <code>CHANGELOG.md</code>
+- <strong>Step 2</strong>: Consolidation interview (theme, breaking changes, highlights)
+- <strong>Step 3</strong>: Writing and validating <code>RELEASE_NOTES.md</code>
+- <strong>Step 4</strong>: Administrative closure (CHANGELOG version bump, <code>pyproject.toml</code>, ROADMAP)
+- <strong>Step 5</strong>: Git operations (the flow below)
+- <strong>Step 6</strong>: Checking the publication, then the Discord announcement</p>
+<blockquote>
+<p>Do not use <code>.prompts/generate-release-notes.md</code>: that prompt is stale, it opens the release PR to <code>develop</code> and pushes a single tag.</p>
+</blockquote>
 <h4 id="release-flow">Release flow (git flow)<a class="headerlink" href="#release-flow" title="Permanent link">&para;</a></h4>
 <p>The AI assistant handles: creating <code>release/x.y.z</code> from <code>develop</code>, committing all release files, and
 opening the PR <strong>against <code>master</code></strong> — never against <code>develop</code>.</p>
@@ -5392,7 +5483,7 @@ git<span class="w"> </span>merge<span class="w"> </span>origin/master<span class
 git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>develop
 </code></pre></div>
 <blockquote>
-<p><strong><code>[skip ci]</code> on the back-merge:</strong> it carries exactly the code the release pull request just tested, and running it again redid seven workflows for nothing.
+<p><strong><code>[skip ci]</code> on the back-merge:</strong> it carries exactly the code the release pull request just tested, and running it again redid a dozen workflows for nothing.
 The <code>dev</code> docs and the bot's <code>develop</code> image catch up on the next merge into <code>develop</code>.
 For the same reason the checks no longer run on a push to <code>master</code>: only the workflows that publish something (the bot's <code>latest</code> image, the chatbot worker) still do.</p>
 <p><strong>Warning:</strong> pushing the tag is irreversible — only run after the PR is merged.</p>
@@ -5428,7 +5519,7 @@ Checksum verified before extraction
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>test-lua
 </code></pre></div>
 <p>Exit code <code>0</code> = all pass, <code>1</code> = failures.</p>
-<p>Works on Windows, Linux, and inside the DevContainer (auto-detects <code>lua5.1</code> / <code>lua51</code> / <code>lua</code> / Windows fallback path). Every candidate is <strong>queried with <code>lua -v</code></strong>: a 5.2+ interpreter is refused, with install instructions, rather than used — otherwise 5.4's incompatibilities look like regressions in the VEAF code.</p>
+<p>Works on Windows, Linux, and inside the DevContainer (auto-detects <code>lua5.1</code> / <code>lua51</code> / <code>lua</code> / Windows fallback path / the DCS <code>luae.exe</code>). Every candidate is <strong>queried with <code>lua -v</code></strong>: a 5.2+ interpreter is refused, with install instructions, rather than used — otherwise 5.4's incompatibilities look like regressions in the VEAF code.</p>
 <h3 id="filtered-run">Filtered Run<a class="headerlink" href="#filtered-run" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>test-lua<span class="w"> </span>--filter<span class="w"> </span>spawn
 poetry<span class="w"> </span>run<span class="w"> </span>test-lua<span class="w"> </span>--filter<span class="w"> </span>combat
@@ -5443,7 +5534,7 @@ poetry<span class="w"> </span>run<span class="w"> </span>test-lua<span class="w"
 <h3 id="infrastructure">Infrastructure<a class="headerlink" href="#infrastructure" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Framework:</strong> <a href="https://github.com/bluebird75/luaunit">luaunit</a> (bundled in <code>test/lua/luaunit.lua</code>)</li>
-<li><strong>DCS stubs:</strong> <code>test/lua/dcs_mocks.lua</code> — stubs for all DCS API namespaces</li>
+<li><strong>DCS stubs:</strong> <code>test/lua/dcs_mocks.lua</code> — DCS API stubs; <code>poetry run audit-dcs-mocks</code> lists the calls VEAF makes that the stubs do not cover</li>
 <li><strong>Module loader:</strong> <code>test/lua/veaf_loader.lua</code></li>
 <li>No DCS installation required</li>
 </ul>
@@ -5463,6 +5554,7 @@ poetry<span class="w"> </span>run<span class="w"> </span>test-lua<span class="w"
 <p>StyLua version: <strong>2.4.0</strong> (enforced by the <code>StyLua Formatting</code> CI job).
 Luacheck is enforced by the <code>Luacheck</code> CI job.</p>
 <h3 id="ci-jobs">CI Jobs<a class="headerlink" href="#ci-jobs" title="Permanent link">&para;</a></h3>
+<p>The names in the first column are the ones GitHub shows under the PR and that branch protection requires.</p>
 <table>
 <thead>
 <tr>
@@ -5477,7 +5569,7 @@ Luacheck is enforced by the <code>Luacheck</code> CI job.</p>
 </tr>
 <tr>
 <td><code>Luacheck</code></td>
-<td>No undefined globals, unused vars, or shadowing in <code>src/scripts/veaf/</code></td>
+<td>No undeclared global in <code>src/scripts/veaf/</code> (DCS and VEAF globals are listed in <code>.luacheckrc</code>); unused variables and shadowing are ignored by the configuration</td>
 </tr>
 <tr>
 <td><code>StyLua Formatting</code></td>
@@ -5496,15 +5588,28 @@ Luacheck is enforced by the <code>Luacheck</code> CI job.</p>
 <td>The packaged executable starts (<code>--help</code>) and runs a real command — the only job that can see a packaging defect, which is invisible from a checkout</td>
 </tr>
 <tr>
-<td><code>Docs Check</code></td>
-<td>Documentation links and anchors, FR/EN pairing, pages missing from the menu</td>
+<td><code>veaf-logs-exe-smoke</code></td>
+<td>The same check for the <code>veaf-logs</code> executable</td>
 </tr>
 <tr>
-<td><code>Release</code></td>
-<td>Triggered on <code>published-v*</code> tag push — builds and publishes to GitHub</td>
+<td><code>Links, anchors, translations, nav (+ repo-wide links)</code></td>
+<td><code>Docs Check</code> workflow: documentation links and anchors, FR/EN pairing, pages missing from the menu</td>
+</tr>
+<tr>
+<td><code>Gitleaks</code></td>
+<td>No committed secret</td>
+</tr>
+<tr>
+<td><code>quality</code>, <code>container</code></td>
+<td><code>Support Bot</code> workflow: support bot quality and image</td>
+</tr>
+<tr>
+<td><code>Go vet, tests and parity</code></td>
+<td><code>Go CI</code> workflow</td>
 </tr>
 </tbody>
 </table>
+<p>The <code>Release</code> workflow is not a PR check: it is triggered by pushing a <code>published-v*</code> tag, and builds and publishes to GitHub.</p>
 <p>All CI jobs must be green before a PR can be merged. Exception: <code>dcs-mock-coverage</code> is
 <code>continue-on-error</code> — informative, it does not block the merge.</p>
 <p>On <code>develop</code> these checks are <strong>required</strong> by a branch protection rule: that is what makes
@@ -5520,7 +5625,7 @@ job's <code>GATE_PATHS</code> — <code>test_ci_trigger_paths.py</code> checks t
 <p>The <code>Docs Check</code> CI job runs exactly that command, which chains <strong>three passes</strong>: the main pass
 over <code>doc/</code> (the table below), a relative-link pass over the rest of the repository (<code>.backlog/</code>,
 <code>docs/</code>, the root pages), and a documentation-coverage pass (every capability the code defines
-must be named by its reference page). The main pass refuses four kinds of rot that had quietly
+must be named by its reference page). The main pass refuses the kinds of rot that had quietly
 accumulated before it existed (see the <code>DOC-AUDIT-PASS</code> lot):</p>
 <table>
 <thead>
@@ -5541,6 +5646,10 @@ accumulated before it existed (see the <code>DOC-AUDIT-PASS</code> lot):</p>
 <tr>
 <td>cross-page anchor derived from a heading</td>
 <td>it breaks on the first reword and <strong>differs between FR and EN</strong>; declare <code>{#anchor}</code></td>
+</tr>
+<tr>
+<td>English page linking to the French version of a translated page</td>
+<td>239 such links had piled up across 38 pages before anyone counted</td>
 </tr>
 <tr>
 <td>FR page with no <code>.en.md</code>, or absent from the <code>nav</code></td>
@@ -5587,10 +5696,12 @@ landed after the tag would never reach the pages. Use the <code>Deploy Docs</cod
 <p>The version you enter is also the one stamped into the pages — otherwise republishing 6.12.0 from a
 6.12.1 tree would stamp 6.12.1 onto them. Leaving <code>version</code> empty simply redeploys the <code>dev</code> alias.</p>
 <h3 id="releasing-a-new-version">Releasing a new version<a class="headerlink" href="#releasing-a-new-version" title="Permanent link">&para;</a></h3>
-<p>Push a <code>published-v*</code> tag — the <code>Release</code> CI workflow does everything automatically:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>published-v&lt;version&gt;
-git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>published-v&lt;version&gt;
+<p>Push <strong>both</strong> tags from <code>master</code>, once the release pull request is merged — the <code>Release</code> CI workflow does the rest automatically:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>published-v&lt;version&gt;<span class="w">      </span><span class="c1"># → executables, published.zip, capture kit</span>
+git<span class="w"> </span>tag<span class="w"> </span>v&lt;version&gt;<span class="w">                </span><span class="c1"># → versioned documentation + &quot;latest&quot; alias</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>published-v&lt;version&gt;<span class="w"> </span>v&lt;version&gt;
 </code></pre></div>
+<p>The full process (release branch, PR target, merge method, back-merge) is described in <a href="#release-flow">Release flow</a>.</p>
 <hr />
 <h2 id="developer-mode">Developer Mode<a class="headerlink" href="#developer-mode" title="Permanent link">&para;</a></h2>
 <p>Developer mode lets you test local changes to <code>veaf-scripts.lua</code> without publishing a release.
@@ -5599,7 +5710,7 @@ instead of the <code>published/</code> folder shipped with veaf-tools.</p>
 <h3 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Clone VEAF-Mission-Creation-Tools locally</li>
-<li>Build the Lua bundle: <code>poetry run veaf-build build</code> → produces <code>build/veaf-scripts.lua</code></li>
+<li>Build the Lua bundle: <code>poetry run veaf-build build --skip-python</code> → produces <code>build/veaf-scripts.lua</code> (without <code>--skip-python</code>, the build also rebuilds the executables, which takes several minutes)</li>
 </ol>
 <h3 id="activation-priority-order--first-match-wins">Activation (priority order — first match wins)<a class="headerlink" href="#activation-priority-order--first-match-wins" title="Permanent link">&para;</a></h3>
 <table>
@@ -5653,7 +5764,7 @@ instead of the <code>published/</code> folder shipped with veaf-tools.</p>
 </table>
 <p>When passed via CLI, both <code>dev_mode</code> and <code>scripts_path</code> are persisted in <code>mission.yaml</code>.</p>
 <p>Persisting rewrites the <code>build:</code> section <strong>only</strong>: everything around it — comments, other
-sections, including any placed <strong>after</strong> it — is preserved, and line endings stay LF. Until
+sections, including any placed <strong>after</strong> it — is preserved, and line endings stay LF. Before
 6.15.2 that held only for content <em>before</em> the section: the build truncated the file at its
 marker, so a block written after <code>build:</code> vanished on the next build, silently.</p>
 <h3 id="effect-on-the-build">Effect on the build<a class="headerlink" href="#effect-on-the-build" title="Permanent link">&para;</a></h3>
@@ -5667,7 +5778,7 @@ marker, so a block written after <code>build:</code> vanished on the next build,
 <tbody>
 <tr>
 <td><code>dev_mode: false</code> (default)</td>
-<td><code>published/src/scripts/veaf/veaf-scripts.lua</code> (released copy)</td>
+<td><code>&lt;scripts_path&gt;/src/scripts/veaf/veaf-scripts.lua</code>, or <code>&lt;mission folder&gt;/published/src/scripts/veaf/veaf-scripts.lua</code> without a <code>scripts_path</code> (released copy)</td>
 </tr>
 <tr>
 <td><code>dev_mode: true</code></td>
@@ -5680,11 +5791,11 @@ marker, so a block written after <code>build:</code> vanished on the next build,
 <span class="n">code</span> <span class="n">src</span><span class="p">/</span><span class="n">scripts</span><span class="p">/</span><span class="n">veaf</span><span class="p">/</span><span class="n">veafSpawn</span><span class="p">.</span><span class="n">lua</span>
 
 <span class="c"># 2. Rebuild the Lua bundle</span>
-<span class="n">poetry</span> <span class="n">run</span> <span class="n">veaf-build</span> <span class="n">build</span>
+<span class="n">poetry</span> <span class="n">run</span> <span class="n">veaf-build</span> <span class="n">build</span> <span class="p">-</span><span class="n">-skip-python</span>
 
 <span class="c"># 3. Build a test mission using the local scripts</span>
 <span class="nb">cd </span><span class="n">path</span><span class="p">/</span><span class="n">to</span><span class="p">/</span><span class="n">my-mission</span>
-<span class="n">veaf-tools</span> <span class="n">mission</span> <span class="n">build</span> <span class="p">-</span><span class="n">-dev-mode</span> <span class="p">-</span><span class="n">-scripts-path</span> <span class="n">path</span><span class="p">/</span><span class="n">to</span><span class="p">/</span><span class="n">VEAF-Mission-Creation-Tools</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="p">-</span><span class="n">-dev-mode</span> <span class="p">-</span><span class="n">-scripts-path</span> <span class="s2">&quot;path\to\VEAF-Mission-Creation-Tools&quot;</span>
 </code></pre></div>
 <hr />
 <h2 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h2>
@@ -5692,7 +5803,7 @@ marker, so a block written after <code>build:</code> vanished on the next build,
 <ul>
 <li><strong>Feature work:</strong> create <code>feature/xxx</code> from <code>develop</code>, open PR → <code>develop</code></li>
 <li><strong>Bug fixes:</strong> create <code>fix/xxx</code> from <code>develop</code>, open PR → <code>develop</code></li>
-<li><strong>Hotfixes to production:</strong> <code>fix/xxx</code> from <code>master</code>, PR → <code>master</code></li>
+<li><strong>No hotfix branch:</strong> an urgent fix also starts from <code>develop</code> and ships with the next release; nothing is ever committed directly to <code>master</code></li>
 <li><strong>Releases:</strong> <code>release/X.Y.Z</code> (no <code>v</code>) from <code>develop</code>, PR → <code>master</code></li>
 </ul>
 <h3 id="commit-convention">Commit Convention<a class="headerlink" href="#commit-convention" title="Permanent link">&para;</a></h3>
@@ -5717,7 +5828,7 @@ docs(api): document veafMove tanker helpers
 <ul>
 <li><a href="../../LUA_API_REFERENCE/">Lua API Reference</a> — full public API for the modules</li>
 <li><a href="../../TESTING/">Testing Guide</a> — test infrastructure details</li>
-<li><a href="../../CLI_REFERENCE/">CLI Reference</a> — all 25 <code>veaf-tools</code> commands and every option</li>
+<li><a href="../../CLI_REFERENCE/">CLI Reference</a> — every <code>veaf-tools</code> command and every option</li>
 <li><a href="../../ROADMAP/">Roadmap</a> — planned work</li>
 </ul>
 

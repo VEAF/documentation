@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3945,7 +4001,17 @@ en dehors de cette hiérarchie : il n'ouvre que les commandes déclarées <code>
 <a href="../../GUIDE/#security-tiers">Guide du créateur de mission</a>.</p>
 <hr />
 <h2 id="définir-les-mots-de-passe">Définir les mots de passe<a class="headerlink" href="#définir-les-mots-de-passe" title="Permanent link">&para;</a></h2>
-<p>Les mots de passe sont stockés sous forme de hachages SHA-1 pour la sécurité. Utilisez la fonction intégrée <code>sha1</code> :</p>
+<p>Le plus simple passe par le bloc <code>security:</code> du <code>mission.yaml</code> (voir la <a href="../../../MISSION_YAML_REFERENCE/">référence de <code>mission.yaml</code></a>) :</p>
+<div class="highlight"><pre><span></span><code><span class="nt">security</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">password_hashes</span><span class="p">:</span><span class="w">          </span><span class="c1"># mot de passe SENIOR_PILOT (ouvre aussi KNOWN_PILOT)</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;&lt;hash</span><span class="nv"> </span><span class="s">SHA-1&gt;&quot;</span>
+<span class="w">  </span><span class="nt">password_mm_hashes</span><span class="p">:</span><span class="w">       </span><span class="c1"># mot de passe Mission Master</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;&lt;hash</span><span class="nv"> </span><span class="s">SHA-1&gt;&quot;</span>
+</code></pre></div>
+<p>Calculez le hash avec <a href="../../../CLI_REFERENCE/#password-hash"><code>.\veaf-tools.exe mission password-hash</code></a> : la commande demande le mot de passe en saisie masquée et n'affiche que le hash.
+Le build efface alors les mots de passe livrés par défaut avant d'ajouter les vôtres.
+Conséquence : plus aucun mot de passe n'ouvre le palier <code>ADMIN</code> ; ce palier vient du niveau inscrit dans <code>veaf-pilots.txt</code>.</p>
+<p>Pour un réglage plus fin (un mot de passe <code>ADMIN</code> par exemple), écrivez les tables vous-même, avec la fonction intégrée <code>sha1</code> :</p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- Dans mission-script.lua (après chargement de veafSecurity)</span>
 
 <span class="c1">-- Effacer les mots de passe livrés par défaut et définir les vôtres. Les tables gardent les</span>
@@ -4037,7 +4103,11 @@ réel des pilotes n'était même plus consulté : le mécanisme grossier désact
 </div>
 <hr />
 <h2 id="désactiver-la-sécurité-développement--solo">Désactiver la sécurité (développement / solo)<a class="headerlink" href="#désactiver-la-sécurité-développement--solo" title="Permanent link">&para;</a></h2>
-<p>Pour les tests ou les missions solo où la sécurité n'est pas nécessaire :</p>
+<p>Pour les tests ou les missions solo où la sécurité n'est pas nécessaire, écrivez dans le <code>mission.yaml</code> :</p>
+<div class="highlight"><pre><span></span><code><span class="nt">security</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">disabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>Le build en tire la ligne Lua suivante, que vous pouvez aussi écrire vous-même dans <code>mission-script.lua</code> :</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veaf</span><span class="p">.</span><span class="py">SecurityDisabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 </code></pre></div>
 <p>Cela contourne toutes les vérifications de sécurité globalement.</p>
@@ -4058,7 +4128,7 @@ une seule fois par mission, et <strong>sera retirée en v7</strong> : migrez ver
 <h2 id="sécurité-au-niveau-du-module">Sécurité au niveau du module<a class="headerlink" href="#sécurité-au-niveau-du-module" title="Permanent link">&para;</a></h2>
 <p>Il n'y a pas de réglage global par module : chaque commande déclare son palier en littéral au moment
 de son enregistrement, et le répartiteur applique le contrôle avant d'exécuter. Exemple pour spawn :</p>
-<div class="highlight"><pre><span></span><code><span class="c1">-- Le deuxième argument est le palier exigé : &quot;L9&quot;, &quot;L1&quot;, &quot;MM&quot; ou &quot;OPEN&quot;</span>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Le deuxième argument est le palier exigé : &quot;KNOWN_PILOT&quot;, &quot;SENIOR_PILOT&quot;, &quot;ADMIN&quot;, &quot;MM&quot; ou &quot;OPEN&quot;</span>
 <span class="nv">veafSpawn</span><span class="p">.</span><span class="nf">registerCommandHandler</span><span class="p">(</span><span class="s2">&quot;smoke&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;OPEN&quot;</span><span class="p">,</span><span class="w"> </span><span class="kr">function</span><span class="p">(</span><span class="nv">eventPos</span><span class="p">,</span><span class="w"> </span><span class="nv">options</span><span class="p">,</span><span class="w"> </span><span class="nv">coalition</span><span class="p">,</span><span class="w"> </span><span class="nv">markId</span><span class="p">,</span><span class="w"> </span><span class="nv">bypassSecurity</span><span class="p">)</span>
 <span class="w">  </span><span class="c1">-- ...</span>
 <span class="kr">end</span><span class="p">)</span>

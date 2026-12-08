@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ALIASES/" class="md-nav__link">
         
   
@@ -2004,6 +2032,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -4060,7 +4116,7 @@ Le détail de chaque commande est dans <a href="../CONVERT_OTHER/">CONVERT_OTHER
 </blockquote>
 <h2 id="prérequis">Prérequis<a class="headerlink" href="#prérequis" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>veaf-tools</code> (ou <code>veaf-tools.exe</code>) à jour.</li>
+<li><code>veaf-tools.exe</code> à jour (lancez <code>.\veaf-tools-updater.exe</code>).</li>
 <li>L'archive de release Foothold de la carte visée (p. ex. Caucasus) — voir ci-dessous.</li>
 <li>Le profil de conversion <strong><code>foothold</code></strong> (livré avec les outils).</li>
 </ul>
@@ -4155,7 +4211,7 @@ donc sans aucun effet.</p>
 Nouvelle version Lekaa ──► convert-other --update ──► (re)validate ──► build
 </code></pre></div>
 <h2 id="1-initialiser-adopter">1. Initialiser (adopter)<a class="headerlink" href="#1-initialiser-adopter" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>veaf-tools<span class="w"> </span>convert<span class="w"> </span>other<span class="w"> </span>Foothold_CA_4.4.1_Multi_Language_Coldwar-Modern-Vietnam.zip<span class="w"> </span>&lt;dossier-mission&gt;<span class="w"> </span>--profile<span class="w"> </span>foothold
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">convert</span> <span class="n">other</span> <span class="n">Foothold_CA_4</span><span class="p">.</span><span class="n">4</span><span class="p">.</span><span class="n">1_Multi_Language_Coldwar-Modern-Vietnam</span><span class="p">.</span><span class="n">zip</span> <span class="p">&lt;</span><span class="n">dossier-mission</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-profile</span> <span class="n">foothold</span>
 </code></pre></div>
 <p><code>convert-other</code> extrait le <code>.miz</code> (de l'archive si besoin), détecte les scripts chargés par
 les triggers natifs (dans l'ordre), et génère un <code>mission.yaml</code> avec :</p>
@@ -4199,7 +4255,6 @@ Le profil <code>foothold</code> <strong>scaffolde déjà</strong> ces désactiva
 <span class="w">  </span><span class="nt">ctld</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">  </span><span class="nt">aien</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">  </span><span class="nt">csar</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="w">  </span><span class="nt">hercules</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">  </span><span class="nt">skynet</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">  </span><span class="nt">tum</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
@@ -4218,7 +4273,7 @@ changez (le reste de <code>Foothold Config.lua</code> reste intact et se met à 
   renommage amont fait échouer <code>validate</code> et le build ;</li>
 <li>le <code>target</code> doit <strong>désigner un script de la mission</strong>. Sinon l'override serait chargé en
   dernier, après le script de setup qui a déjà lu les réglages, et n'aurait donc aucun effet —
-  une panne silencieuse, désormais bloquée.</li>
+  une panne silencieuse, que <code>validate</code> bloque.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="nt">config_override</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Foothold</span><span class="nv"> </span><span class="s">Config.lua&quot;</span>
@@ -4285,14 +4340,18 @@ chaque option fait.</p>
 récentes de Lekaa embarquent les appareils et les armements de l'époque, sélectionnés par
 <code>Era</code>. Sur la carte Irak, l'ère Cold-War s'appelle <code>Gulfwar</code>.</p>
 <h2 id="3-valider">3. Valider<a class="headerlink" href="#3-valider" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>veaf-tools<span class="w"> </span>mission<span class="w"> </span>validate<span class="w"> </span>&lt;dossier-mission&gt;
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">validate</span> <span class="p">&lt;</span><span class="n">dossier-mission</span><span class="p">&gt;</span>
 </code></pre></div>
 <p>Vérifie la syntaxe, la sémantique des modules, l'existence des <code>custom_scripts</code>,
 les incompatibilités du profil, et que <strong>chaque segment de clé <code>config_override</code>
 existe</strong> dans le code Foothold injecté.</p>
 <h2 id="4-construire-les-deux-variantes">4. Construire les deux variantes<a class="headerlink" href="#4-construire-les-deux-variantes" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>veaf-tools<span class="w"> </span>mission<span class="w"> </span>build<span class="w"> </span>&lt;dossier-mission&gt;
+<div class="highlight"><pre><span></span><code><span class="nb">Set-Location</span> <span class="p">&lt;</span><span class="n">dossier-mission</span><span class="p">&gt;</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span>
 </code></pre></div>
+<p>Lancez le build <strong>depuis le dossier de mission</strong> : le premier argument de <code>mission build</code> est le nom de la mission, pas son dossier.
+Sans argument, le nom vient de <code>mission.name</code> dans <code>mission.yaml</code>.
+Si <code>veaf-tools.exe</code> n'est pas dans ce dossier, appelez-le par son chemin complet : <code>&amp; "C:\chemin\vers\veaf-tools.exe" mission build</code>.</p>
 <p>Un seul build produit <strong>deux</strong> <code>.miz</code> : <code>…_MODERN.miz</code> et <code>…_COLD_WAR.miz</code>. Chaque
 variante : config amont intacte → petit <code>veaf-config-override.lua</code> réassignant
 <code>Era</code> (chargé entre la config et le setup) → triggers natifs supprimés →
@@ -4308,13 +4367,13 @@ l'ère). C'est l'étape de validation finale avant de publier le dossier mission
 <h2 id="mettre-à-jour-nouvelle-version-lekaa">Mettre à jour (nouvelle version Lekaa)<a class="headerlink" href="#mettre-à-jour-nouvelle-version-lekaa" title="Permanent link">&para;</a></h2>
 <p>Quand Foothold sort une nouvelle release, téléchargez la nouvelle archive et ré-importez-la
 <strong>dans le même dossier</strong> :</p>
-<div class="highlight"><pre><span></span><code>veaf-tools<span class="w"> </span>convert<span class="w"> </span>other<span class="w"> </span>&lt;nouvelle_release.zip&gt;<span class="w"> </span>&lt;dossier-mission&gt;<span class="w"> </span>--profile<span class="w"> </span>foothold<span class="w"> </span>--update
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">convert</span> <span class="n">other</span> <span class="p">&lt;</span><span class="n">nouvelle_release</span><span class="p">.</span><span class="n">zip</span><span class="p">&gt;</span> <span class="p">&lt;</span><span class="n">dossier-mission</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-profile</span> <span class="n">foothold</span> <span class="p">-</span><span class="n">-update</span>
 </code></pre></div>
 <p><code>--update</code> rafraîchit les scripts tiers et la base de mission, <strong>préserve votre
 <code>mission.yaml</code> réglé</strong>, et normalise les noms versionnés (<code>Moose_&lt;date&gt;.lua</code> → <code>Moose.lua</code>,
 <code>Splash_Damage_&lt;version&gt;_leka.lua</code> → <code>Splash_Damage.lua</code>).</p>
 <p>Il <strong>aligne aussi les <code>delay_seconds:</code> sur l'étalement de la nouvelle version</strong>, <strong>supprime les scripts que Lekaa ne fournit plus</strong> et <strong>réécrit <code>custom_scripts:</code> sur ce que charge la nouvelle version</strong>, dans son ordre de chargement.
-C'est ce qui couvre un renommage amont : en 5.3.0, <code>zoneCommander.lua</code> devient <code>zoneCommanderv2.lua</code> sur les dix cartes, et l'ancienne liste aurait chargé l'ancien moteur avec la nouvelle config.
+C'est ce qui couvre un renommage amont : en 5.3.0, <code>zoneCommander.lua</code> devient <code>zoneCommanderv2.lua</code> dans toutes les missions, et l'ancienne liste aurait chargé l'ancien moteur avec la nouvelle config.
 Vos propres scripts restent dans la liste, après ceux de Lekaa.</p>
 <p>Le rapport (<code>convert-other-report.md</code>) énumère tout : scripts ajoutés, mis à jour, supprimés, entrées de <code>custom_scripts:</code> ajoutées ou retirées, et chaque délai écrit.
 Relisez-le, puis revalidez et reconstruisez. Voir <a href="../CONVERT_OTHER/">CONVERT_OTHER</a>.</p>

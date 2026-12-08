@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3985,7 +4041,7 @@
 </blockquote>
 <hr />
 <h2 id="objectif">Objectif<a class="headerlink" href="#objectif" title="Permanent link">&para;</a></h2>
-<p>Gère les ressources persistantes d'une mission — ravitailleurs, AWACS, JTAC. Fournit des entrées dans le menu radio F10 pour chaque ressource : informations (position, TACAN, fréquence), réapparition après perte, et désactivation optionnelle.</p>
+<p>Gère les ressources persistantes d'une mission — ravitailleurs, AWACS, JTAC. Fournit des entrées dans le menu radio F10 pour chaque ressource : état et texte d'information (TACAN, fréquence… tels que vous les écrivez), réapparition après perte, et désactivation optionnelle.</p>
 <hr />
 <h2 id="dépendances">Dépendances<a class="headerlink" href="#dépendances" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4013,8 +4069,8 @@
 <span class="w">        </span><span class="nt">information</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;Tacan</span><span class="nv"> </span><span class="s">51Y\nU251.00</span><span class="nv"> </span><span class="s">(21)&#39;</span><span class="w">  </span><span class="c1"># guillemets simples : \n est conservé tel quel → échappement Lua valide</span>
 <span class="w">        </span><span class="nt">linked</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                    </span><span class="c1"># nom d&#39;une ressource liée (optionnel)</span>
 <span class="w">        </span><span class="nt">jtac</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1688</span><span class="w">                      </span><span class="c1"># code laser — la ressource est un JTAC qui illumine avec ce code (optionnel)</span>
-<span class="w">        </span><span class="nt">freq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                      </span><span class="c1"># fréquence de remplacement pour l&#39;affichage infos (optionnel)</span>
-<span class="w">        </span><span class="nt">mod</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                       </span><span class="c1"># modulation radio (AM | FM, optionnel)</span>
+<span class="w">        </span><span class="nt">freq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                      </span><span class="c1"># fréquence radio du JTAC, avec jtac (optionnel)</span>
+<span class="w">        </span><span class="nt">mod</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                       </span><span class="c1"># modulation radio du JTAC (AM | FM, optionnel)</span>
 <span class="w">        </span><span class="nt">coalition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                 </span><span class="c1"># BLUE | RED : montrée à ce camp seulement (absent : aux deux)</span>
 </code></pre></div>
 <table>
@@ -4096,14 +4152,14 @@
 <td>nombre</td>
 <td><code>null</code></td>
 <td>Non</td>
-<td>Fréquence de remplacement pour l'affichage des infos (MHz)</td>
+<td>Avec <code>jtac</code> : fréquence radio sur laquelle le JTAC parle, transmise à CTLD (MHz)</td>
 </tr>
 <tr>
 <td><code>assets[].mod</code></td>
 <td>string</td>
 <td><code>null</code></td>
 <td>Non</td>
-<td>Modulation radio de remplacement (<code>AM</code> ou <code>FM</code>)</td>
+<td>Avec <code>jtac</code> : modulation radio du JTAC (<code>AM</code> ou <code>FM</code>)</td>
 </tr>
 <tr>
 <td><code>assets[].coalition</code></td>
@@ -4138,7 +4194,7 @@
 <span class="w">  </span><span class="p">{</span>
 <span class="w">    </span><span class="nv">name</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;KC-135 Texaco&quot;</span><span class="p">,</span><span class="w">       </span><span class="c1">-- nom du groupe DCS dans la mission</span>
 <span class="w">    </span><span class="nv">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Texaco (KC-135)&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nv">information</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Tacan 51Y</span><span class="se">\n</span><span class="s2">U251.00 (21)&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">-- texte des Infos (truthy → ajoute le bouton Infos)</span>
+<span class="w">    </span><span class="nv">information</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Tacan 51Y</span><span class="se">\n</span><span class="s2">U251.00 (21)&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">-- texte des Infos (présent → ajoute le bouton Infos)</span>
 <span class="w">    </span><span class="nv">disposable</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">   </span><span class="c1">-- permettre aux joueurs de le désactiver</span>
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="p">{</span>
@@ -4182,7 +4238,7 @@
 <td><code>information</code></td>
 <td>string</td>
 <td>Non</td>
-<td>Texte des infos affiché aux joueurs ; non vide → ajoute le bouton Infos</td>
+<td>Texte des infos affiché aux joueurs ; présent, même vide, il ajoute le bouton Infos</td>
 </tr>
 <tr>
 <td><code>disposable</code></td>
@@ -4234,7 +4290,8 @@ c'est une escorte dont la tâche pointe vers un groupe qui n'existe plus, qui su
 jusqu'au bout puis rentre.</p>
 <hr />
 <h2 id="menu-radio-f10">Menu radio F10<a class="headerlink" href="#menu-radio-f10" title="Permanent link">&para;</a></h2>
-<p>Les ressources apparaissent sous <strong>F10 → MOYENS</strong> (<strong>ASSETS</strong> dans une mission en anglais). Une ressource sans <code>information</code> ni <code>disposable</code> est une simple commande <strong>Réapparition de [description]</strong> ; sinon un sous-menu est créé avec :</p>
+<p>Les ressources apparaissent sous <strong>F10 → Autres → VEAF → MOYENS</strong> (<strong>ASSETS</strong> dans une mission en anglais).
+Une ressource sans <code>information</code>, sans <code>disposable</code> et sans <code>coalition</code> est une simple commande <strong>Réapparition de [description]</strong> ; sinon un sous-menu est créé avec :</p>
 <ul>
 <li><strong>Réapparition de [description]</strong> — fait réapparaître le groupe à sa position d'origine</li>
 <li><strong>Infos sur [description]</strong> — affiche le texte d'information (si <code>information</code> est renseigné)</li>
@@ -4244,7 +4301,8 @@ jusqu'au bout puis rentre.</p>
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Le groupe DCS doit exister dans l'éditeur de mission avec exactement le nom utilisé dans <code>name</code></li>
-<li>Les informations du ravitailleur (TACAN, fréquence) sont lues depuis les paramètres de route/waypoint du groupe DCS</li>
+<li>Les informations affichées (TACAN, fréquence) sont le texte de <code>information</code>, tel quel : le module ne les lit pas dans les tâches du groupe DCS</li>
+<li>Depuis <code>mission.yaml</code>, chaque ressource reçoit un <code>information</code> (vide si vous n'en donnez pas) : elle a donc toujours son sous-menu avec <strong>Infos sur …</strong>. <code>disposable</code> ne se règle qu'en Lua</li>
 </ul>
 <hr />
 <h2 id="voir-aussi">Voir aussi<a class="headerlink" href="#voir-aussi" title="Permanent link">&para;</a></h2>

@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1887,6 +1915,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3833,7 +3889,7 @@ Voir <a href="../../GUIDE/#powershell-vs-cmd">PowerShell ou invite de commandes 
 <p>Vous n'ajoutez <strong>jamais</strong> un déclencheur VEAF à la main dans l'éditeur DCS. Et comme l'étape 3
 nettoie avant d'injecter, reconstruire dix fois de suite produit dix fois le même résultat.</p>
 <h2 id="pipeline-steps">Les étapes du pipeline<a class="headerlink" href="#pipeline-steps" title="Permanent link">&para;</a></h2>
-<p>Chacune s'exécute <strong>si son fichier est présent</strong>, dans cet ordre :</p>
+<p>Elles s'exécutent dans cet ordre :</p>
 <table>
 <thead>
 <tr>
@@ -3844,11 +3900,6 @@ nettoie avant d'injecter, reconstruire dix fois de suite produit dix fois le mê
 </thead>
 <tbody>
 <tr>
-<td><code>presets</code></td>
-<td><code>src/presets.yaml</code></td>
-<td><a href="../radio-presets/">préréglages radio</a></td>
-</tr>
-<tr>
 <td><code>spawnable_aircrafts</code></td>
 <td><code>src/spawnables.yaml</code></td>
 <td><a href="../spawnables/">groupes spawnables</a></td>
@@ -3857,6 +3908,11 @@ nettoie avant d'injecter, reconstruire dix fois de suite produit dix fois le mê
 <td><code>dynamic_slot_templates</code></td>
 <td><code>src/dynamic-slot-templates.yaml</code></td>
 <td><a href="../dynamic-slots/">slots dynamiques</a></td>
+</tr>
+<tr>
+<td><code>presets</code></td>
+<td><code>src/presets.yaml</code></td>
+<td><a href="../radio-presets/">préréglages radio</a></td>
 </tr>
 <tr>
 <td><code>waypoints</code></td>
@@ -3880,6 +3936,13 @@ nettoie avant d'injecter, reconstruire dix fois de suite produit dix fois le mê
 </tr>
 </tbody>
 </table>
+<p>La plupart ne s'exécutent que si leur fichier est présent.
+Trois font exception :</p>
+<ul>
+<li><code>spawnable_aircrafts</code> et <code>dynamic_slot_templates</code> prennent le catalogue livré quand votre fichier ne contient aucun groupe ;</li>
+<li><code>spawn_data</code> tourne toujours, avec ou sans <code>src/spawn-groups.yaml</code> : la base de spawn VEAF doit partir dans la mission.</li>
+</ul>
+<p>Les préréglages radio passent après les deux catalogues d'appareils : ils doivent trouver les slots que ceux-ci ont créés.</p>
 <p>Pour en couper une :</p>
 <div class="highlight"><pre><span></span><code><span class="nt">pipeline</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">weather</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
@@ -3910,7 +3973,7 @@ avertissement.</p>
 </tr>
 <tr>
 <td><code>build</code> (rien)</td>
-<td>le nom vient de <code>mission.name</code> dans <code>mission.yaml</code></td>
+<td><code>mission.name</code> de <code>mission.yaml</code>, suivi de la date, par exemple <code>Ma-Mission_AAAAMMJJ.miz</code> ; <code>mission.date_suffix: false</code> retire la date</td>
 </tr>
 </tbody>
 </table>

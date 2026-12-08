@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3836,18 +3892,25 @@
 <p><strong>Module ID:</strong> <code>MISSILEGUARDIAN</code> | <strong>Fichier:</strong> <code>veafMissileGuardian.lua</code></p>
 <hr />
 <blockquote>
-<p><strong>Module expérimental / incomplet.</strong> Ce module est à l'état de squelette (version <code>0.0.2</code>). Les classes décrites ci-dessous existent mais la logique de protection n'est pas encore implémentée (<code>veafMissileGuardian.getLargeScaleProtector()</code> et le watchdog du protecteur sont des ébauches). À utiliser uniquement à des fins exploratoires.</p>
+<p><strong>Module expérimental / incomplet.</strong> Ce module est à l'état de squelette. Les classes décrites ci-dessous existent mais la logique de protection n'est pas encore implémentée (<code>veafMissileGuardian.getLargeScaleProtector()</code> et le watchdog du protecteur sont des ébauches). À utiliser uniquement à des fins exploratoires.</p>
 </blockquote>
 <hr />
 <h2 id="objectif">Objectif<a class="headerlink" href="#objectif" title="Permanent link">&para;</a></h2>
 <p>Vise à intercepter et détruire les missiles entrants pour protéger des ressources désignées. Un <code>VeafMG_Guardian</code> observe des unités et réagit lorsqu'un tir vise l'une d'elles dans une zone protégée, en avertissant la cible.</p>
 <hr />
 <h2 id="dépendances">Dépendances<a class="headerlink" href="#dépendances" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>veafRadio</code> — menu F10</li>
+</ul>
 <hr />
 <h2 id="activation">Activation<a class="headerlink" href="#activation" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafMissileGuardian</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
-<p><code>initialize()</code> construit le menu radio « GUARDIAN ». Définissez ensuite un gardien :</p>
+<blockquote>
+<p><strong>Désactivé par défaut</strong> dans le <code>mission.yaml</code> livré : décommentez <code>MISSILEGUARDIAN: true</code> sous <code>modules:</code>.
+Le build appelle alors <code>initialize()</code> pour vous ; ne l'écrivez pas dans <code>mission-script.lua</code>.</p>
+</blockquote>
+<p><code>initialize()</code> construit le menu radio <strong>GUARDIAN</strong> (F10 → Autres → VEAF → GUARDIAN). Définissez ensuite un gardien dans <code>mission-script.lua</code> :</p>
 <div class="highlight"><pre><span></span><code><span class="kd">local</span><span class="w"> </span><span class="nv">guardian</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">VeafMG_Guardian</span><span class="p">:</span><span class="nf">new</span><span class="p">()</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setName</span><span class="p">(</span><span class="s2">&quot;carrier-defense&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setFriendlyName</span><span class="p">(</span><span class="s2">&quot;Carrier Defense&quot;</span><span class="p">)</span>
@@ -3910,7 +3973,7 @@
 </tr>
 <tr>
 <td><strong>Être averti</strong> quand un tir vise une unité protégée dans la zone</td>
-<td>fonctionne</td>
+<td>fonctionne, si l'unité visée est pilotée par un joueur : une IA ne reçoit pas de message</td>
 </tr>
 <tr>
 <td>Faire détruire le missile en vol</td>
@@ -3922,14 +3985,12 @@
 </tr>
 <tr>
 <td>Lister les gardiens depuis le menu radio</td>
-<td><strong>pas implémenté</strong> : le menu « GUARDIAN » ne contient qu'une entrée d'aide</td>
+<td><strong>pas implémenté</strong> : le menu <strong>GUARDIAN</strong> ne contient qu'une entrée <strong>AIDE</strong></td>
 </tr>
 </tbody>
 </table>
-<p>Jusqu'à la 6.15.36, l'avertissement au pilote était suivi d'une <strong>erreur Lua à chaque tir</strong> (le protecteur
-manquant), et les trois verbes ci-dessus plantaient sur une fonction qui n'avait jamais été écrite. Le
-comportement que cette page décrit — avertir la cible — est donc désormais complet ; le reste est
-explicitement refusé plutôt que silencieusement cassé.</p>
+<p>Jusqu'à la 6.15.36, l'avertissement au pilote était suivi d'une <strong>erreur Lua à chaque tir</strong> (le protecteur manquant), et les trois verbes ci-dessus plantaient sur une fonction qui n'avait jamais été écrite.
+Le comportement que cette page décrit — avertir la cible — est donc désormais complet ; le reste est explicitement refusé plutôt que silencieusement cassé.</p>
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Un gardien n'avertit que les cibles présentes dans sa zone protégée lorsqu'un tir est détecté</li>

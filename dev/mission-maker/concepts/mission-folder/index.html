@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1876,6 +1904,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3799,8 +3855,13 @@ build.</p>
 dans le dossier courant — exprès. <code>cmd.exe</code> accepte les deux formes, donc <code>.\</code> marche partout.
 Voir <a href="../../GUIDE/#powershell-vs-cmd">PowerShell ou invite de commandes ?</a>.</p>
 </blockquote>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">prepare</span> <span class="p">-</span><span class="n">-template</span> <span class="n">minimal</span> <span class="p">-</span><span class="n">-theatre</span> <span class="n">Caucasus</span>
+<p>Placez d'abord <code>veaf-tools-updater.exe</code> dans un dossier vide, puis lancez-le depuis ce dossier.
+Il y pose <code>veaf-tools.exe</code> et <code>published/</code>, où <code>prepare</code> va chercher les fichiers qu'il copie.
+Sans <code>published/</code>, <code>prepare</code> s'arrête sur une erreur.</p>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools-updater</span><span class="p">.</span><span class="n">exe</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">prepare</span> <span class="p">-</span><span class="n">-template</span> <span class="n">minimal</span> <span class="p">-</span><span class="n">-theatre</span> <span class="n">Caucasus</span>
 </code></pre></div>
+<p><code>prepare</code> remplit le dossier courant : c'est lui, le dossier de mission.</p>
 <p>Douze fichiers apparaissent :</p>
 <div class="highlight"><pre><span></span><code>ma-mission/
 ├── mission.yaml                     # la configuration de build
@@ -3834,9 +3895,10 @@ quel. Quel que soit le palier, les cinq scripts communautaires <em>opt-out</em> 
 construit dans l'éditeur DCS, sauvegarder, ré-extraire, reconstruire ne duplique pas les
 déclencheurs VEAF — le build les retire avant de les réinjecter.</p>
 <h2 id="gotcha">Le piège<a class="headerlink" href="#gotcha" title="Permanent link">&para;</a></h2>
-<p><strong>Le <code>.miz</code> produit et les scripts sont résolus depuis le dossier courant, pas depuis l'argument.</strong>
-Lancez toujours <code>.\veaf-tools.exe</code> <strong>depuis</strong> le dossier de mission ; lancé d'ailleurs avec le dossier
-en argument, il cherche <code>published/</code> au mauvais endroit et écrit le <code>.miz</code> à côté.</p>
+<p><strong>Le premier argument de <code>build</code> est le nom de la mission, pas son dossier.</strong>
+Le dossier est le deuxième argument, et vaut par défaut le dossier courant.
+Lancé d'ailleurs, <code>.\veaf-tools.exe build ..\ma-mission</code> prend <code>..\ma-mission</code> pour un nom : l'outil travaille alors dans le dossier courant, y cherche <code>mission.yaml</code> et <code>published/</code>, et n'y trouve pas votre mission.
+Lancez toujours <code>.\veaf-tools.exe</code> <strong>depuis</strong> le dossier de mission.</p>
 <p>Et <code>.gitignore</code> n'est <strong>jamais</strong> écrasé, même avec <code>--force</code> : c'est votre fichier.</p>
 <h2 id="more">Pour aller plus loin<a class="headerlink" href="#more" title="Permanent link">&para;</a></h2>
 <ul>

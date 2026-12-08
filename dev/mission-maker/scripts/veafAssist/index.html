@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -4145,10 +4201,10 @@ que le pilote confirme lui-même —, et passe à la suivante. La checklist comp
 l'écran sous forme d'image.</p>
 <p>Le module ne connaît aucun appareil : les checklists sont des <strong>données</strong>, écrites en YAML et
 converties par la construction de la mission.</p>
-<p>Un seul appareil est livré avec une checklist : le <strong>F-16C</strong> (démarrage moteur).</p>
+<p>Deux appareils sont livrés avec une checklist : le <strong>F-16C</strong> (démarrage à froid) et le <strong>F-14B(U)</strong> (démarrage moteur).</p>
 <hr />
 <h2 id="for-pilots">Pour le pilote<a class="headerlink" href="#for-pilots" title="Permanent link">&para;</a></h2>
-<p>Menu radio F10 → <code>ASSISTANCE</code>. Une entrée par checklist applicable à l'appareil : si votre appareil
+<p>Menu radio F10 → Autres → VEAF → <code>ASSISTANCE</code>. Une entrée par checklist applicable à l'appareil : si votre appareil
 n'en a aucune, aucune entrée n'apparaît.</p>
 <p>Une fois la checklist lancée, deux entrées apparaissent <strong>à la racine du menu VEAF</strong> — pas dans
 <code>ASSISTANCE</code> — pour épargner un aller-retour de menu à chaque étape :</p>
@@ -4181,7 +4237,7 @@ n'en a aucune, aucune entrée n'apparaît.</p>
 <tbody>
 <tr>
 <td>Masquer / afficher la checklist</td>
-<td>Cache ou réaffiche l'image</td>
+<td>Cache ou réaffiche l'image <em>(absente pour une checklist en <code>display: text</code>, qui n'a pas d'image)</em></td>
 </tr>
 <tr>
 <td>Arrêter l'assistance</td>
@@ -4452,7 +4508,7 @@ fait une action qu'il n'a pas faite :</p>
   <strong>refusés</strong> : seuls <code>true</code> et <code>false</code> sont acceptés, pour qu'une faute de frappe n'ouvre pas la trappe.</li>
 <li><strong>La construction vous avertit</strong>, en nommant la checklist et le numéro de chaque étape concernée. Elle
   ne refuse pas : sinon vous ne pourriez pas construire la mission que vous voulez justement essayer.</li>
-<li><strong>Le pilote le voit à l'écran</strong> au démarrage de la checklist : « ⚠ N étape(s) se valident d'office ».
+<li><strong>Le pilote le voit à l'écran</strong> au démarrage de la checklist : « ⚠ N étape(s) se valident d'office (devCondition) — checklist de mise au point ».
   C'est le garde-fou qui ne dépend de la lecture d'aucun journal.</li>
 </ul>
 <h3 id="switch-reading">Lire la position d'un interrupteur : <code>argument</code><a class="headerlink" href="#switch-reading" title="Permanent link">&para;</a></h3>
@@ -4482,7 +4538,7 @@ l'appareil, qui donnent le couple position-valeur noir sur blanc :
 <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/exploration/DCS-COCKPIT-ASSISTANCE-API.md">DCS cockpit + picture API</a>.</p>
 <h3 id="find-a-param">Trouver un <code>param</code><a class="headerlink" href="#find-a-param" title="Permanent link">&para;</a></h3>
 <p>Ce qu'on peut lire, c'est <strong>l'effet</strong> d'une commande, pas la commande. Sur un F-16C au parking,
-78 grandeurs sont publiées, parmi lesquelles :</p>
+DCS publie 562 grandeurs, dont 78 ont une valeur non nulle ; parmi elles :</p>
 <table>
 <thead>
 <tr>
@@ -4526,11 +4582,11 @@ l'appareil, qui donnent le couple position-valeur noir sur blanc :
 </tbody>
 </table>
 <p>La liste dépend de l'appareil : chaque module publie ce qu'il veut. Pour voir celle du vôtre,
-appelez <code>list_cockpit_params()</code> dans l'environnement de la mission — elle renvoie un <code>NOM:valeur</code> par ligne.</p>
+appelez <code>list_cockpit_params()</code> dans l'environnement des déclencheurs (<code>net.dostring_in("mission", …)</code>), pas dans celui des scripts VEAF — elle renvoie un <code>NOM:valeur</code> par ligne.</p>
 <h3 id="find-element">Trouver l'élément à encadrer<a class="headerlink" href="#find-element" title="Permanent link">&para;</a></h3>
 <p><strong>Le plus simple reste d'écrire un <code>control</code> et de laisser
 <a href="#instructor-path">le résolveur</a> le trouver</strong> : il connaît les contrôles des appareils indexés
-(F-16C, A-10C II, AH-64D, F-14B et F-14B(U)) et il vous donne le nom exact.</p>
+(F-16C, F/A-18C, A-10C II, AH-64D, F-14B et F-14B(U)) et il vous donne le nom exact.</p>
 <p>Pour un appareil qui n'est pas indexé, le nom se lit dans les fichiers du module, dans votre
 installation DCS :</p>
 <div class="highlight"><pre><span></span><code>&lt;DCS&gt;\Mods\aircraft\&lt;Appareil&gt;\Cockpit\Scripts\clickabledata.lua

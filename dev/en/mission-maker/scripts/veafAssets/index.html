@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3985,7 +4041,7 @@
 </blockquote>
 <hr />
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>Manages the persistent assets in a mission — tankers, AWACS, JTACs. Provides F10 radio menu entries for each asset: information (position, TACAN, frequency), respawn after loss, and optional disposal.</p>
+<p>Manages the persistent assets in a mission — tankers, AWACS, JTACs. Provides F10 radio menu entries for each asset: status and information text (TACAN, frequency… as you write them), respawn after loss, and optional disposal.</p>
 <hr />
 <h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4013,8 +4069,8 @@
 <span class="w">        </span><span class="nt">information</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;Tacan</span><span class="nv"> </span><span class="s">51Y\nU251.00</span><span class="nv"> </span><span class="s">(21)&#39;</span><span class="w">  </span><span class="c1"># single-quoted: \n is preserved as-is → valid Lua escape</span>
 <span class="w">        </span><span class="nt">linked</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                    </span><span class="c1"># linked asset name (optional)</span>
 <span class="w">        </span><span class="nt">jtac</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1688</span><span class="w">                      </span><span class="c1"># laser code — the asset is a JTAC lasing with this code (optional)</span>
-<span class="w">        </span><span class="nt">freq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                      </span><span class="c1"># override frequency for info display (optional)</span>
-<span class="w">        </span><span class="nt">mod</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                       </span><span class="c1"># radio modulation (AM | FM, optional)</span>
+<span class="w">        </span><span class="nt">freq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                      </span><span class="c1"># the JTAC&#39;s radio frequency, with jtac (optional)</span>
+<span class="w">        </span><span class="nt">mod</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                       </span><span class="c1"># the JTAC&#39;s radio modulation (AM | FM, optional)</span>
 <span class="w">        </span><span class="nt">coalition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                 </span><span class="c1"># BLUE | RED: shown to that side only (absent: both)</span>
 </code></pre></div>
 <table>
@@ -4096,14 +4152,14 @@
 <td>number</td>
 <td><code>null</code></td>
 <td>No</td>
-<td>Override frequency for the info display (MHz)</td>
+<td>With <code>jtac</code>: the radio frequency the JTAC talks on, passed to CTLD (MHz)</td>
 </tr>
 <tr>
 <td><code>assets[].mod</code></td>
 <td>string</td>
 <td><code>null</code></td>
 <td>No</td>
-<td>Radio modulation override (<code>AM</code> or <code>FM</code>)</td>
+<td>With <code>jtac</code>: the JTAC's radio modulation (<code>AM</code> or <code>FM</code>)</td>
 </tr>
 <tr>
 <td><code>assets[].coalition</code></td>
@@ -4138,7 +4194,7 @@
 <span class="w">  </span><span class="p">{</span>
 <span class="w">    </span><span class="nv">name</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;KC-135 Texaco&quot;</span><span class="p">,</span><span class="w">       </span><span class="c1">-- DCS group name in the mission</span>
 <span class="w">    </span><span class="nv">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Texaco (KC-135)&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nv">information</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Tacan 51Y</span><span class="se">\n</span><span class="s2">U251.00 (21)&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">-- info text (truthy → adds the Info button)</span>
+<span class="w">    </span><span class="nv">information</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Tacan 51Y</span><span class="se">\n</span><span class="s2">U251.00 (21)&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">-- info text (present → adds the Info button)</span>
 <span class="w">    </span><span class="nv">disposable</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w">   </span><span class="c1">-- allow players to despawn it</span>
 <span class="w">  </span><span class="p">},</span>
 <span class="w">  </span><span class="p">{</span>
@@ -4182,7 +4238,7 @@
 <td><code>information</code></td>
 <td>string</td>
 <td>No</td>
-<td>Info text shown to players; non-empty → adds the Info button</td>
+<td>Info text shown to players; present, even empty, it adds the Info button</td>
 </tr>
 <tr>
 <td><code>disposable</code></td>
@@ -4233,7 +4289,8 @@ is an escort whose task points at a group that no longer exists, so it flies out
 home.</p>
 <hr />
 <h2 id="f10-radio-menu">F10 Radio Menu<a class="headerlink" href="#f10-radio-menu" title="Permanent link">&para;</a></h2>
-<p>Assets appear under <strong>F10 → ASSETS</strong>. An asset with neither <code>information</code> nor <code>disposable</code> is a plain <strong>Respawn [description]</strong> command; otherwise a submenu is created with:</p>
+<p>Assets appear under <strong>F10 → Other → VEAF → ASSETS</strong> (<strong>MOYENS</strong> in a French mission).
+An asset with no <code>information</code>, no <code>disposable</code> and no <code>coalition</code> is a plain <strong>Respawn [description]</strong> command; otherwise a submenu is created with:</p>
 <ul>
 <li><strong>Respawn [description]</strong> — respawns the group at its original position</li>
 <li><strong>Get info on [description]</strong> — displays the information text (if <code>information</code> is set)</li>
@@ -4243,7 +4300,8 @@ home.</p>
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The DCS group must exist in the mission editor with the exact name used in <code>name</code></li>
-<li>Tanker information (TACAN, frequency) is read from the DCS group's waypoint/route settings</li>
+<li>The information shown (TACAN, frequency) is the <code>information</code> text, as written: the module does not read it from the DCS group's tasks</li>
+<li>From <code>mission.yaml</code>, every asset gets an <code>information</code> (empty if you give none): it therefore always has its submenu with <strong>Get info on …</strong>. <code>disposable</code> can only be set in Lua</li>
 </ul>
 <hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>

@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1970,6 +1998,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3994,20 +4050,25 @@ Vous apportez le théâtre, le front et vos choix : il écrit le fichier, prépa
 La marche à suivre, étape par étape, est dans <a href="../../PERSISTENT_CAMPAIGN/#with-an-ai">Avec une IA</a>.
 L'installation de l'assistant est dans <a href="../../AI_ASSISTANT_INSTALL/#for-an-ai-assistant">Installer l'assistant</a>.</p>
 <h2 id="with-the-cli">Voie 2 : en ligne de commande<a class="headerlink" href="#with-the-cli" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">init</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span>
-</code></pre></div>
-<p><code>init</code> crée le dossier avec un exemple de <code>campaign.yaml</code> à réécrire.
-Vous décrivez ensuite la campagne (voir plus bas), puis :</p>
+<ol>
+<li>Créez le dossier de la campagne, par exemple <code>C:\Campagnes\Georgie</code>.</li>
+<li>Copiez-y l'exemple livré, <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/src/defaults/campaign-folder-persistent/campaign.yaml"><code>campaign-folder-persistent/campaign.yaml</code></a>, et réécrivez-le pour votre campagne (voir plus bas).</li>
+<li>Préparez dans ce dossier la mission modèle, <code>template\</code>, comme n'importe quel dossier de mission : voir <a href="../../CAMPAIGN/#campaign-folder">Le dossier de campagne</a>.</li>
+<li>Contrôlez la campagne, créez son état de départ, puis fabriquez la mission :</li>
+</ol>
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">validate</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">init</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span>
 <span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">next</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span>
 </code></pre></div>
 <ul>
 <li><code>validate</code> contrôle le fichier et signale chaque défaut connu. Une erreur arrête, un avertissement se lit.</li>
+<li><code>init</code> écrit l'état de départ de la campagne (<code>campaign-state.yaml</code>) depuis <code>campaign.yaml</code>. Il refuse d'écraser un état existant.</li>
 <li><code>next</code> fabrique la mission et ses briefings dans <code>missions\mission-01\</code>. Relancé sur le même dossier, il met la mission à jour sans toucher à votre travail.</li>
 </ul>
 <p>Puis on construit la mission du dossier <code>missions\mission-01\mission</code> comme n'importe quelle mission VEAF :</p>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span><span class="p">\</span><span class="n">missions</span><span class="p">\</span><span class="n">mission</span><span class="p">-</span><span class="n">01</span><span class="p">\</span><span class="n">mission</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="n">mission</span><span class="p">.</span><span class="n">miz</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span><span class="p">\</span><span class="n">missions</span><span class="p">\</span><span class="n">mission</span><span class="p">-</span><span class="n">01</span><span class="p">\</span><span class="n">mission</span>
 </code></pre></div>
+<p>Le premier argument, <code>mission.miz</code>, laisse <code>mission.yaml</code> donner son nom au fichier ; le second est le dossier de la mission.</p>
 <p><code>campaign apply</code> ne sert pas ici : il n'y a pas d'« entre deux missions ».</p>
 <h2 id="campaign-yaml">Décrire la campagne : <code>campaign.yaml</code><a class="headerlink" href="#campaign-yaml" title="Permanent link">&para;</a></h2>
 <p>C'est le <code>campaign.yaml</code> d'une campagne multi-missions, avec <code>mode: persistent</code> et, au besoin, un bloc <code>dynamic:</code>.
@@ -4073,7 +4134,7 @@ Le fonctionnement est expliqué dans <a href="../supply/">Ravitaillement et reco
 <p>Une bonne carte met au moins une usine et un dépôt par camp, et des liaisons qui laissent un détour quand une route est coupée.</p>
 <h3 id="long-range-sams">Les SAM longue portée<a class="headerlink" href="#long-range-sams" title="Permanent link">&para;</a></h3>
 <p><code>long_range_sam: true</code> sur une zone y pose un SAM longue portée.
-La validation en refuse plus de deux par camp, et deux d'un même camp à moins de 120 km : deux SA-5 trop proches ont couvert tout un front le premier soir joué.
+Par défaut, la validation en refuse plus de deux par camp, et deux d'un même camp à moins de 120 km (<code>long_range_sams.per_side</code> et <code>min_spacing</code>) : deux SA-5 trop proches ont couvert tout un front le premier soir joué.
 Réservez-les aux points clés : une grande base, une usine, un dépôt.
 Voir <a href="../../PERSISTENT_CAMPAIGN/#long-range-sams">Les SAM longue portée</a>.</p>
 <h3 id="dynamic">Les réglages : le bloc <code>dynamic:</code><a class="headerlink" href="#dynamic" title="Permanent link">&para;</a></h3>

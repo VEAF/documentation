@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ALIASES/" class="md-nav__link">
         
   
@@ -1762,6 +1790,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mission-maker/persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -4294,8 +4350,9 @@ poetry<span class="w"> </span>run<span class="w"> </span>test-lua<span class="w"
 5.2+ est refusé au lieu d'être utilisé. C'est délibéré — Lua 5.2 a supprimé <code>unpack</code> et rendu
 <code>string.format('%d', ...)</code> intolérant aux nombres fractionnaires, donc une exécution sous 5.4
 produit des dizaines d'échecs qui ressemblent à des régressions et n'en sont pas.</p>
-<p>Sous Windows, <code>scoop install lua51</code> fournit Lua 5.1.5. Attention : son shim <code>lua</code> remplace celui
-d'une autre version de Lua déjà installée par scoop ; le shim <code>lua51</code> permet de garder les deux.</p>
+<p>Sous Windows, aucun paquet Scoop ne fournit Lua 5.1 (vérifié le 2026-09-21) : <code>scoop install lua</code> installe la 5.5, que <code>test-lua</code> refuse.
+Avec DCS installé, il n'y a rien à installer (voir ci-dessus).
+Sinon, utilisez un binaire <a href="https://luabinaries.sourceforge.net/">LuaBinaries</a> extrait dans <code>C:\Program Files (x86)\Lua\5.1\</code>, ou l'installateur LuaForWindows.</p>
 <hr />
 <h2 id="coverage">Couverture<a class="headerlink" href="#coverage" title="Permanent link">&para;</a></h2>
 <p>Générez un rapport de couverture par fichier avec <a href="https://github.com/lunarmodules/luacov">luacov</a> :</p>
@@ -4728,7 +4785,7 @@ luarocks<span class="w"> </span>install<span class="w"> </span>luacov
 </code></pre></div>
 <hr />
 <h2 id="pipeline-cicd">Pipeline CI/CD<a class="headerlink" href="#pipeline-cicd" title="Permanent link">&para;</a></h2>
-<p>Le workflow GitHub Actions (<code>.github/workflows/lua-ci.yml</code>) s'exécute à chaque push et pull request :</p>
+<p>Le workflow GitHub Actions (<code>.github/workflows/lua-ci.yml</code>) s'exécute à chaque push sur <code>develop</code> et sur chaque pull request :</p>
 <h3 id="jobs">Jobs<a class="headerlink" href="#jobs" title="Permanent link">&para;</a></h3>
 <p><strong><code>lua-unit-tests</code></strong> — Ubuntu latest
 1. Checkout du dépôt
@@ -4738,7 +4795,7 @@ luarocks<span class="w"> </span>install<span class="w"> </span>luacov
 <p><strong><code>luacheck</code></strong> — Ubuntu latest
 1. Checkout du dépôt
 2. Installation de <code>lua5.1</code> + <code>luacheck</code> via LuaRocks
-3. Analyse statique de <code>src/scripts/veaf/</code> avec <code>luacheck --config .luacheckrc</code> (globaux non définis, variables inutilisées, shadowing)
+3. Analyse statique de <code>src/scripts/veaf/</code> avec <code>luacheck --config .luacheckrc</code> (globales non déclarées ; variables inutilisées et shadowing sont ignorés par <code>.luacheckrc</code>)
 4. Échec si une violation est détectée</p>
 <p><strong><code>stylua-check</code></strong> — Ubuntu latest
 1. Checkout du dépôt
@@ -4748,7 +4805,7 @@ luarocks<span class="w"> </span>install<span class="w"> </span>luacov
 <p><strong><code>lua-coverage</code></strong> — Ubuntu latest
 1. Checkout du dépôt
 2. Installation de <code>lua5.1</code> + <code>luacov</code> via LuaRocks, puis de Poetry et des dépendances
-3. Exécution de <code>poetry run test-lua --cov-fail-under 83.0</code> (couverture ligne via luacov)
+3. Exécution de <code>poetry run test-lua --cov-fail-under 86.0</code> (couverture ligne via luacov)
 4. Échec si la couverture passe sous le plancher à effet cliquet (le nombre ne fait que monter)</p>
 <h3 id="exécuter-stylua-localement">Exécuter StyLua localement<a class="headerlink" href="#exécuter-stylua-localement" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c"># Vérification seule (pas d&#39;écriture)</span>
@@ -4762,12 +4819,16 @@ luarocks<span class="w"> </span>install<span class="w"> </span>luacov
 </code></pre></div>
 <p>Configuration StyLua (<code>.stylua.toml</code>) :</p>
 <div class="highlight"><pre><span></span><code><span class="n">column_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">140</span>
-<span class="n">line_endings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Windows&quot;</span>
+<span class="n">line_endings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Unix&quot;</span>
 <span class="n">indent_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Spaces&quot;</span>
 <span class="n">indent_width</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span>
 <span class="n">quote_style</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;AutoPreferDouble&quot;</span>
 <span class="n">call_parentheses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Always&quot;</span>
 <span class="n">collapse_simple_statement</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Never&quot;</span>
+<span class="n">space_after_function_names</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Never&quot;</span>
+
+<span class="k">[sort_requires]</span>
+<span class="n">enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 </code></pre></div>
 
 

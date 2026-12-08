@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1794,6 +1822,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../persistent-campaign/admin/" class="md-nav__link">
         
   
@@ -2653,6 +2709,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#f10-radio-menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F10 Radio Menu
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3919,6 +3986,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#f10-radio-menu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F10 Radio Menu
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tanker-management-mission-maker-api" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4026,12 +4104,20 @@
 <h2 id="enable">Enable<a class="headerlink" href="#enable" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafMove</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
+<blockquote>
+<p><strong>Enabled by default</strong> in the shipped <code>mission.yaml</code> (<code>MOVE: true</code> under <code>modules:</code>); the build calls <code>initialize()</code> for you.</p>
+</blockquote>
 <hr />
 <h2 id="marker-commands-player-facing">Marker Commands (Player-Facing)<a class="headerlink" href="#marker-commands-player-facing" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Reserved to <code>SENIOR_PILOT</code> pilots</strong> (level 10 or more in the server's <code>veaf-pilots.txt</code>): moving a tanker or an AFAC affects everyone flying.
+These commands take no <code>password</code> keyword; see <a href="../veafSecurity/">veafSecurity</a>.</p>
+</blockquote>
 <h3 id="move-a-group">Move a group<a class="headerlink" href="#move-a-group" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_move group, name [GROUP_NAME]
 </code></pre></div>
-<p>Moves the named group to the marker position. Ground units will path to the destination; aircraft will fly directly.</p>
+<p>Moves the named group to the marker position in a straight line: the group gets a one-point route, with no road pathfinding.
+Accepts the optional keywords <code>speed</code>/<code>spd</code> (default <code>20</code>, passed to DCS as is) and <code>alt</code>/<code>altitude</code> (passed to DCS as is).</p>
 <h3 id="move-a-tanker">Move a tanker<a class="headerlink" href="#move-a-tanker" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_move tanker, name [GROUP_NAME]
 </code></pre></div>
@@ -4039,11 +4125,18 @@
 <h3 id="change-a-tankers-orbit">Change a tanker's orbit<a class="headerlink" href="#change-a-tankers-orbit" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_move tankermission, name [GROUP_NAME]
 </code></pre></div>
-<p>Finds the tanker nearest the marker and changes its speed (<code>speed</code>/<code>spd</code>) and altitude (<code>alt</code>/<code>altitude</code>) without moving the orbit.</p>
+<p>Finds the tanker nearest the marker and changes its speed (<code>speed</code>/<code>spd</code>, in knots) and altitude (<code>alt</code>/<code>altitude</code>, in feet) without moving the orbit.
+The command requires a <code>name</code> but does not read it: the marker position picks the tanker.</p>
 <h3 id="move-an-afac">Move an AFAC<a class="headerlink" href="#move-an-afac" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_move afac, name [GROUP_NAME]
 </code></pre></div>
-<p>Moves the named AFAC's orbit to the marker position. Accepts the optional keywords <code>speed</code>/<code>spd</code>, <code>alt</code>/<code>altitude</code>, <code>heading</code>/<code>hdg</code> and <code>immortal</code>.</p>
+<p>Moves the named AFAC's orbit to the marker position. Accepts the optional keywords <code>speed</code>/<code>spd</code> (default 150 knots), <code>alt</code>/<code>altitude</code> (default 15,000 feet), <code>heading</code>/<code>hdg</code> and <code>immortal</code>.</p>
+<hr />
+<h2 id="f10-radio-menu">F10 Radio Menu<a class="headerlink" href="#f10-radio-menu" title="Permanent link">&para;</a></h2>
+<p>The <strong>MOVE</strong> submenu (F10 → Other → VEAF → MOVE) holds a <strong>HELP</strong> entry, then two entries per tanker in the mission: <strong><tanker> - WEST</strong> and <strong><tanker> - EAST</strong>.
+Each one teleports the tanker to your position, with a refuelling leg pointing west (270°) or east (90°).
+The orbit speed and altitude depend on your aircraft (for instance 250 knots and 12,000 feet for an A-10C, 400 knots and 22,000 feet for an F/A-18C); an aircraft missing from the table keeps the tanker's own.</p>
+<p>The tankers listed are those of type <code>KC130</code>, <code>KC-135</code>, <code>KC135MPRS</code>, <code>KJ-2000</code> or <code>IL-78M</code>; when the tanker is declared in <a href="../veafAssets/">veafAssets</a>, the menu shows its description.</p>
 <hr />
 <h2 id="tanker-management-mission-maker-api">Tanker Management (Mission Maker API)<a class="headerlink" href="#tanker-management-mission-maker-api" title="Permanent link">&para;</a></h2>
 <h3 id="change-a-tankers-orbit_1">Change a tanker's orbit<a class="headerlink" href="#change-a-tankers-orbit_1" title="Permanent link">&para;</a></h3>

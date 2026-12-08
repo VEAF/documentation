@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ALIASES/" class="md-nav__link">
         
   
@@ -1762,6 +1790,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mission-maker/persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -5804,7 +5860,7 @@ actually has and do the anchoring themselves. The payoff shows in <code>edit_map
 is moving its anchor, and the shape follows for free.</p>
 <p><strong>Six shapes ship because six shapes were measured</strong>: <code>Line</code> (with <code>lineMode</code> <code>segment</code> or <code>segments</code>,
 and <code>closed</code> for a shape that joins up), <code>Polygon</code> in <code>rect</code> mode (<code>width</code>/<code>height</code>/<code>angle</code>, <strong>no</strong>
-points), <code>TextBox</code> (<code>text</code>/<code>font</code>/<code>fontSize</code>; the font is taken from a real drawing — one absent from DCS
+points), <code>TextBox</code> (<code>text</code>, <code>font_size</code> written as <code>fontSize</code>; the font is not a parameter, it is taken from a real drawing — one absent from DCS
 renders as nothing), and — added 2026-08-15 from <code>bridge-Syria-editeur.miz</code> (ticket 10) — <code>Polygon</code>
 in <code>circle</code> mode (<code>radius</code>, no points or angle), <code>oval</code> (<code>r1</code>/<code>r2</code>/<code>angle</code>), and <code>free</code> (<code>points</code>
 relative to the anchor like a <code>Line</code>, a free-form filled area, three or more points).</p>
@@ -6047,7 +6103,7 @@ renumbered. Three modes:</p>
 <p>Third action family: edit the <strong>text</strong> of the <code>.lua</code> files embedded in the <code>.miz</code>
 (<code>l10n/DEFAULT/**/*.lua</code>), <strong>without a rebuild</strong> — neither the raw <code>mission.lua</code> tables
 (editor-parity) nor the <code>mission.yaml</code> pipeline (VMCT action). Shared brick:
-<code>mission_tools.rewrite_miz_members</code> copies the archive through verbatim and swaps only the
+<code>mission_tools.miz_tools.rewrite_miz_members</code> copies the archive through verbatim and swaps only the
 targeted members (no Lua-table re-serialization). Timestamped backup before each write.</p>
 <h3 id="replace_in_mission_files--generic-search-replace"><code>replace_in_mission_files</code> — generic search-replace<a class="headerlink" href="#replace_in_mission_files--generic-search-replace" title="Permanent link">&para;</a></h3>
 <p>Text or regex replacement, <strong>restricted to <code>l10n/DEFAULT/**/*.lua</code></strong> (never <code>mission</code>/
@@ -6226,7 +6282,7 @@ is written when the file is absent (the step does not run) or the side is not de
   about a vehicle, static or FARP at 0 m (in the sea) and a ship above 0 m (on land), where the theatre
   has an elevation grid; otherwise "surface not checked". 3 m is land: DCS never reads below 0 (ticket 04).</li>
 <li><code>add_air_group(task="AFAC")</code> — a <strong>laser drone</strong> like GermanyCW-v6's: first point with
-  <code>SetUnlimitedFuel</code> then a <code>Circle</code> orbit at the group's altitude and speed. The lasing is CTLD's, from the
+  <code>SetUnlimitedFuel</code> then a <code>Circle</code> orbit at the group's altitude and speed, <strong>only for an air start</strong> (<code>start: "air"</code>); on any other start no orbit is written and the action returns a warning. The lasing is CTLD's, from the
   <code>modules.ASSETS</code> entry (<code>jtac</code>, <code>freq</code>, <code>mod</code>); CTLD moves it to <code>JTAC_droneAltitude</code>, it designates
   vehicles only, within 10 km (ticket 06).</li>
 <li><code>geocode</code>: one request a second at most (Nominatim); a 429 waits what <code>Retry-After</code> asks (30 s at most)
@@ -6515,7 +6571,7 @@ with its rule and the consuming module. Check a proposed name against these befo
 <p>Read-only. A <strong>locator</strong> (not a schema validator): confirms a VEAF module exists (via the
 canonical <code>lua_module_scanner</code> list), returns its doc page, and — when <code>mission_yaml_path</code> is
 given — its enabled state. Each module's config keys live in its doc page.
-It knows the community scripts the build ships too (CTLD, CSAR, AIEN, STTS, TUM, MIST): <code>kind</code> is <code>veaf</code> or <code>community</code>.</p>
+It knows the community scripts the build ships too (CTLD, CSAR, AIEN, STTS, TUM, MIST, Skynet): <code>kind</code> is <code>veaf</code> or <code>community</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;module_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;QRA&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;mission_yaml_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;path/to/mission.yaml&quot;</span><span class="p">}</span>
 </code></pre></div>
 <h2 id="composites--one-pass-both-worlds-wave-8">Composites — one pass, both worlds (wave 8)<a class="headerlink" href="#composites--one-pass-both-worlds-wave-8" title="Permanent link">&para;</a></h2>
@@ -6573,7 +6629,7 @@ would on first install.</p>
 <span class="p">}</span>
 </code></pre></div>
 <ul>
-<li><strong>Refuses a non-empty folder</strong> — scaffolding only initializes an empty one.</li>
+<li><strong>Refuses a non-empty folder</strong> — scaffolding only initializes an empty one; hidden entries (<code>.git</code>, <code>.claude</code>…) do not count.</li>
 <li><code>template</code> — <code>minimal</code> / <code>standard</code> / <code>full</code>. The interactive <code>custom</code> tier is <strong>not</strong> supported
   here (its TUI picker has no TTY under a subprocess); the calling LLM must <strong>ask the Mission Maker
   which template</strong> and pass it as a parameter.</li>
@@ -6609,7 +6665,7 @@ design-time (no running DCS).</p>
 <p>Foundation: <code>veaf_libs.coordinates</code> — pure-Python Transverse Mercator WGS84 (no <code>pyproj</code>), whose
 per-theatre constants come from the vendored <code>data/dcs-maps.yaml</code> (MIT export of
 <a href="https://github.com/VEAF/dcs-maps">VEAF/dcs-maps</a>, see <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/adr/0015-coordinate-projection-port.md">ADR 0015</a>)
-— <strong>all DCS theatres</strong> (Caucasus, Syria, PersianGulf, Marianas, Normandy, Nevada, SinaiMap,
+— <strong>all DCS theatres</strong> (Caucasus, Syria, PersianGulf, MarianaIslands, MarianaIslandsWWII, Normandy, Nevada, SinaiMap,
 GermanyCW, Kola, TheChannel, Falklands, Afghanistan, Iraq). Since DCS theatres <strong>are the real world
 projected</strong>, this bridges <code>DCS x/y ↔ real-world lat/lon</code>.</p>
 <h3 id="describe_map"><code>describe_map</code><a class="headerlink" href="#describe_map" title="Permanent link">&para;</a></h3>
@@ -6699,7 +6755,7 @@ The enemy side is the one opposite the side holding the most player slots (blue 
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;mission_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;path/to/mission-folder&quot;</span><span class="p">}</span>
 </code></pre></div>
 <h3 id="set_training_plan"><code>set_training_plan</code><a class="headerlink" href="#set_training_plan" title="Permanent link">&para;</a></h3>
-<p>Write. Writes the <code>training:</code> block of <code>mission.yaml</code> (comments preserved, backed up first), after the build's own checks (<code>mission_builder.training_variants.check_training</code>): refused with every problem listed, otherwise the next build also produces <code>_TRAINING_A2G</code>, <code>_CAP</code>, <code>_SEAD</code> and <code>_ALL</code>.</p>
+<p>Write. Writes the <code>training:</code> block of <code>mission.yaml</code> (comments preserved, backed up first), after the build's own checks (<code>mission_builder.training_variants.check_training</code>): refused with every problem listed, otherwise the next build also produces <code>_TRAINING_A2G</code>, <code>_TRAINING_CAP</code>, <code>_TRAINING_SEAD</code> and <code>_TRAINING_ALL</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;mission_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;path/to/mission-folder&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;training&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;elements&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;groups&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;SA-10 *&quot;</span><span class="p">],</span><span class="w"> </span><span class="nt">&quot;kind&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sam_lr&quot;</span><span class="p">}],</span><span class="w"> </span><span class="nt">&quot;randomize&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[]}}</span>
 </code></pre></div>
 <h2 id="next-waves-out-of-scope">Next waves (out of scope)<a class="headerlink" href="#next-waves-out-of-scope" title="Permanent link">&para;</a></h2>

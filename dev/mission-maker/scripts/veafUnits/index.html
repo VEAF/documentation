@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3850,7 +3906,7 @@
 <h2 id="lookup">Trouver un groupe ou une unité<a class="headerlink" href="#lookup" title="Permanent link">&para;</a></h2>
 <p><code>veafUnits.findGroup(alias)</code> et <code>veafUnits.findUnit(alias)</code> cherchent dans les deux bases par
 <strong>alias, sans tenir compte de la casse</strong>. Un groupe porte plusieurs alias ; c'est ce qui permet à
-<code>-sa6</code>, <code>-SA6</code> et aux synonymes de désigner la même chose.</p>
+<code>_spawn group, name sa6</code>, <code>name SA6</code> et aux synonymes de désigner la même chose (l'alias <code>-sa6</code> lance cette commande).</p>
 <p>Un alias introuvable renvoie <code>nil</code>, et c'est l'appelant qui décide du message — le module ne parle pas
 au joueur.</p>
 <hr />
@@ -3864,9 +3920,11 @@ d'apparition.</p>
 <li><strong>Sans cap donné, le groupe est orienté au nord</strong> (<code>hdg = 0</code>).</li>
 <li><code>spacing</code> écarte les unités les unes des autres ; il est exprimé en multiples de la taille de
   l'unité, pas en mètres.</li>
+<li><strong>Un groupe qui part vers une destination est placé en colonne</strong>, une unité par rang ; les places
+  fixées par le groupe ne comptent plus.</li>
 </ul>
 <p><code>veafUnits.checkPositionForUnit</code> refuse une position qui ne convient pas à l'unité — c'est ce qui
-empêche un char d'apparaître dans l'eau. Depuis <code>FEAT-SCENERY-AWARE-SPAWN</code>, la recherche d'un point
+empêche un char d'apparaître dans l'eau. La recherche d'un point
 correct passe par <code>veaf.findSpawnPoint</code>, qui sait aussi éviter les villages et les forêts.</p>
 <p>Pour un aéronef, la règle porte sur l'altitude : une position <strong>sous le relief</strong> est refusée, et la
 commande annonce qu'elle n'a pas trouvé de place. Une position au niveau du sol reste acceptée, ce qui est
@@ -3876,7 +3934,7 @@ passait avant, c'est l'altitude demandée qu'il faut regarder.</p>
 <h2 id="pathfinding-fix">Le correctif de pathfinding<a class="headerlink" href="#pathfinding-fix" title="Permanent link">&para;</a></h2>
 <p><code>veafUnits.removePathfindingFixUnit(groupName)</code> retire une unité ajoutée artificiellement à un groupe
 pour débloquer le calcul d'itinéraire de DCS. Un groupe qui apparaît avec une destination reçoit ce
-correctif, puis l'unité est retirée après un délai.</p>
+correctif, puis l'unité est retirée 5 secondes plus tard (<code>veafUnits.delayBeforePathfindingFix</code>).</p>
 <hr />
 <h2 id="counting">Compter ce qu'un groupe contient<a class="headerlink" href="#counting" title="Permanent link">&para;</a></h2>
 <p><code>veafUnits.countInfantryAndVehicles(groupname)</code> renvoie le nombre de fantassins et de véhicules d'un

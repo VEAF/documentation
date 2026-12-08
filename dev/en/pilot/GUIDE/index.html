@@ -974,6 +974,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ALIASES/" class="md-nav__link">
         
   
@@ -2117,6 +2145,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mission-maker/persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -4415,7 +4471,11 @@ It comes in a French and an English version.</p>
 </tr>
 <tr>
 <td><code>-samLR</code></td>
-<td>Random long-range SAM battery</td>
+<td>Random medium-range air defence group (despite its name, no long range)</td>
+</tr>
+<tr>
+<td><code>-samVLR</code></td>
+<td>Random long-range SAM battery, suited to the mission's era</td>
 </tr>
 <tr>
 <td><code>-samSR</code></td>
@@ -4465,9 +4525,8 @@ It comes in a French and an English version.</p>
 <h3 id="raw-commands-advanced">Raw Commands (Advanced)<a class="headerlink" href="#raw-commands-advanced" title="Permanent link">&para;</a></h3>
 <p>For anything not covered by an alias, you can write a full VEAF command directly. These commands start with an underscore <code>_</code>.</p>
 <p><strong>Spawn a unit — <code>_spawn unit</code>:</strong></p>
-<div class="highlight"><pre><span></span><code>_spawn unit, name F-16C
+<div class="highlight"><pre><span></span><code>_spawn unit, name shilka
 _spawn unit, name T-80UD, multiplier 4, hdg 270
-_spawn unit, name SA-6
 </code></pre></div>
 <p>Common options:</p>
 <table>
@@ -4482,7 +4541,7 @@ _spawn unit, name SA-6
 <tr>
 <td><code>name [TYPE]</code></td>
 <td>DCS unit type (required)</td>
-<td><code>name F-16C</code></td>
+<td><code>name T-80UD</code></td>
 </tr>
 <tr>
 <td><code>multiplier [N]</code></td>
@@ -4512,10 +4571,10 @@ _spawn unit, name SA-6
 </tbody>
 </table>
 <p><strong>Spawn a predefined group — <code>_spawn group</code>:</strong></p>
-<div class="highlight"><pre><span></span><code>_spawn group, name CAP-2
+<div class="highlight"><pre><span></span><code>_spawn group, name sa6
 _spawn group, name RED-SAM-SITE, hdg 180
 </code></pre></div>
-<p>Groups must have been defined in the mission's configuration by the mission maker.</p>
+<p>The name is that of a group from the VEAF catalogue (for example <code>sa6</code>, the SA-6 battery) or of a group the mission maker defined.</p>
 <p><strong>Spawn a helicopter with a task:</strong></p>
 <div class="highlight"><pre><span></span><code>_spawn unit, name mi24, task orbit
 _spawn unit, name uh1, task transport, dest FOB-NORTH
@@ -4529,11 +4588,11 @@ _spawn unit, name uh1, task transport, dest FOB-NORTH
 <div class="highlight"><pre><span></span><code>-awacs escort f15-fox3
 -escort f15-fox3
 </code></pre></div>
-<p>Place the <code>-escort</code> marker next to the airplane to escort; for your own airplane, <em>F10 → VEAF → SPAWN → +Escort me</em> is enough.
+<p>Place the <code>-escort</code> marker next to the airplane to escort; for your own airplane, <em>F10 → VEAF → SPAWN → Escort me (…)</em> is enough.
 Details in <a href="../../mission-maker/scripts/veafSpawn/#awacs">veafSpawn — AWACS</a> and <a href="../../mission-maker/scripts/veafSpawn/#escort">escort</a>.</p>
 <p><strong>Smoke, flares, explosions:</strong></p>
 <div class="highlight"><pre><span></span><code>_spawn smoke, color red
-_spawn flare, power 1000000, shells 5
+_spawn flare, shells 5
 _spawn bomb, power 500, shells 3
 </code></pre></div>
 <h3 id="remove-your-spawns">Removing what you spawned<a class="headerlink" href="#remove-your-spawns" title="Permanent link">&para;</a></h3>
@@ -4691,7 +4750,7 @@ maker who wants the old behaviour — everybody sees everything — declares
 <p><strong>Workflow:</strong></p>
 <ol>
 <li><strong>Generate</strong> — place a <code>_cas</code> marker on the map (with optional parameters, see below). The <strong>CAS MISSION</strong> submenu, last under F10 → VEAF, is always there: with no CAS mission running, its entries answer "No CAS mission: place a -cas marker on the F10 map".</li>
-<li><strong>Mark the zone</strong> — <em>Target markers → Request smoke on target area</em> or <em>Request illumination flare over target area</em> (3-minute cooldown between marks).</li>
+<li><strong>Mark the zone</strong> — <em>Target markers → Request smoke on target area</em> or <em>Request illumination flare over target area</em> (3-minute cooldown between smokes, 2 minutes between flares).</li>
 <li><strong>Get info</strong> — <em>Target information</em>: position, unit composition, status.</li>
 <li><strong>Engage</strong> — attack the marked targets.</li>
 <li><strong>Advance</strong> — the zone moves to the next one automatically when all units are destroyed, or use <em>Skip current objective</em>.</li>
@@ -4843,7 +4902,8 @@ A vehicle's or a ship's DCS type (<code>T-80UD</code>, <code>M-1 Abrams</code>, 
 An aircraft cannot be spawned this way: use a CAP patrol.
 An air-defence battery is a group, not a unit: use its shortcut, for example <code>-sa6</code>.</p>
 <p><strong>The units I spawned disappeared. Is that normal?</strong>
-Yes — some missions enforce a range limit (about 40–50 NM): AI is cleaned up if you fly too far away.</p>
+The VEAF scripts do not remove what you spawned on their own: only you (the <em>My spawns</em> menu), a trusted member (<code>-destroy</code>) or deactivating a combat zone do.
+If units disappear otherwise, they were destroyed, or a script specific to that mission cleans up: ask its maker.</p>
 <p><strong>How do I move to the next CAS target?</strong>
 F10 → CAS MISSION → <em>Skip current objective</em>. To start over, place a new <code>_cas</code> marker.</p>
 <p><strong>Can I spawn friendly units?</strong>

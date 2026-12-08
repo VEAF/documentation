@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -4145,10 +4201,10 @@ soon as the pilot confirms it themselves — and moves on. The whole checklist s
 picture.</p>
 <p>The module knows nothing about any aircraft: checklists are <strong>data</strong>, written in YAML and converted
 when the mission is built.</p>
-<p>One aircraft ships with a checklist: the <strong>F-16C</strong> (engine start).</p>
+<p>Two aircraft ship with a checklist: the <strong>F-16C</strong> (cold start) and the <strong>F-14B(U)</strong> (engine start).</p>
 <hr />
 <h2 id="for-pilots">For pilots<a class="headerlink" href="#for-pilots" title="Permanent link">&para;</a></h2>
-<p>F10 radio menu → <code>ASSISTANCE</code>. One entry per checklist that applies to your aircraft; if yours has
+<p>F10 radio menu → Other → VEAF → <code>ASSISTANCE</code>. One entry per checklist that applies to your aircraft; if yours has
 none, no entry appears.</p>
 <p>Once a checklist is running, two entries appear <strong>at the top level of the VEAF menu</strong> — not inside
 <code>ASSISTANCE</code> — to spare a menu round-trip on every step:</p>
@@ -4181,7 +4237,7 @@ none, no entry appears.</p>
 <tbody>
 <tr>
 <td>Hide / show the checklist</td>
-<td>Hides or brings back the picture</td>
+<td>Hides or brings back the picture <em>(absent for a <code>display: text</code> checklist, which has no picture)</em></td>
 </tr>
 <tr>
 <td>Stop the assistance</td>
@@ -4445,7 +4501,7 @@ did not:</p>
   <strong>refused</strong>: only <code>true</code> and <code>false</code> are accepted, so a typo cannot open the hatch.</li>
 <li><strong>The build warns you</strong>, naming the checklist and the number of every step involved. It does not
   refuse: otherwise you could not build the mission you wanted to try in the first place.</li>
-<li><strong>The pilot sees it on screen</strong> when the checklist starts: "⚠ N step(s) tick themselves". That is the
+<li><strong>The pilot sees it on screen</strong> when the checklist starts: "⚠ N step(s) tick themselves (devCondition) — this is a checklist under development". That is the
   guard which depends on nobody reading a log.</li>
 </ul>
 <h3 id="switch-reading">Reading a switch position: <code>argument</code><a class="headerlink" href="#switch-reading" title="Permanent link">&para;</a></h3>
@@ -4474,8 +4530,7 @@ a <code>control</code> spares you this whole paragraph.</p>
 <p>Measurements and details:
 <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/exploration/DCS-COCKPIT-ASSISTANCE-API.md">DCS cockpit + picture API</a>.</p>
 <h3 id="find-a-param">Find a <code>param</code><a class="headerlink" href="#find-a-param" title="Permanent link">&para;</a></h3>
-<p>What can be read is a control's <strong>effect</strong>, not the control. On an F-16C on the ramp, 78 values are
-published, among them:</p>
+<p>What can be read is a control's <strong>effect</strong>, not the control. On an F-16C on the ramp, DCS publishes 562 values, 78 of them non-zero; among them:</p>
 <table>
 <thead>
 <tr>
@@ -4519,10 +4574,10 @@ published, among them:</p>
 </tbody>
 </table>
 <p>The list is per aircraft: each module publishes what it wants. To see yours, call
-<code>list_cockpit_params()</code> in the mission environment — it returns one <code>NAME:value</code> per line.</p>
+<code>list_cockpit_params()</code> in the trigger environment (<code>net.dostring_in("mission", …)</code>), not in the one VEAF scripts run in — it returns one <code>NAME:value</code> per line.</p>
 <h3 id="find-element">Find the element to box<a class="headerlink" href="#find-element" title="Permanent link">&para;</a></h3>
 <p><strong>The easy way is to write a <code>control</code> and let <a href="#instructor-path">the resolver</a> find it</strong>: it knows
-the controls of every indexed aircraft (F-16C, A-10C II, AH-64D, F-14B and F-14B(U)) and gives you
+the controls of every indexed aircraft (F-16C, F/A-18C, A-10C II, AH-64D, F-14B and F-14B(U)) and gives you
 the exact name.</p>
 <p>For an aircraft that is not indexed, the name is read from the module's files, inside your DCS
 installation:</p>

@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -4308,15 +4364,17 @@
 <hr />
 <h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>veafMarkers</code> — for marker event handling</li>
+<li><code>veafUnits</code> — the unit type database (the build adds it with <code>SPAWN</code>)</li>
 <li><code>veafRadio</code> — for the radio menu</li>
-<li><code>veafSecurity</code> — for permission checks (optional)</li>
+<li><code>veafSecurity</code> — for permission checks: every command not open to all consults it</li>
 </ul>
 <hr />
 <h2 id="enable">Enable<a class="headerlink" href="#enable" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafSpawn</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
-<p>Call after all other modules that veafSpawn depends on.</p>
+<blockquote>
+<p><strong>Enabled by default</strong> in the shipped <code>mission.yaml</code> (<code>SPAWN: true</code> under <code>modules:</code>); the build calls <code>initialize()</code> for you, after the modules veafSpawn depends on.</p>
+</blockquote>
 <hr />
 <h2 id="key-configuration-constants">Key Configuration Constants<a class="headerlink" href="#key-configuration-constants" title="Permanent link">&para;</a></h2>
 <table>
@@ -4346,7 +4404,7 @@
 <tr>
 <td><code>veafSpawn.IlluminationFlareAglAltitude</code></td>
 <td><code>1000</code></td>
-<td>Default flare altitude (m AGL)</td>
+<td>Declared but not read: the default flare altitude (1000 m above the ground) is hard-coded in the <code>flare</code> command</td>
 </tr>
 <tr>
 <td><code>veafSpawn.ShellingInterval</code></td>
@@ -4374,7 +4432,7 @@
 <h2 id="marker-commands-player-facing">Marker Commands (Player-Facing)<a class="headerlink" href="#marker-commands-player-facing" title="Permanent link">&para;</a></h2>
 <h3 id="spawn-a-unit">Spawn a unit<a class="headerlink" href="#spawn-a-unit" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn unit, name [DCS_TYPE]
-_spawn unit, name T-80UD, hdg 270, spacing 50
+_spawn unit, name T-80UD, hdg 270
 </code></pre></div>
 <p>An <strong>airplane</strong> cannot be spawned this way (the command refuses it): use a CAP patrol. A
 <strong>helicopter</strong> can: see <a href="#helicopters">Spawn a helicopter</a>.</p>
@@ -4385,10 +4443,8 @@ _spawn unit, name T-80UD, hdg 270, spacing 50
 <li><code>alt</code> — altitude (feet); for a helicopter, the height of its task</li>
 <li><code>side</code> — coalition override</li>
 <li><code>country</code> — country override</li>
-<li><code>skill</code> — AI skill level</li>
-<li><code>spacing</code> — unit spacing (meters)</li>
-<li><code>immortal</code> — make units invulnerable</li>
 </ul>
+<p><code>skill</code>, <code>spacing</code> and <code>immortal</code> are accepted by the marker but ignored by <code>_spawn unit</code>.</p>
 <h3 id="spawn-a-predefined-group">Spawn a predefined group<a class="headerlink" href="#spawn-a-predefined-group" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn group, name [GROUP_NAME]
 </code></pre></div>
@@ -4466,7 +4522,7 @@ aliases, with <code>pylons</code>, and groups of several helicopters.</p>
 </code></pre></div>
 <p><strong>Options:</strong></p>
 <ul>
-<li><code>name</code> — aircraft type</li>
+<li><code>name</code> — part of the name of a <code>veafSpawn-…</code> aircraft template in the mission (<code>Su-27</code> finds <code>veafSpawn-Su-27…</code>)</li>
 <li><code>alt</code> — patrol altitude (feet); never less than 150 m above the ground under the spawn point, raised otherwise (DCS does not lift a too-low aircraft: it flies into the trees)</li>
 <li><code>hdg</code> — initial heading</li>
 <li><code>speed</code> — patrol speed (knots)</li>
@@ -4523,30 +4579,30 @@ An enemy airplane is never escorted, and a helicopter cannot be.
 <p>The escort appears 3 km behind the airplane it escorts, at its altitude.
 It is given the DCS <code>Escort</code> task: it follows its charge and engages enemy aircraft up to 60 km from it.
 Its rules of engagement are set to "open fire" after the template's own settings, so that a template written to hold fire does not make an escort that defends nothing.</p>
-<p><strong>To escort your own airplane, the F10 menu is enough</strong>: <em>F10 → VEAF → SPAWN → +Escort me (fox3)</em> or <em>(fox2)</em> (the <code>+</code> marks a protected command).
+<p><strong>To escort your own airplane, the F10 menu is enough</strong>: <em>F10 → Other → VEAF → SPAWN → +Escort me (fox3)</em> or <em>(fox2)</em> (the <code>+</code> marks a protected command).
 It asks the same level as <code>-escort</code> (known pilot).
 A refusal says why: no escort template for your side, or an escort that could not be spawned; the DCS log records it too.
 A mission can change the entries offered by replacing <code>veafSpawn.EscortRadioMenuTemplates</code> (<code>{ "fox3", "fox2" }</code> by default).</p>
 <h3 id="spawn-an-afacjtac">Spawn an AFAC/JTAC<a class="headerlink" href="#spawn-an-afacjtac" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>_spawn afac, name A-10C, freq 133.0, mod AM, laser 1688, alt 15000
+<div class="highlight"><pre><span></span><code>_spawn afac, laser 1688, alt 15000
 </code></pre></div>
 <p><strong>Options:</strong></p>
 <ul>
-<li><code>name</code> — aircraft type</li>
-<li><code>freq</code> — radio frequency</li>
+<li><code>name</code> — part of the name of a <code>veafSpawn-…</code> aircraft template in the mission (default: <code>mq-9</code>, the MQ-9 Reaper)</li>
+<li><code>freq</code> — the JTAC's radio frequency; <code>laser</code> sets it too, so write <code>freq</code> <strong>after</strong> <code>laser</code> to change it</li>
 <li><code>mod</code> — modulation (<code>AM</code> or <code>FM</code>)</li>
 <li><code>laser</code> — laser code, between <code>1111</code> and <code>1688</code>. Each of the last three digits runs from 1 to 8 (no <code>0</code>, no <code>9</code>): <code>1688</code> works, <code>1690</code> does not. An impossible code is ignored and the default (<code>1688</code>) stays in effect.</li>
-<li><code>alt</code> — orbit altitude (feet)</li>
+<li><code>alt</code> — orbit altitude (feet); 8,000 feet or less is raised to 15,000</li>
 <li><code>speed</code> — orbit speed (knots)</li>
 <li><code>immortal</code> — make unit invulnerable</li>
 </ul>
 <h3 id="spawn-a-convoy">Spawn a convoy<a class="headerlink" href="#spawn-a-convoy" title="Permanent link">&para;</a></h3>
-<p>Place two markers: one with the command (start), one as the destination.</p>
-<div class="highlight"><pre><span></span><code>_spawn convoy, dest [DEST_MARKER_NAME], speed 50, defense 2, armor 2, size 3
+<p>The marker carrying the command gives the start; the destination is a <a href="../veafNamedPoints/">named point</a> or coordinates.</p>
+<div class="highlight"><pre><span></span><code>_spawn convoy, dest [NAMED_POINT], speed 50, defense 2, armor 2, size 3
 </code></pre></div>
 <p><strong>Options:</strong></p>
 <ul>
-<li><code>dest</code> — destination marker name</li>
+<li><code>dest</code> — destination: a named point's name, or coordinates</li>
 <li><code>speed</code> — convoy speed (km/h)</li>
 <li><code>defense [0-5]</code> — air defense level</li>
 <li><code>armor [0-5]</code> — armor level</li>
@@ -4605,8 +4661,15 @@ _spawn smoke, color green, shells 5
 </code></pre></div>
 <p><strong>Colors:</strong> <code>red</code>, <code>green</code>, <code>blue</code>, <code>white</code>, <code>orange</code></p>
 <h3 id="spawn-illumination-flares">Spawn illumination flares<a class="headerlink" href="#spawn-illumination-flares" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>_spawn flare, power 1000000, shells 5, heading 90, distance 500
+<div class="highlight"><pre><span></span><code>_spawn flare
+_spawn flare, power 500, shells 5, heading 90, distance 2
 </code></pre></div>
+<p>Open to everyone. Each salvo fires 5 to 10 flares within <code>radius</code>, <code>alt</code> metres above the ground (default 1000), and a salvo goes off about every 45 seconds.</p>
+<ul>
+<li><code>power</code> — power of each flare, in thousands (default <code>100</code>, i.e. 100,000 for DCS); keep it between <code>100</code> and <code>1000</code></li>
+<li><code>shells</code> — number of salvos</li>
+<li><code>heading</code> and <code>distance</code> — move the salvos in that direction, over that distance in <strong>nautical miles</strong>; with <code>distance</code>, give at least two salvos</li>
+</ul>
 <h3 id="fire-a-signal-flare">Fire a signal flare<a class="headerlink" href="#fire-a-signal-flare" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn signal, color green
 </code></pre></div>
@@ -4615,11 +4678,11 @@ _spawn smoke, color green, shells 5
 <div class="highlight"><pre><span></span><code>_spawn bomb, power 500, shells 3
 </code></pre></div>
 <h3 id="spawn-a-farp">Spawn a FARP<a class="headerlink" href="#spawn-a-farp" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>_spawn farp, name &quot;FARP Alpha&quot;, side blue
+<div class="highlight"><pre><span></span><code>_spawn farp, name FARP Alpha, side blue
 </code></pre></div>
 <h3 id="beacon">Spawn a radio beacon<a class="headerlink" href="#beacon" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn beacon
-_spawn beacon, name &quot;Alpha Beacon&quot;, side red
+_spawn beacon, name Alpha Beacon, side red
 -beacon
 </code></pre></div>
 <p>One command places <strong>three</strong> beacons at the same spot — ADF (VHF), UHF and <strong>FM</strong> — and the on-screen
@@ -4690,21 +4753,21 @@ _destroy, unitname Tank-1
 </tr>
 <tr>
 <td><code>radius</code></td>
-<td>150</td>
-<td>with no name: destroys every unit and static within this radius of the marker, in metres</td>
+<td>0</td>
+<td>with no name: destroys every unit and static within this radius of the marker, in metres. Always give it: without it, the circle is empty (the <code>-destroy</code> alias passes <code>radius 100</code>)</td>
 </tr>
 </tbody>
 </table>
 <p>With neither <code>unitname</code> nor <code>name</code>, the command clears the circle: check the name before you validate the marker.</p>
 <h3 id="own-spawns">Each pilot removes his own spawns<a class="headerlink" href="#own-spawns" title="Permanent link">&para;</a></h3>
 <p>The runtime remembers, for each pilot, the groups his markers spawned: alias or raw command (<code>_spawn</code>, <code>_cas</code>, convoy, FARP, FOB…), filed under the marker's author.
-He removes them himself from <strong>F10 → VEAF → SPAWN → Next page → My spawns → [his name]</strong>, all at once or one marker at a time; the <a href="../../../pilot/GUIDE/#remove-your-spawns">pilot guide</a> describes the menu.</p>
+He removes them himself from <strong>F10 → Other → VEAF → SPAWN → Next page → My spawns → [his name]</strong>, all at once or one marker at a time; the <a href="../../../pilot/GUIDE/#remove-your-spawns">pilot guide</a> describes the menu.</p>
 <p>Nothing to configure: the menu comes with the module, under the <em>SPAWN</em> menu (it is not shown when <code>veafSpawn.HideRadioMenu</code> hides that menu).
 A submenu comes after the menu's commands, which fill the first page with the two default "Escort me" entries: <em>My spawns</em> is behind "Next page", and on the first page when <code>veafSpawn.EscortRadioMenuTemplates</code> holds fewer than two.
 What a script, a combat zone or a combat mission spawns belongs to nobody and is not listed.
 Removing is open to everyone, with no level: a pilot can always remove what he made himself; <code>-destroy</code> stays reserved to trusted members.</p>
 <h3 id="teleport-a-group">Teleport a group<a class="headerlink" href="#teleport-a-group" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>_teleport, name &quot;Viper Flight&quot;
+<div class="highlight"><pre><span></span><code>_teleport, name Viper Flight
 </code></pre></div>
 <hr />
 <h2 id="warm-start">Vehicles start warm<a class="headerlink" href="#warm-start" title="Permanent link">&para;</a></h2>

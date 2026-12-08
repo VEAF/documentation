@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ALIASES/" class="md-nav__link">
         
   
@@ -1937,6 +1965,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3924,7 +3980,7 @@ teaches you nothing to <em>do</em>: it tells you <strong>what the thing is made 
 recomposes into a <code>.miz</code> at every build, injecting the VEAF scripts as it goes.</p>
 <pre class="mermaid"><code>flowchart LR
     ME[DCS Mission Editor] --&gt;|extract| SRC[src/mission]
-    SRC --&gt; BUILD[veaf-tools build]
+    SRC --&gt; BUILD[veaf-tools mission build]
     YAML[mission.yaml] --&gt; BUILD
     LUA[VEAF scripts] --&gt; BUILD
     BUILD --&gt; MIZ[playable .miz]
@@ -3949,16 +4005,19 @@ configuration, your scripts, and the tools themselves. That is your unit of work
 </code></pre></div>
 <p>→ <a href="../concepts/mission-yaml/">card: <code>mission.yaml</code> and its modules</a></p>
 <h3 id="3-the-build">3. The build<a class="headerlink" href="#3-the-build" title="Permanent link">&para;</a></h3>
-<p><code>veaf-tools build</code> reads the folder, <strong>generates</strong> <code>veaf-config.lua</code> from <code>mission.yaml</code>, injects
-the triggers that load the VEAF scripts at start-up, then runs the optional pipeline steps whose
-file it finds. You <strong>never</strong> add a VEAF trigger by hand in the DCS editor.</p>
+<p><code>veaf-tools mission build</code> reads the folder, <strong>generates</strong> <code>veaf-config.lua</code> from <code>mission.yaml</code>, and injects the triggers that load the VEAF scripts at start-up.
+It then runs the pipeline steps (piece 5 below).
+You <strong>never</strong> add a VEAF trigger by hand in the DCS editor.</p>
 <p>→ <a href="../concepts/build/">card: the build and its pipeline</a></p>
 <h3 id="4-your-own-lua-scripts">4. Your own Lua scripts<a class="headerlink" href="#4-your-own-lua-scripts" title="Permanent link">&para;</a></h3>
 <p>Whatever cannot be described in YAML is written in Lua under <code>src/scripts/</code>. The <code>custom_scripts:</code>
 block chooses which are loaded, and in what order.</p>
 <p>→ <a href="../concepts/custom-scripts/">card: custom scripts</a></p>
 <h3 id="5-what-the-pipeline-injects">5. What the pipeline injects<a class="headerlink" href="#5-what-the-pipeline-injects" title="Permanent link">&para;</a></h3>
-<p>Each file under <code>src/</code> feeds one step, and that step only runs if the file is there:</p>
+<p>Each file under <code>src/</code> feeds one pipeline step.
+Most steps only run if their file is there.
+Three are exceptions: without <code>spawnables.yaml</code> or <code>dynamic-slot-templates.yaml</code>, the build injects the catalogue shipped with the tools, filtered to the mission's era; and the <code>_spawn</code> data is always injected, <code>spawn-groups.yaml</code> only adding yours to it.
+Each step can be turned off with <code>&lt;step&gt;: false</code> under <code>pipeline:</code> in <code>mission.yaml</code>.</p>
 <table>
 <thead>
 <tr>

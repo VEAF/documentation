@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1794,6 +1822,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../persistent-campaign/admin/" class="md-nav__link">
         
   
@@ -2653,6 +2709,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#menu-radio-f10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Menu radio F10
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3919,6 +3986,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#menu-radio-f10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Menu radio F10
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gestion-des-ravitailleurs-api-créateur-de-mission" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4026,12 +4104,20 @@
 <h2 id="activation">Activation<a class="headerlink" href="#activation" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafMove</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
+<blockquote>
+<p><strong>Activé par défaut</strong> dans le <code>mission.yaml</code> livré (<code>MOVE: true</code> sous <code>modules:</code>) ; le build appelle <code>initialize()</code> pour vous.</p>
+</blockquote>
 <hr />
 <h2 id="commandes-de-marqueur-côté-joueur">Commandes de marqueur (côté joueur)<a class="headerlink" href="#commandes-de-marqueur-côté-joueur" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Réservées aux pilotes <code>SENIOR_PILOT</code></strong> (niveau 10 ou plus dans le <code>veaf-pilots.txt</code> du serveur) : déplacer un ravitailleur ou un AFAC touche tous ceux qui volent.
+Ces commandes n'acceptent pas de mot-clé <code>password</code> ; voir <a href="../veafSecurity/">veafSecurity</a>.</p>
+</blockquote>
 <h3 id="déplacer-un-groupe">Déplacer un groupe<a class="headerlink" href="#déplacer-un-groupe" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_move group, name [NOM_GROUPE]
 </code></pre></div>
-<p>Déplace le groupe nommé vers la position du marqueur. Les unités terrestres traceront un itinéraire vers la destination ; les aéronefs voleront directement.</p>
+<p>Déplace le groupe nommé vers la position du marqueur, en ligne droite : le groupe reçoit une route d'un seul point, sans calcul d'itinéraire par les routes.
+Accepte les mots-clés optionnels <code>speed</code>/<code>spd</code> (défaut <code>20</code>, valeur transmise telle quelle à DCS) et <code>alt</code>/<code>altitude</code> (valeur transmise telle quelle à DCS).</p>
 <h3 id="déplacer-un-ravitailleur">Déplacer un ravitailleur<a class="headerlink" href="#déplacer-un-ravitailleur" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_move tanker, name [NOM_GROUPE]
 </code></pre></div>
@@ -4039,11 +4125,18 @@
 <h3 id="modifier-lorbite-dun-ravitailleur">Modifier l'orbite d'un ravitailleur<a class="headerlink" href="#modifier-lorbite-dun-ravitailleur" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_move tankermission, name [NOM_GROUPE]
 </code></pre></div>
-<p>Trouve le ravitailleur le plus proche du marqueur et modifie sa vitesse (<code>speed</code>/<code>spd</code>) et son altitude (<code>alt</code>/<code>altitude</code>) sans déplacer l'orbite.</p>
+<p>Trouve le ravitailleur le plus proche du marqueur et modifie sa vitesse (<code>speed</code>/<code>spd</code>, en nœuds) et son altitude (<code>alt</code>/<code>altitude</code>, en pieds) sans déplacer l'orbite.
+Le <code>name</code> est exigé par la commande mais n'est pas lu : c'est la position du marqueur qui désigne le ravitailleur.</p>
 <h3 id="déplacer-un-afac">Déplacer un AFAC<a class="headerlink" href="#déplacer-un-afac" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_move afac, name [NOM_GROUPE]
 </code></pre></div>
-<p>Déplace l'orbite de l'AFAC nommé vers la position du marqueur. Accepte les mots-clés optionnels <code>speed</code>/<code>spd</code>, <code>alt</code>/<code>altitude</code>, <code>heading</code>/<code>hdg</code> et <code>immortal</code>.</p>
+<p>Déplace l'orbite de l'AFAC nommé vers la position du marqueur. Accepte les mots-clés optionnels <code>speed</code>/<code>spd</code> (défaut 150 nœuds), <code>alt</code>/<code>altitude</code> (défaut 15 000 pieds), <code>heading</code>/<code>hdg</code> et <code>immortal</code>.</p>
+<hr />
+<h2 id="menu-radio-f10">Menu radio F10<a class="headerlink" href="#menu-radio-f10" title="Permanent link">&para;</a></h2>
+<p>Le sous-menu <strong>DÉPLACER</strong> (F10 → Autres → VEAF → DÉPLACER) contient une entrée <strong>AIDE</strong>, puis deux entrées par ravitailleur de la mission : <strong><ravitailleur> - WEST</strong> et <strong><ravitailleur> - EAST</strong>.
+Chacune téléporte le ravitailleur sur votre position, avec une branche de ravitaillement orientée à l'ouest (270°) ou à l'est (90°).
+La vitesse et l'altitude de l'orbite dépendent de votre avion (par exemple 250 nœuds et 12 000 pieds pour un A-10C, 400 nœuds et 22 000 pieds pour un F/A-18C) ; un avion absent de la table garde celles du ravitailleur.</p>
+<p>Les ravitailleurs listés sont ceux dont le type est <code>KC130</code>, <code>KC-135</code>, <code>KC135MPRS</code>, <code>KJ-2000</code> ou <code>IL-78M</code> ; quand le ravitailleur est déclaré dans <a href="../veafAssets/">veafAssets</a>, le menu affiche sa description.</p>
 <hr />
 <h2 id="gestion-des-ravitailleurs-api-créateur-de-mission">Gestion des ravitailleurs (API créateur de mission)<a class="headerlink" href="#gestion-des-ravitailleurs-api-créateur-de-mission" title="Permanent link">&para;</a></h2>
 <h3 id="modifier-lorbite-dun-ravitailleur_1">Modifier l'orbite d'un ravitailleur<a class="headerlink" href="#modifier-lorbite-dun-ravitailleur_1" title="Permanent link">&para;</a></h3>

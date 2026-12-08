@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ALIASES/" class="md-nav__link">
         
   
@@ -1762,6 +1790,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mission-maker/persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -4759,7 +4815,7 @@
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">sort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Texaco&quot;</span>
 <span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Texaco</span><span class="nv"> </span><span class="s">(KC-135)&quot;</span>
-<span class="w">        </span><span class="nt">information</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;Tacan</span><span class="nv"> </span><span class="s">51Y\nU251.00</span><span class="nv"> </span><span class="s">(21)&#39;</span>
+<span class="w">        </span><span class="nt">information</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Tacan</span><span class="nv"> </span><span class="s">51Y\nU251.00</span><span class="nv"> </span><span class="s">(21)&quot;</span>
 </code></pre></div>
 <hr />
 <h2 id="syntax-errors">Syntax errors<a class="headerlink" href="#syntax-errors" title="Permanent link">&para;</a></h2>
@@ -4896,6 +4952,13 @@
 <td><code>false</code></td>
 <td>No</td>
 <td>Mission-wide option: mute DCS ATC at every airbase (emits <code>veaf.silenceAtcOnAllAirbases()</code>). <code>convert-v5</code> migrates it from an active call and annotates its provenance</td>
+</tr>
+<tr>
+<td><code>hide_names_from_spawned_groups</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>No</td>
+<td>A spawned group's name says nothing of its type. <code>false</code> keeps the type in the name. Replaces <code>veaf.HideNamesFromSpawnedGroups</code> in <code>module_settings:</code></td>
 </tr>
 <tr>
 <td><code>language</code></td>
@@ -5176,9 +5239,9 @@ A mission created by VMCT already starts with civil traffic off, no birds and no
 <tr>
 <td><code>password_hashes</code></td>
 <td>string[]</td>
-<td><code>[]</code></td>
+<td><em>(VEAF public hashes)</em></td>
 <td>No</td>
-<td><strong>SHA-1</strong> hashes granting player access. Emitted at levels <strong>L1 and L9</strong>, so the password opens marker authentication and the sensitive spawns, not only the L9 gates</td>
+<td><strong>SHA-1</strong> hashes granting player access. Emitted at levels <strong>L1 and L9</strong>, so the password opens marker authentication and the sensitive spawns, not only the L9 gates. They <strong>replace</strong> the public hashes shipped in <code>veafSecurity.lua</code> (levels L0 and L1), which stop working on this mission. No password then grants the ADMIN level (L0): it comes from the pilot's level in <code>veaf-pilots.txt</code></td>
 </tr>
 <tr>
 <td><code>password_mm_hashes</code></td>
@@ -5288,8 +5351,8 @@ generated <code>mission-script.lua</code>, under "Settings NOT migrated".</p>
 <tr>
 <td><code>enabled</code></td>
 <td>boolean</td>
-<td><code>false</code></td>
-<td>Enable Skynet IADS integration</td>
+<td><code>true</code> when the block is present</td>
+<td>Enable Skynet IADS integration. A <code>SKYNET:</code> block without <code>enabled</code> is enabled; <code>SKYNET: false</code> or <code>enabled: false</code> turns it off</td>
 </tr>
 <tr>
 <td><code>include_red_in_radio</code></td>
@@ -5314,6 +5377,12 @@ generated <code>mission-script.lua</code>, under "Settings NOT migrated".</p>
 <td>boolean</td>
 <td><code>false</code></td>
 <td>Enable verbose Skynet debug for BLUE coalition</td>
+</tr>
+<tr>
+<td><code>dynamic_spawn</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td>Add the air-defence groups spawned during the mission to the IADS network. <code>campaign next</code> writes it for a campaign mission</td>
 </tr>
 <tr>
 <td><code>spotter_network</code></td>
@@ -5391,8 +5460,8 @@ generated <code>mission-script.lua</code>, under "Settings NOT migrated".</p>
 <tr>
 <td><code>enabled</code></td>
 <td>boolean</td>
-<td><code>false</code></td>
-<td>Enable CSAR integration</td>
+<td><code>true</code> when the block is present</td>
+<td>Enable CSAR integration. A <code>CSAR:</code> block without <code>enabled</code> is enabled; <code>CSAR: false</code> or <code>enabled: false</code> turns it off</td>
 </tr>
 <tr>
 <td><code>settings</code></td>
@@ -5423,7 +5492,7 @@ generated <code>mission-script.lua</code>, under "Settings NOT migrated".</p>
 </code></pre></div>
 <p>See <a href="../mission-maker/GUIDE/#ctld-and-csar-integration">CTLD and CSAR Integration</a> — including <a href="../mission-maker/GUIDE/#getting-ctld-tools">where to get <code>ctld-tools</code></a>, which does not ship with VEAF MCT, <a href="../mission-maker/GUIDE/#ctld-manage-logistics">FARPs placed in the editor</a>, and <a href="../mission-maker/GUIDE/#ctld-airbase-logistics">airfields become logistic zones</a>.</p>
 <blockquote>
-<p><strong>Sounds.</strong> CTLD and CSAR play sounds by filename at runtime (<code>beacon.ogg</code>, <code>beaconsilent.ogg</code>, <code>CSAR.ogg</code>). When CTLD or CSAR is enabled, the build automatically injects the required sounds it ships (<code>src/scripts/community/sounds/</code>) into the mission's <code>l10n/DEFAULT/</code>, without overwriting any sound your mission already provides. A required sound shipped by neither the tools nor your mission is reported with a build warning — add it to <code>src/mission/l10n/DEFAULT/</code> (e.g. <code>radiobeep.ogg</code>, the JTAC fallback beep, is not redistributed).</p>
+<p><strong>Sounds.</strong> CTLD and CSAR play sounds by filename at runtime (<code>beacon.ogg</code>, <code>beaconsilent.ogg</code>, <code>radiobeep.ogg</code>, <code>CSAR.ogg</code>). When CTLD or CSAR is enabled, the build automatically injects the required sounds it ships (<code>src/scripts/community/sounds/</code>) into the mission's <code>l10n/DEFAULT/</code>, without overwriting any sound your mission already provides. A required sound shipped by neither the tools nor your mission is reported with a build warning — add it to <code>src/mission/l10n/DEFAULT/</code>.</p>
 <p>The build then <strong>declares</strong> every sound the mission carries in <code>mapResource</code>, through a "Declare mission sounds" trigger that plays it to a country no coalition uses — so nothing is audible. Without that declaration the DCS Mission Editor treats these files as orphans (it cannot know a script plays them by name) and <strong>deletes them the moment you save the mission in the editor</strong>, with no message at all.</p>
 </blockquote>
 <hr />
@@ -5470,7 +5539,7 @@ generated <code>mission-script.lua</code>, under "Settings NOT migrated".</p>
 </table>
 <hr />
 <h3 id="modules"><code>modules:</code><a class="headerlink" href="#modules" title="Permanent link">&para;</a></h3>
-<p>The unified <code>modules:</code> block enables, disables, or configures every VEAF Lua module <strong>and</strong> every community script in a single place. Modules not listed are enabled with their default settings.</p>
+<p>The unified <code>modules:</code> block enables, disables, or configures every VEAF Lua module <strong>and</strong> every community script in a single place. A VEAF module missing from <code>modules:</code> is not started, except the mandatory infrastructure modules and the ones a listed module needs: the build adds those itself, with a warning.</p>
 <blockquote>
 <p><strong>Migration note.</strong> <code>modules:</code> replaces the older <code>lua_modules:</code> + <code>community_scripts:</code> keys. The legacy keys still work but emit a deprecation warning at build time. <code>enabled:</code> replaces the old <code>enable:</code> key.</p>
 </blockquote>
@@ -5711,6 +5780,16 @@ another script). A bare <code>MIST:</code> line inherited from an older <code>mi
 <td><a href="../mission-maker/scripts/veafCasMission/">veafCasMission</a></td>
 </tr>
 <tr>
+<td><code>SUPPORT</code></td>
+<td>veafSupport</td>
+<td><a href="../mission-maker/scripts/veafSupport/">veafSupport</a></td>
+</tr>
+<tr>
+<td><code>COMBATLOG</code></td>
+<td>veafCombatLog</td>
+<td><a href="../mission-maker/scripts/veafCombatLog/">veafCombatLog</a></td>
+</tr>
+<tr>
 <td><code>CAMPAIGN</code></td>
 <td>veafCampaign</td>
 <td><a href="../mission-maker/scripts/veafCampaign/">veafCampaign</a></td>
@@ -5718,7 +5797,7 @@ another script). A bare <code>MIST:</code> line inherited from an older <code>mi
 <tr>
 <td><code>COMBATMISSION</code></td>
 <td>veafCombatMission</td>
-<td>—</td>
+<td><a href="../mission-maker/scripts/veafCombatMission/">veafCombatMission</a></td>
 </tr>
 <tr>
 <td><code>SPAWN</code></td>
@@ -5768,7 +5847,7 @@ another script). A bare <code>MIST:</code> line inherited from an older <code>mi
 <tr>
 <td><code>GROUNDAI</code></td>
 <td>veafGroundAI</td>
-<td>—</td>
+<td><a href="../mission-maker/scripts/veafGroundAI/">veafGroundAI</a></td>
 </tr>
 <tr>
 <td><code>REMOTE</code></td>
@@ -5783,7 +5862,7 @@ another script). A bare <code>MIST:</code> line inherited from an older <code>mi
 <tr>
 <td><code>I18N</code></td>
 <td>veafI18n</td>
-<td>—</td>
+<td><a href="../mission-maker/scripts/veafI18n/">veafI18n</a></td>
 </tr>
 </tbody>
 </table>
@@ -5829,10 +5908,10 @@ another script). A bare <code>MIST:</code> line inherited from an older <code>mi
 </table>
 <hr />
 <h3 id="modulesqra-cap_missions-combat_missions"><code>modules.QRA</code>, <code>cap_missions:</code>, <code>combat_missions:</code><a class="headerlink" href="#modulesqra-cap_missions-combat_missions" title="Permanent link">&para;</a></h3>
-<p>QRA definitions live under <code>modules.QRA</code> (<code>silence_all</code> + <code>definitions:</code>). The <code>cap_missions:</code> / <code>combat_missions:</code> sections remain top-level. All require the corresponding modules enabled under <code>modules:</code>.</p>
+<p>QRA definitions live under <code>modules.QRA</code> (<code>silence_all</code> + <code>definitions:</code>). The <code>cap_missions:</code> / <code>combat_missions:</code> sections remain top-level; they belong to the <code>COMBATMISSION</code> module. All require the corresponding modules enabled under <code>modules:</code>.</p>
 <p>See the respective module pages for full schema:
 - <a href="../mission-maker/scripts/veafQraManager/#configuration-missionyaml"><code>modules.QRA</code></a> — Quick Reaction Alert definitions
-- <a href="../mission-maker/scripts/veafCasMission/#configuration-missionyaml"><code>cap_missions:</code> and <code>combat_missions:</code></a> — CAP and combat mission definitions</p>
+- <a href="../mission-maker/scripts/veafCombatMission/#configuration-missionyaml"><code>cap_missions:</code> and <code>combat_missions:</code></a> — CAP and combat mission definitions</p>
 <blockquote>
 <p><strong>Radio menu shortcut (QRA / AirWaves).</strong> A QRA definition (<code>modules.QRA.definitions[]</code>) or an AirWave zone (<code>modules.AIRWAVES.airwave_zones[]</code>) accepts <code>radio_menu: true</code> (and the optional <code>radio_menu_restrict_to_group: "&lt;DCS group&gt;"</code>) to automatically generate an F10 control submenu (start/stop, plus reset for AirWaves). See <a href="../mission-maker/scripts/veafQraManager/#configuration-missionyaml">veafQraManager</a> and <a href="../mission-maker/scripts/veafAirWaves/#configuration-missionyaml">veafAirWaves</a>.</p>
 </blockquote>
@@ -6152,7 +6231,7 @@ The rules, examples and what is refused: <a href="../mission-maker/TRAINING_VERS
 </ul>
 <hr />
 <h2 id="keys-documented-elsewhere">Keys documented elsewhere<a class="headerlink" href="#keys-documented-elsewhere" title="Permanent link">&para;</a></h2>
-<p>Four top-level keys are read by the build but explained on the page that introduced them. They are
+<p>Five top-level keys are read by the build but explained on the page that introduced them. They are
 listed here so that reading this reference does not miss them.</p>
 <table>
 <thead>
@@ -6182,6 +6261,11 @@ listed here so that reading this reference does not miss them.</p>
 <td><code>dcs_bridge</code></td>
 <td>Injects the <code>dcs-bridge.lua</code> bridge into the <code>.miz</code> (<code>enabled</code>, <code>lua_path</code>) — this is what makes data capture from a running DCS possible</td>
 <td><a href="../mission-maker/GUIDE/">Mission maker's guide</a></td>
+</tr>
+<tr>
+<td><code>opposition</code></td>
+<td>Sizes the air opposition for a number of player aircraft (<code>level</code>, <code>follow</code>, <code>lower_after</code>, <code>players_coalition</code>). <code>campaign next</code> writes it for a campaign mission</td>
+<td><a href="../mission-maker/scripts/veafQraManager/#opposition-level">veafQraManager</a></td>
 </tr>
 </tbody>
 </table>
@@ -6219,8 +6303,12 @@ exactly one of them.</p>
 <td>Enable, disable and configure each Lua module</td>
 </tr>
 <tr>
+<td><a href="#module-settings"><code>module_settings:</code></a></td>
+<td>Raw Lua variables, migration path from v5</td>
+</tr>
+<tr>
 <td><a href="#keys-documented-elsewhere">Keys documented elsewhere</a></td>
-<td><code>conversion_profile</code>, <code>config_override</code>, <code>strip_native_triggers</code>, <code>dcs_bridge</code></td>
+<td><code>conversion_profile</code>, <code>config_override</code>, <code>strip_native_triggers</code>, <code>dcs_bridge</code>, <code>opposition</code></td>
 </tr>
 </tbody>
 </table>
@@ -6469,9 +6557,9 @@ exactly one of them.</p>
 <td><a href="../mission-maker/scripts/veafQraManager/#configuration-missionyaml">veafQraManager</a></td>
 </tr>
 <tr>
-<td>veafCasMission</td>
+<td>veafCombatMission</td>
 <td><code>cap_missions:</code> + <code>combat_missions:</code></td>
-<td><a href="../mission-maker/scripts/veafCasMission/#configuration-missionyaml">veafCasMission</a></td>
+<td><a href="../mission-maker/scripts/veafCombatMission/#configuration-missionyaml">veafCombatMission</a></td>
 </tr>
 </tbody>
 </table>

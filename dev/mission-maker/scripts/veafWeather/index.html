@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -3088,7 +3144,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#commandes-chat--à-distance" class="md-nav__link">
+  <a href="#chat-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
         Commandes chat / à distance
@@ -4025,7 +4081,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#commandes-chat--à-distance" class="md-nav__link">
+  <a href="#chat-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
         Commandes chat / à distance
@@ -4104,13 +4160,18 @@
 <hr />
 <h2 id="dépendances">Dépendances<a class="headerlink" href="#dépendances" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>veafRadio</code> — menu météo optionnel</li>
+<li><code>veafRadio</code> — le menu météo, toujours construit</li>
 <li><code>veafNamedPoints</code> — pour les rapports météo liés à une position</li>
+<li><code>veafAirbases</code> et <code>veafAirfieldFrequencies</code> — terrains et fréquences de la tour</li>
+<li><code>veafEventHandler</code>, <code>veafRemote</code>, <code>veafTime</code> — accueil à la prise de slot, commandes de chat, lever et coucher du soleil</li>
 </ul>
 <hr />
 <h2 id="activation">Activation<a class="headerlink" href="#activation" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafWeather</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
+<blockquote>
+<p><strong>Activé par défaut</strong> dans le <code>mission.yaml</code> livré (<code>WEATHER: true</code> sous <code>modules:</code>) ; le build appelle <code>initialize()</code> pour vous.</p>
+</blockquote>
 <hr />
 <h2 id="injection-de-météo-au-moment-du-build">Injection de météo au moment du build<a class="headerlink" href="#injection-de-météo-au-moment-du-build" title="Permanent link">&para;</a></h2>
 <p>La météo est injectée au moment du build (avant le chargement de la mission) avec <code>veaf-tools.exe</code> :</p>
@@ -4145,13 +4206,14 @@
 </code></pre></div>
 <p>Les arguments suivants sont optionnels : <code>getWeatherString(vec3, dcsElementName, unitSystem, iSurfaceAltitudeMeters)</code>. En passant le nom d'une unité DCS comme <code>dcsElementName</code>, le rapport s'adapte au type d'appareil (système d'unités, données LASTE pour le A-10).</p>
 <h3 id="qnh-units">Unités du QNH<a class="headerlink" href="#qnh-units" title="Permanent link">&para;</a></h3>
-<p>Le QNH et le QFE s'affichent toujours <strong>en hPa et en inHg</strong>, quel que soit l'appareil ou le théâtre : à l'accueil de slot, dans le rapport météo, dans l'ATIS (y compris celui d'un porte-avions) et dans la météo d'une zone de combat.
+<p>Le QNH (et le QFE, dans le rapport météo) s'affichent toujours <strong>en hPa et en inHg</strong>, quel que soit l'appareil ou le théâtre : à l'accueil de slot, dans le rapport météo, dans l'ATIS (y compris celui d'un porte-avions) et dans la météo d'une zone de combat.
 Un pilote cale son altimètre dans l'unité qu'il utilise, sans conversion : <code>1013Hpa|29.91inHg</code>.
-Les appareils de l'Est (MiG, Su, hélicoptères russes…), un porte-avions russe et la météo d'une zone de combat ont en plus le mmHg : <code>1013Hpa|29.91inHg|760mmHg</code>.</p>
+Le rapport météo d'un appareil de l'Est (MiG, Su, hélicoptères russes…), l'ATIS d'un porte-avions russe et la météo d'une zone de combat ont en plus le mmHg : <code>1013Hpa|29.91inHg|760mmHg</code>.
+L'ATIS d'un terrain et l'accueil de slot n'en ont pas, même pour un MiG.</p>
 <p>Le système d'unités choisi pour l'appareil change toujours le vent, la visibilité et les altitudes ; il ne retire plus aucune unité de pression.</p>
 <hr />
 <h2 id="menu-radio-f10">Menu radio F10<a class="headerlink" href="#menu-radio-f10" title="Permanent link">&para;</a></h2>
-<p>Le sous-menu <strong>WEATHER AND ATC</strong> du menu radio F10 permet aux joueurs d'obtenir des informations détaillées sur la météo et la base aérienne la plus proche.</p>
+<p>Le sous-menu <strong>F10 → Autres → VEAF → MÉTÉO ET ATC</strong> permet aux joueurs d'obtenir des informations détaillées sur la météo et la base aérienne la plus proche.</p>
 <table>
 <thead>
 <tr>
@@ -4162,28 +4224,28 @@ Les appareils de l'Est (MiG, Su, hélicoptères russes…), un porte-avions russ
 </thead>
 <tbody>
 <tr>
-<td>Weather on closest point</td>
+<td>Météo sur le point le plus proche</td>
 <td>Par groupe</td>
-<td>Vent, visibilité, QNH, température au point nommé le plus proche — unités et format adaptés à l'appareil du joueur</td>
+<td>Vent, visibilité, QNH et QFE, température au point nommé le plus proche — unités et format adaptés à l'appareil du joueur</td>
 </tr>
 <tr>
-<td>ATC on closest airbase</td>
+<td>ATC de la base la plus proche</td>
 <td>Par groupe</td>
-<td>Piste en service, QFE/QNH, informations de circuit et <a href="#tower-frequencies">fréquences de la tour</a> sur la base la plus proche</td>
+<td>Piste en service, vent, visibilité et nuages, température, QNH, lever ou coucher du soleil et <a href="#tower-frequencies">fréquences de la tour</a> sur la base la plus proche</td>
 </tr>
 <tr>
-<td>ATC and weather in one go</td>
+<td>ATC et météo d'un coup</td>
 <td>Par groupe</td>
 <td>Les deux rapports d'un coup</td>
 </tr>
 <tr>
-<td>Fog settings → …</td>
-<td>Tous (sécurisé)</td>
+<td>Réglages du brouillard → …</td>
+<td>Pilotes <code>SENIOR_PILOT</code></td>
 <td>Modifier les conditions de brouillard (voir plus bas)</td>
 </tr>
 </tbody>
 </table>
-<p>Ces commandes sont aussi accessibles depuis le chat multijoueur (avec le hook serveur VEAF) : <code>atc</code></p>
+<p>Ces commandes sont aussi accessibles depuis le chat multijoueur (voir <a href="#chat-commands">Commandes chat</a>).</p>
 <hr />
 <h2 id="gestion-du-brouillard">Gestion du brouillard<a class="headerlink" href="#gestion-du-brouillard" title="Permanent link">&para;</a></h2>
 <p>Le brouillard peut être contrôlé en cours de mission — utile pour l'immersion, les scénarios d'entraînement ou les événements scriptés.</p>
@@ -4281,7 +4343,7 @@ Les appareils de l'Est (MiG, Su, hélicoptères russes…), un porte-avions russ
 </table>
 <p>Pour le vent que la mission règle, voir <a href="../../concepts/weather-variants/#wind">Variantes météo — le vent</a>.</p>
 <hr />
-<h2 id="commandes-chat--à-distance">Commandes chat / à distance<a class="headerlink" href="#commandes-chat--à-distance" title="Permanent link">&para;</a></h2>
+<h2 id="chat-commands">Commandes chat / à distance<a class="headerlink" href="#chat-commands" title="Permanent link">&para;</a></h2>
 <p>Ces commandes passent par le tchat (nécessite <code>veafRemote</code> et le <a href="../veafServerHook/">hook serveur</a>) —
 il n'existe pas de commande de marqueur pour ce module. Les trois alias <code>/weather</code>, <code>/atc</code> et <code>/atis</code>
 sont interchangeables ; c'est le mot qui suit qui choisit l'action :</p>
@@ -4294,7 +4356,7 @@ sont interchangeables ; c'est le mot qui suit qui choisit l'action :</p>
 </thead>
 <tbody>
 <tr>
-<td><code>/atis</code> (ou <code>/weather</code>, <code>/atc</code>, sans argument)</td>
+<td><code>/atis</code> (ou <code>/weather</code>, <code>/atc</code>, sans argument ou suivi de <code>all</code>)</td>
 <td>Rapport ATC + météo à la position courante</td>
 </tr>
 <tr>
@@ -4316,12 +4378,17 @@ sont interchangeables ; c'est le mot qui suit qui choisit l'action :</p>
 </tbody>
 </table>
 <p>Le nom de la constante est insensible à la casse (sans le préfixe <code>veafWeather.</code>).</p>
+<blockquote>
+<p>⚠️ <strong><code>fog</code> par le chat n'est pas protégé</strong> : contrairement au menu radio, n'importe quel pilote connecté peut changer le brouillard avec <code>/weather fog …</code>.</p>
+</blockquote>
 <hr />
 <h2 id="welcome-brief">Accueil à la prise de slot<a class="headerlink" href="#welcome-brief" title="Permanent link">&para;</a></h2>
 <p>Quand un pilote prend un slot, il reçoit quelques secondes plus tard un message court : le terrain le plus
 proche, la <strong>piste en service</strong> déduite du vent, et la météo du moment.</p>
 <div class="highlight"><pre><span></span><code>Bienvenue à Kobuleti — piste en service 13
-WIND 270/10 QNH 1013 ...
+Vent 270°M @ 10kts
+…
+QNH 1013Hpa|29.91inHg
 Tour 262.000 UHF / 133.000 VHF / 40.800 FM — TACAN 67X
 </code></pre></div>
 <p>Le message va <strong>à son groupe seulement</strong>, pas à la coalition : il parle de <em>son</em> terrain, et diffusé à
@@ -4330,14 +4397,14 @@ tout le monde il deviendrait du bruit dès que deux pilotes prennent des slots s
 <ul>
 <li><strong>Il est différé de quelques secondes.</strong> Un pilote qui vient d'entrer dans son appareil charge encore
   son cockpit ; un message affiché à cet instant est un message qu'il ne lit pas.</li>
-<li><strong>Il se répète à chaque prise de slot.</strong> Un pilote qui change de terrain veut la piste du nouveau
-  terrain, et « une fois par session » retiendrait justement l'information qui a changé.</li>
+<li><strong>Il vient une fois par slot et par mission.</strong> Un pilote qui change de slot reçoit la piste du nouveau
+  terrain ; reprendre un slot déjà pris dans la même mission ne redonne pas l'accueil.</li>
 <li><strong>Un porte-avions n'a pas de piste en service</strong> — il se met au vent, donc la piste est mobile. Il
   annonce à la place son <strong>cap actuel (vrai)</strong>, dans les mêmes termes que l'ATC du groupe aéronaval.
   Une <strong>hélisurface</strong> n'a ni l'un ni l'autre : elle donne la météo seule.</li>
 <li>
-<p>Le rapport <strong>complet</strong> (ATIS) reste disponible dans le menu radio. L'accueil est volontairement plus
-  court : un message qui remplit l'écran à chaque changement de slot cesse d'être lu.</p>
+<p>La météo de l'accueil est celle de l'ATIS du menu radio, sans son en-tête : l'accueil y ajoute le
+  terrain et sa piste en service.</p>
 </li>
 <li>
 <p>Il finit par les <a href="#tower-frequencies">fréquences de la tour</a>, comme l'ATIS.</p>

@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ALIASES/" class="md-nav__link">
         
   
@@ -2515,6 +2543,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -5258,6 +5314,7 @@ Pour démarrer votre propre mission, partez plutôt de <code>mission prepare</co
 <li>Créez un dossier pour votre projet de mission (c'est votre dépôt Git)</li>
 <li>Copiez votre fichier <code>.miz</code> existant dedans</li>
 <li>Exécutez <code>.\veaf-tools-updater.exe</code> pour récupérer tous les scripts VEAF</li>
+<li>Préparez le dossier : <code>.\veaf-tools.exe mission prepare .</code> crée <code>mission.yaml</code> et la structure du dossier ; <code>extract</code> seul ne crée pas <code>mission.yaml</code></li>
 <li>Extrayez votre mission : <code>.\veaf-tools.exe mission extract ma-mission.miz</code></li>
 <li>Configurez les modules dans <code>mission.yaml</code> et éventuellement <code>src/scripts/mission-script.lua</code></li>
 </ol>
@@ -5299,7 +5356,8 @@ par injection dans le <code>.miz</code>, et les <code>scripts/*.lua</code> par l
 <li>Injecte de nouveaux triggers <code>DO SCRIPT FILE</code> pour tous les scripts VEAF + vos scripts personnalisés</li>
 <li>Écrit le <code>.miz</code> final</li>
 </ol>
-<p>Le build complet exécute ensuite les étapes optionnelles du pipeline dont les fichiers de configuration sont présents (presets, waypoints, groupes d'aéronefs, météo) :</p>
+<p>Le build complet exécute ensuite les étapes du pipeline (presets, waypoints, groupes d'aéronefs, météo).
+La plupart ne tournent que si leur fichier de configuration est présent ; les deux étapes d'aéronefs injectent le catalogue livré quand votre fichier est absent ou vide, et les données de spawn sont toujours injectées (voir <a href="#configuring-pipeline">Configurer le pipeline de build</a>) :</p>
 <pre class="mermaid"><code>flowchart TD
     subgraph Entrées
         YAML[mission.yaml]
@@ -5328,7 +5386,7 @@ par injection dans le <code>.miz</code>, et les <code>scripts/*.lua</code> par l
     P4 --&gt; OUT</code></pre>
 <blockquote>
 <p><strong>Note — templates et slots multijoueur</strong> : les groupes injectés depuis <code>spawnables.yaml</code> et <code>dynamic-slot-templates.yaml</code> sont des <strong>modèles</strong> réutilisables. Pour éviter qu'ils n'apparaissent comme slots sélectionnables dans le briefing multijoueur, le build les masque automatiquement de la liste des slots (<code>hiddenOnPlanner</code>/<code>hiddenOnMFD</code>) et les verrouille par un mot de passe. Le spawn dynamique (qui référence le template par son nom) reste pleinement fonctionnel.</p>
-<p><strong>Les modèles fournis sont un point de départ, pas un catalogue prêt à l'emploi.</strong> Quand un pilote prend un slot dynamique, DCS lui donne l'appareil <strong>tel qu'il est décrit dans le modèle</strong> : emport, livrée, fréquences. Or sur les 52 modèles livrés par défaut, <strong>9 seulement ont un emport</strong> — un A-10C II ou un F-14B sortent armés et peints, un UH-1H, un F/A-18C ou un M-2000C sortent <strong>nus</strong>. Ce n'est pas un défaut du build : le lien modèle → appareil fonctionne, c'est le modèle qui est vide.</p>
+<p><strong>Les modèles fournis sont un point de départ, pas un catalogue prêt à l'emploi.</strong> Quand un pilote prend un slot dynamique, DCS lui donne l'appareil <strong>tel qu'il est décrit dans le modèle</strong> : emport, livrée, fréquences. Or sur les 122 modèles livrés par défaut, <strong>36 seulement ont un emport</strong> — un A-10C II, un F-14B ou un F/A-18C sortent armés, un UH-1H, un AV-8B ou un Ka-50 sortent <strong>nus</strong> (compté sur le catalogue livré le 2026-12-08). Ce n'est pas un défaut du build : le lien modèle → appareil fonctionne, c'est le modèle qui est vide.</p>
 <p>Pour donner à vos pilotes des appareils équipés, configurez-les <strong>une fois</strong> dans une mission (dans l'éditeur DCS, avec l'emport et la livrée que vous voulez), puis régénérez le fichier depuis cette mission :</p>
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">content</span> <span class="n">extract-aircraft-groups</span> <span class="n">ma-mission</span><span class="p">.</span><span class="n">miz</span> <span class="p">-</span><span class="n">-kind</span> <span class="n">dynamic-template</span>
 </code></pre></div>
@@ -5454,12 +5512,19 @@ Sans le hook, personne n'a de niveau et tout retombe sur les mots de passe.</p>
 <p>Définissez les mots de passe (hachages SHA-1 — c'est ce que <code>veafSecurity</code> compare) dans <code>mission.yaml</code> :</p>
 <div class="highlight"><pre><span></span><code><span class="nt">security</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">disabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<span class="w">  </span><span class="nt">password_hashes</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">password_hashes</span><span class="p">:</span><span class="w">              </span><span class="c1"># ouvre KNOWN_PILOT et SENIOR_PILOT</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;&lt;hachage</span><span class="nv"> </span><span class="s">SHA-1</span><span class="nv"> </span><span class="s">de</span><span class="nv"> </span><span class="s">votre</span><span class="nv"> </span><span class="s">mot</span><span class="nv"> </span><span class="s">de</span><span class="nv"> </span><span class="s">passe&gt;&quot;</span>
+<span class="w">  </span><span class="nt">password_mm_hashes</span><span class="p">:</span><span class="w">           </span><span class="c1"># le mot de passe Mission Master (palier MM)</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;&lt;hachage</span><span class="nv"> </span><span class="s">SHA-1</span><span class="nv"> </span><span class="s">du</span><span class="nv"> </span><span class="s">mot</span><span class="nv"> </span><span class="s">de</span><span class="nv"> </span><span class="s">passe</span><span class="nv"> </span><span class="s">Mission</span><span class="nv"> </span><span class="s">Master&gt;&quot;</span>
 </code></pre></div>
+<p><code>password_hashes</code> remplace les mots de passe livrés, qui sont publics.
+Dès que vous le déclarez, plus aucun mot de passe n'ouvre le palier <code>ADMIN</code> : il vient alors du niveau du pilote dans <code>veaf-pilots.txt</code>.
+<code>.\veaf-tools.exe password-hash</code> calcule le hachage d'un mot de passe.</p>
 <hr />
 <h2 id="configuring-pipeline">Configurer le pipeline de build<a class="headerlink" href="#configuring-pipeline" title="Permanent link">&para;</a></h2>
-<p>Au-delà des modules Lua exécutés dans DCS, <code>veaf-tools mission build</code> peut enchaîner des <strong>étapes de pipeline</strong> au moment du build : elles injectent des données dans le <code>.miz</code> (préréglages radio, points de cheminement, groupes d'aéronefs, variantes météo) à partir de fichiers YAML séparés placés dans <code>src/</code>. Chaque étape est <strong>auto-détectée</strong> (elle s'exécute si son fichier de config existe) et se pilote depuis la section <code>pipeline:</code> de <code>mission.yaml</code>.</p>
+<p>Au-delà des modules Lua exécutés dans DCS, <code>veaf-tools mission build</code> peut enchaîner des <strong>étapes de pipeline</strong> au moment du build : elles injectent des données dans le <code>.miz</code> (préréglages radio, points de cheminement, groupes d'aéronefs, variantes météo) à partir de fichiers YAML séparés placés dans <code>src/</code>. Les étapes presets, waypoints, warehouses et météo sont <strong>auto-détectées</strong> : elles s'exécutent si leur fichier de config existe.
+Les deux étapes d'aéronefs (<code>spawnable_aircrafts</code>, <code>dynamic_slot_templates</code>) injectent le catalogue livré, filtré sur l'époque de la mission, quand votre fichier est absent ou vide ; l'étape <code>spawn_data</code> tourne toujours.
+Toutes se pilotent depuis la section <code>pipeline:</code> de <code>mission.yaml</code>, et <code>&lt;étape&gt;: false</code> en coupe une.</p>
 <table>
 <thead>
 <tr>
@@ -5746,7 +5811,7 @@ comme dépréciés — un script ou un message de forum écrit avant ce changeme
 </tr>
 <tr>
 <td><code>ai-setup</code></td>
-<td>Branche les assistants IA du PC (Claude Desktop, Claude Code, Codex, Antigravity, Gemini CLI, OpenCode) sur les outils VEAF — voir <a href="../AI_ASSISTANT_INSTALL/">Créer avec une IA</a>.</td>
+<td>Branche les assistants IA du PC (Claude Desktop, Claude Code, Codex, Antigravity, Gemini CLI, OpenCode, Cherry Studio) sur les outils VEAF — voir <a href="../AI_ASSISTANT_INSTALL/">Créer avec une IA</a>.</td>
 </tr>
 <tr>
 <td><code>mcp</code></td>
@@ -5814,7 +5879,7 @@ Si vous devez exécuter une seule étape en isolation (ex : injecter la météo 
 
 </details>
 
-<p>Commitez le contenu de <code>src/</code> dans Git — pas le <code>.miz</code> construit. Utilisez <code>extract</code> une fois pour initialiser le dossier source depuis une mission existante :</p>
+<p>Commitez le contenu de <code>src/</code> dans Git — pas le <code>.miz</code> construit. Utilisez <code>extract</code> une fois pour initialiser le dossier source depuis une mission existante, après <code>mission prepare</code> qui crée <code>mission.yaml</code> :</p>
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">extract</span> <span class="n">ma-mission</span><span class="p">.</span><span class="n">miz</span>
 </code></pre></div>
 <hr />
@@ -6066,7 +6131,7 @@ Un aérodrome garde sa zone <code>AB_</code> : il n'a jamais de zone <code>OBJ_<
 </table>
 <div class="admonition note">
 <p class="admonition-title">CTLD 2.1.0 : trois comportements de la v1 reviennent par défaut</p>
-<p>Les outils livrent CTLD 2.1.0 depuis la 6.39.0. Trois défauts changent par rapport à CTLD 2.0.0 :</p>
+<p>La 6.39.0 a fait passer les outils à CTLD 2.1.0. Trois défauts changent par rapport à CTLD 2.0.0 :</p>
 <ul>
 <li><strong>Les groupes déposés agissent seuls.</strong> Troupes et véhicules déposés vont vers l'ennemi le plus proche dans <code>maximumSearchDistance</code> (4000 m), sinon marchent vers un point au hasard dans <code>maximumMoveDistance</code> (2000 m). Mettez les deux à <code>0</code> pour qu'ils restent où ils sont déposés.</li>
 <li><strong>Ce que CTLD crée se conduit</strong> (joueurs Combined Arms, game masters). <code>spawnedUnitsPlayerCanDrive: false</code> rétablit le comportement de 2.0.0.</li>
@@ -6074,6 +6139,18 @@ Un aérodrome garde sa zone <code>AB_</code> : il n'a jamais de zone <code>OBJ_<
 </ul>
 <p>Un <code>ctld-config.yaml</code> existant garde ses valeurs : <code>validate</code> signale les nouveaux réglages, <code>ctld-upgrade</code> les écrit à leur valeur par défaut.
 Le groupe d'un système SAM s'appelle désormais <code>&lt;type&gt;_CTLD_AA_&lt;id&gt;</code> : adaptez un script de mission qui cherchait l'ancien nom.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">CTLD 2.2 : les troupes sont Excellent par défaut</p>
+<p>Les outils livrent CTLD 2.2.1 depuis la 6.43.0.
+Le nouveau réglage <code>troopSkill</code> fixe le niveau des troupes : <code>Average</code>, <code>Good</code>, <code>High</code>, <code>Excellent</code> ou <code>Random</code>, <code>Excellent</code> par défaut.
+Avant, les troupes étaient <code>High</code>, et les troupes parachutées tiraient un niveau au hasard, soldat par soldat.
+Sur un <code>ctld-config.yaml</code> plus ancien, <code>.\veaf-tools.exe mission ctld-upgrade</code> écrit ce réglage à sa valeur par défaut.</p>
+<p>Les parachutistes animés demandent le mod <a href="https://github.com/FullGas1/ParaSim/releases">ParaSim</a> 0.3.0 ou plus récent sur le serveur.
+Sans lui, CTLD garde son parachute virtuel, comme avant.</p>
+<p>La couche des balises sur la carte disparaît, avec ses cinq réglages.
+Une configuration qui les règle encore se charge comme avant.
+Le détail : <a href="https://github.com/VEAF/CTLD/releases/tag/published-v2.2.0">notes de version de CTLD 2.2.0</a>.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Missions construites avec veaf-tools 6.14.0 ou antérieur : reconstruisez-les</p>
@@ -6515,7 +6592,7 @@ DO SCRIPT FILE → mission-script.lua  (votre code personnalisé)
 <span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">  </span><span class="nt">lua_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/chemin/vers/VEAF-dcs-bridge/src/lua/dcs-bridge.lua</span>
 </code></pre></div>
-<p>Le chemin peut être absolu ou relatif au dossier de la mission.</p>
+<p>Le chemin peut être absolu, ou relatif au dossier depuis lequel vous lancez <code>veaf-tools</code> : en pratique le dossier de la mission, d'où se lance le build.</p>
 <h3 id="ordre-de-chargement">Ordre de chargement<a class="headerlink" href="#ordre-de-chargement" title="Permanent link">&para;</a></h3>
 <p>Lorsque <code>dcs_bridge</code> est activé, le trigger est inséré en <strong>position 1</strong>, avant tous les autres triggers VEAF. dcs-bridge est donc disponible dès le démarrage de la mission, avant le chargement de <code>veaf-scripts.lua</code>.</p>
 <hr />
@@ -6539,7 +6616,7 @@ DO SCRIPT FILE → mission-script.lua  (votre code personnalisé)
 <h2 id="ressources">Ressources<a class="headerlink" href="#ressources" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../scripts/">Référence des scripts</a> — tous les scripts avec les détails de configuration</li>
-<li><a href="../../CLI_REFERENCE/">Référence CLI</a> — les 45 commandes de <code>veaf-tools</code>, arguments et options</li>
+<li><a href="../../CLI_REFERENCE/">Référence CLI</a> — les 49 commandes de <code>veaf-tools</code>, arguments et options</li>
 <li><a href="../../LUA_API_REFERENCE/">Référence API Lua</a> — documentation complète de l'API Lua</li>
 <li><a href="https://github.com/VEAF/VEAF-Demo-Mission-v6">Mission de démo v6</a> — chaque fonctionnalité en jeu, avec une visite guidée (<a href="#demo-mission">voir plus haut</a>)</li>
 <li><a href="https://www.veaf.org/discord">Discord VEAF</a> — aide communautaire</li>

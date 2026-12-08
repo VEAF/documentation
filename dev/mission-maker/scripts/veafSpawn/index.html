@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La radio sur le site
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Guide du pilote d'une campagne persistante
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    La carte de campagne sur veaf.org
   
 
     
@@ -4308,15 +4364,17 @@
 <hr />
 <h2 id="dépendances">Dépendances<a class="headerlink" href="#dépendances" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>veafMarkers</code> — pour la gestion des événements de marqueur</li>
+<li><code>veafUnits</code> — base des types d'unités (le build l'ajoute avec <code>SPAWN</code>)</li>
 <li><code>veafRadio</code> — pour le menu radio</li>
-<li><code>veafSecurity</code> — pour les vérifications de permissions (optionnel)</li>
+<li><code>veafSecurity</code> — pour les vérifications de permissions : toute commande qui n'est pas ouverte à tous la consulte</li>
 </ul>
 <hr />
 <h2 id="activation">Activation<a class="headerlink" href="#activation" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafSpawn</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
-<p>À appeler après tous les autres modules dont veafSpawn dépend.</p>
+<blockquote>
+<p><strong>Activé par défaut</strong> dans le <code>mission.yaml</code> livré (<code>SPAWN: true</code> sous <code>modules:</code>) ; le build appelle <code>initialize()</code> pour vous, après les modules dont veafSpawn dépend.</p>
+</blockquote>
 <hr />
 <h2 id="constantes-de-configuration-clés">Constantes de configuration clés<a class="headerlink" href="#constantes-de-configuration-clés" title="Permanent link">&para;</a></h2>
 <table>
@@ -4346,7 +4404,7 @@
 <tr>
 <td><code>veafSpawn.IlluminationFlareAglAltitude</code></td>
 <td><code>1000</code></td>
-<td>Altitude par défaut des fusées (m AGL)</td>
+<td>Déclarée mais non lue : l'altitude par défaut des fusées (1000 m au-dessus du sol) est écrite en dur dans la commande <code>flare</code></td>
 </tr>
 <tr>
 <td><code>veafSpawn.ShellingInterval</code></td>
@@ -4374,7 +4432,7 @@
 <h2 id="commandes-de-marqueur-côté-joueur">Commandes de marqueur (côté joueur)<a class="headerlink" href="#commandes-de-marqueur-côté-joueur" title="Permanent link">&para;</a></h2>
 <h3 id="faire-apparaître-une-unité">Faire apparaître une unité<a class="headerlink" href="#faire-apparaître-une-unité" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn unit, name [DCS_TYPE]
-_spawn unit, name T-80UD, hdg 270, spacing 50
+_spawn unit, name T-80UD, hdg 270
 </code></pre></div>
 <p>Un <strong>avion</strong> ne peut pas être créé ainsi (la commande le refuse) : passez par une patrouille CAP. Un
 <strong>hélicoptère</strong>, si : voir <a href="#helicopters">Faire apparaître un hélicoptère</a>.</p>
@@ -4385,10 +4443,8 @@ _spawn unit, name T-80UD, hdg 270, spacing 50
 <li><code>alt</code> — altitude (pieds) ; pour un hélicoptère, la hauteur de sa tâche</li>
 <li><code>side</code> — coalition</li>
 <li><code>country</code> — pays</li>
-<li><code>skill</code> — niveau de compétence IA</li>
-<li><code>spacing</code> — espacement entre unités (mètres)</li>
-<li><code>immortal</code> — unités invulnérables</li>
 </ul>
+<p><code>skill</code>, <code>spacing</code> et <code>immortal</code> sont acceptés par le marqueur mais ignorés par <code>_spawn unit</code>.</p>
 <h3 id="faire-apparaître-un-groupe-prédéfini">Faire apparaître un groupe prédéfini<a class="headerlink" href="#faire-apparaître-un-groupe-prédéfini" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn group, name [NOM_GROUPE]
 </code></pre></div>
@@ -4466,7 +4522,7 @@ ses propres alias, avec des <code>pylons</code>, et des groupes de plusieurs hé
 </code></pre></div>
 <p><strong>Options :</strong></p>
 <ul>
-<li><code>name</code> — type d'avion</li>
+<li><code>name</code> — un morceau du nom d'un template d'avion <code>veafSpawn-…</code> de la mission (<code>Su-27</code> trouve <code>veafSpawn-Su-27…</code>)</li>
 <li><code>alt</code> — altitude de patrouille (pieds) ; jamais moins de 150 m au-dessus du sol sous le point d'apparition, l'altitude est relevée sinon (DCS ne remonte pas un avion trop bas : il s'écrase dans les arbres)</li>
 <li><code>hdg</code> — cap initial</li>
 <li><code>speed</code> — vitesse de patrouille (nœuds)</li>
@@ -4524,30 +4580,30 @@ Un avion ennemi n'est jamais escorté, et un hélicoptère ne peut pas l'être.
 <p>L'escorte apparaît à 3 km derrière l'avion escorté, à son altitude.
 Elle reçoit la tâche DCS <code>Escort</code> : elle le suit, et engage les aéronefs ennemis jusqu'à 60 km de lui.
 Ses règles d'engagement sont mises à « tir sur les cibles désignées » après les réglages du template, pour qu'un template prévu pour tenir son feu ne donne pas une escorte qui ne défend rien.</p>
-<p><strong>Pour escorter son propre avion, le menu F10 suffit</strong> : <em>F10 → VEAF → APPARITION → +Escorte-moi (fox3)</em> ou <em>(fox2)</em> (le <code>+</code> marque une commande protégée).
+<p><strong>Pour escorter son propre avion, le menu F10 suffit</strong> : <em>F10 → Autres → VEAF → APPARITION → +Escorte-moi (fox3)</em> ou <em>(fox2)</em> (le <code>+</code> marque une commande protégée).
 La commande demande le même niveau que <code>-escort</code> (pilote connu).
 Un refus dit pourquoi : aucun template d'escorte pour votre camp, ou une escorte qui n'a pas pu apparaître ; le journal DCS le note aussi.
 Une mission peut changer les entrées proposées en remplaçant <code>veafSpawn.EscortRadioMenuTemplates</code> (par défaut <code>{ "fox3", "fox2" }</code>).</p>
 <h3 id="faire-apparaître-un-afacjtac">Faire apparaître un AFAC/JTAC<a class="headerlink" href="#faire-apparaître-un-afacjtac" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>_spawn afac, name A-10C, freq 133.0, mod AM, laser 1688, alt 15000
+<div class="highlight"><pre><span></span><code>_spawn afac, laser 1688, alt 15000
 </code></pre></div>
 <p><strong>Options :</strong></p>
 <ul>
-<li><code>name</code> — type d'avion</li>
-<li><code>freq</code> — fréquence radio</li>
+<li><code>name</code> — un morceau du nom d'un template d'avion <code>veafSpawn-…</code> de la mission (défaut : <code>mq-9</code>, le MQ-9 Reaper)</li>
+<li><code>freq</code> — fréquence radio du JTAC ; <code>laser</code> la règle aussi, donc écrivez <code>freq</code> <strong>après</strong> <code>laser</code> pour la changer</li>
 <li><code>mod</code> — modulation (<code>AM</code> ou <code>FM</code>)</li>
 <li><code>laser</code> — code laser, entre <code>1111</code> et <code>1688</code>. Les trois derniers chiffres valent chacun de 1 à 8 (pas de <code>0</code>, pas de <code>9</code>) : <code>1688</code> convient, <code>1690</code> non. Un code impossible est ignoré et le code par défaut (<code>1688</code>) reste en vigueur.</li>
-<li><code>alt</code> — altitude d'orbite (pieds)</li>
+<li><code>alt</code> — altitude d'orbite (pieds) ; 8 000 pieds ou moins est remonté à 15 000</li>
 <li><code>speed</code> — vitesse d'orbite (nœuds)</li>
 <li><code>immortal</code> — unité invulnérable</li>
 </ul>
 <h3 id="faire-apparaître-un-convoi">Faire apparaître un convoi<a class="headerlink" href="#faire-apparaître-un-convoi" title="Permanent link">&para;</a></h3>
-<p>Placez deux marqueurs : un avec la commande (départ), un comme destination.</p>
-<div class="highlight"><pre><span></span><code>_spawn convoy, dest [NOM_MARQUEUR_DEST], speed 50, defense 2, armor 2, size 3
+<p>Le marqueur qui porte la commande donne le départ ; la destination est un <a href="../veafNamedPoints/">point nommé</a> ou des coordonnées.</p>
+<div class="highlight"><pre><span></span><code>_spawn convoy, dest [POINT_NOMMÉ], speed 50, defense 2, armor 2, size 3
 </code></pre></div>
 <p><strong>Options :</strong></p>
 <ul>
-<li><code>dest</code> — nom du marqueur de destination</li>
+<li><code>dest</code> — destination : nom d'un point nommé, ou coordonnées</li>
 <li><code>speed</code> — vitesse du convoi (km/h)</li>
 <li><code>defense [0-5]</code> — niveau de défense aérienne</li>
 <li><code>armor [0-5]</code> — niveau de blindage</li>
@@ -4606,8 +4662,15 @@ _spawn smoke, color green, shells 5
 </code></pre></div>
 <p><strong>Couleurs :</strong> <code>red</code>, <code>green</code>, <code>blue</code>, <code>white</code>, <code>orange</code></p>
 <h3 id="faire-apparaître-des-fusées-éclairantes">Faire apparaître des fusées éclairantes<a class="headerlink" href="#faire-apparaître-des-fusées-éclairantes" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>_spawn flare, power 1000000, shells 5, heading 90, distance 500
+<div class="highlight"><pre><span></span><code>_spawn flare
+_spawn flare, power 500, shells 5, heading 90, distance 2
 </code></pre></div>
+<p>Commande ouverte à tous. Chaque salve tire 5 à 10 fusées dans le rayon <code>radius</code>, à <code>alt</code> mètres au-dessus du sol (défaut 1000), et une salve part environ toutes les 45 secondes.</p>
+<ul>
+<li><code>power</code> — puissance de chaque fusée, en milliers (défaut <code>100</code>, soit 100 000 pour DCS) ; restez entre <code>100</code> et <code>1000</code></li>
+<li><code>shells</code> — nombre de salves</li>
+<li><code>heading</code> et <code>distance</code> — fait avancer les salves dans cette direction, sur cette distance en <strong>nautiques</strong> ; avec <code>distance</code>, donnez au moins deux salves</li>
+</ul>
 <h3 id="tirer-une-fusée-de-signal">Tirer une fusée de signal<a class="headerlink" href="#tirer-une-fusée-de-signal" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn signal, color green
 </code></pre></div>
@@ -4616,11 +4679,11 @@ _spawn smoke, color green, shells 5
 <div class="highlight"><pre><span></span><code>_spawn bomb, power 500, shells 3
 </code></pre></div>
 <h3 id="faire-apparaître-un-farp">Faire apparaître un FARP<a class="headerlink" href="#faire-apparaître-un-farp" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>_spawn farp, name &quot;FARP Alpha&quot;, side blue
+<div class="highlight"><pre><span></span><code>_spawn farp, name FARP Alpha, side blue
 </code></pre></div>
 <h3 id="beacon">Faire apparaître une balise radio<a class="headerlink" href="#beacon" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn beacon
-_spawn beacon, name &quot;Balise Alpha&quot;, side red
+_spawn beacon, name Balise Alpha, side red
 -beacon
 </code></pre></div>
 <p>Une seule commande pose <strong>trois</strong> balises au même endroit — ADF (VHF), UHF et <strong>FM</strong> — et le message
@@ -4691,21 +4754,21 @@ _destroy, unitname Tank-1
 </tr>
 <tr>
 <td><code>radius</code></td>
-<td>150</td>
-<td>sans nom : détruit toutes les unités et tous les statics dans ce rayon autour du marqueur, en mètres</td>
+<td>0</td>
+<td>sans nom : détruit toutes les unités et tous les statics dans ce rayon autour du marqueur, en mètres. Donnez-le toujours : sans lui, le cercle est nul (l'alias <code>-destroy</code> passe <code>radius 100</code>)</td>
 </tr>
 </tbody>
 </table>
 <p>Sans <code>unitname</code> ni <code>name</code>, la commande vide le cercle : vérifiez le nom avant de valider le marqueur.</p>
 <h3 id="own-spawns">Chaque pilote retire ses propres spawns<a class="headerlink" href="#own-spawns" title="Permanent link">&para;</a></h3>
 <p>Le runtime retient, pour chaque pilote, les groupes que ses marqueurs ont fait apparaître : alias ou commande brute (<code>_spawn</code>, <code>_cas</code>, convoi, FARP, FOB…), rangés sous l'auteur du marqueur.
-Il les retire lui-même depuis <strong>F10 → VEAF → APPARITION → Page suivante → Mes spawns → [son nom]</strong>, tout d'un coup ou marqueur par marqueur ; le <a href="../../../pilot/GUIDE/#remove-your-spawns">guide du pilote</a> décrit le menu.</p>
+Il les retire lui-même depuis <strong>F10 → Autres → VEAF → APPARITION → Page suivante → Mes spawns → [son nom]</strong>, tout d'un coup ou marqueur par marqueur ; le <a href="../../../pilot/GUIDE/#remove-your-spawns">guide du pilote</a> décrit le menu.</p>
 <p>Rien à configurer : le menu vient avec le module, sous le menu <em>APPARITION</em> (il n'apparaît pas si <code>veafSpawn.HideRadioMenu</code> le masque).
 Un sous-menu passe après les commandes du menu, qui remplissent la première page avec les deux « Escorte-moi » par défaut : <em>Mes spawns</em> est derrière « Page suivante », et en première page si <code>veafSpawn.EscortRadioMenuTemplates</code> en compte moins de deux.
 Ce qu'un script, une zone de combat ou une mission de combat fait apparaître n'est à personne et n'y figure pas.
 Le retrait est ouvert à tous, sans niveau : un pilote retire toujours ce qu'il a fait lui-même ; <code>-destroy</code> reste réservé aux membres de confiance.</p>
 <h3 id="téléporter-un-groupe">Téléporter un groupe<a class="headerlink" href="#téléporter-un-groupe" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>_teleport, name &quot;Viper Flight&quot;
+<div class="highlight"><pre><span></span><code>_teleport, name Viper Flight
 </code></pre></div>
 <hr />
 <h2 id="warm-start">Véhicules chauds à l'apparition<a class="headerlink" href="#warm-start" title="Permanent link">&para;</a></h2>

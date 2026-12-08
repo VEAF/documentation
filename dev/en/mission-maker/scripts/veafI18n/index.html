@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3814,23 +3870,23 @@
 <p><strong>Module ID:</strong> <code>I18N</code> | <strong>File:</strong> <code>veafI18n.lua</code></p>
 <hr />
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>Holds <strong>the translation catalogue</strong> for the messages VEAF scripts show players: <strong>263 keys</strong>, each in
-French and English. French is the default language (<code>veaf.I18N_DEFAULT_LANGUAGE</code>).</p>
+<p>Holds <strong>the translation catalogue</strong> for the messages VEAF scripts show players: several hundred keys (672 on 2026-12-08), each in French and English.
+French is the default language (<code>veaf.I18N_DEFAULT_LANGUAGE</code>).</p>
 <p>This module holds data only. The lookup function, <code>veaf.t(key, ...)</code>, lives in <code>veaf.lua</code> — and that
 is deliberate: it must stay available even when the catalogue is not loaded.</p>
 <p>This page is for <strong>developers</strong>.</p>
 <hr />
 <h2 id="lookup">How a translation is resolved<a class="headerlink" href="#lookup" title="Permanent link">&para;</a></h2>
-<p><code>veaf.t("spawn.did_you_mean", "sa6")</code> looks, in order, for:</p>
+<p><code>veaf.t("marker.did_you_mean", "sa6")</code> looks, in order, for:</p>
 <ol>
 <li>the entry in the configured language (<code>veaf.config.language</code>);</li>
 <li>the same entry in <strong>French</strong>, the default language, when the translation is missing;</li>
 <li><strong>the key itself</strong>, when the entry does not exist at all.</li>
 </ol>
-<p>That third step is what makes a missing message show up on screen as <code>spawn.did_you_mean</code> instead of
+<p>That third step is what makes a missing message show up on screen as <code>marker.did_you_mean</code> instead of
 crashing the script. If you see a raw key in game, that entry is absent from the catalogue.</p>
 <p>Extra arguments go through <code>string.format</code>, <strong>under <code>pcall</code></strong>: a format that does not match its
-arguments yields the unformatted text rather than a DCS error.</p>
+arguments yields the unformatted text rather than a DCS error, and leaves a warning in the DCS log.</p>
 <hr />
 <h2 id="add-a-message">Adding a message<a class="headerlink" href="#add-a-message" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="p">[</span><span class="s2">&quot;my.module.message&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
@@ -3839,9 +3895,11 @@ arguments yields the unformatted text rather than a DCS error.</p>
 <span class="p">},</span>
 </code></pre></div>
 <p>Then, in the module: <code>trigger.action.outText(veaf.t("my.module.message", groupName), 10)</code>.</p>
-<p><strong>Both languages are mandatory</strong> — an i18n coverage test refuses a key carrying French only, and
-another refuses a string hard-coded in a module. Today all 263 keys have both.</p>
-<p>The naming convention is <code>&lt;module&gt;.&lt;subject&gt;</code> in lower case, for example <code>spawn.unknown_parameters</code> or
+<p><strong>Both languages are mandatory.</strong>
+For radio menus, a test checks it (<code>test/python/lua/test_radio_menu_i18n.py</code>): it refuses a hard-coded label and a menu key that lacks either language.
+For other messages, nothing checks it automatically: review has to catch it.
+On 2026-12-08, every key in the catalogue has both languages.</p>
+<p>The naming convention is <code>&lt;module&gt;.&lt;subject&gt;</code> in lower case, for example <code>marker.unknown_parameters</code> or
 <code>groundai.cannot_aim</code>.</p>
 <hr />
 <h2 id="choosing-a-missions-language">Choosing a mission's language<a class="headerlink" href="#choosing-a-missions-language" title="Permanent link">&para;</a></h2>
@@ -3855,7 +3913,7 @@ another refuses a string hard-coded in a module. Today all 263 keys have both.</
 <h2 id="see-also">See also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../MISSION_YAML_REFERENCE/">mission.yaml reference</a> — the <code>mission.language</code> field</li>
-<li><a href="../../../developer/GUIDE/">Developer guide</a> — the i18n coverage tests</li>
+<li><a href="../../../developer/GUIDE/">Developer guide</a> — running the Lua and Python tests</li>
 </ul>
 
 

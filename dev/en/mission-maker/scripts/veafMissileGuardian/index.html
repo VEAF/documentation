@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1774,6 +1802,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../persistent-campaign/site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3836,18 +3892,25 @@
 <p><strong>Module ID:</strong> <code>MISSILEGUARDIAN</code> | <strong>File:</strong> <code>veafMissileGuardian.lua</code></p>
 <hr />
 <blockquote>
-<p><strong>Experimental / incomplete module.</strong> This module is a skeleton (version <code>0.0.2</code>). The classes described below exist, but the protection logic is not yet implemented (<code>veafMissileGuardian.getLargeScaleProtector()</code> and the protector watchdog are stubs). Use for exploratory purposes only.</p>
+<p><strong>Experimental / incomplete module.</strong> This module is a skeleton. The classes described below exist, but the protection logic is not yet implemented (<code>veafMissileGuardian.getLargeScaleProtector()</code> and the protector watchdog are stubs). Use for exploratory purposes only.</p>
 </blockquote>
 <hr />
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
 <p>Aims to intercept and destroy incoming missiles to protect designated assets. A <code>VeafMG_Guardian</code> observes units and reacts when a shot targets one of them inside a protected zone, warning the target.</p>
 <hr />
 <h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>veafRadio</code> — F10 menu</li>
+</ul>
 <hr />
 <h2 id="enable">Enable<a class="headerlink" href="#enable" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nv">veafMissileGuardian</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 </code></pre></div>
-<p><code>initialize()</code> builds the "GUARDIAN" radio menu. Then define a guardian:</p>
+<blockquote>
+<p><strong>Disabled by default</strong> in the shipped <code>mission.yaml</code>: uncomment <code>MISSILEGUARDIAN: true</code> under <code>modules:</code>.
+The build then calls <code>initialize()</code> for you; do not write it in <code>mission-script.lua</code>.</p>
+</blockquote>
+<p><code>initialize()</code> builds the <strong>GUARDIAN</strong> radio menu (F10 → Other → VEAF → GUARDIAN). Then define a guardian in <code>mission-script.lua</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">local</span><span class="w"> </span><span class="nv">guardian</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">VeafMG_Guardian</span><span class="p">:</span><span class="nf">new</span><span class="p">()</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setName</span><span class="p">(</span><span class="s2">&quot;carrier-defense&quot;</span><span class="p">)</span>
 <span class="w">  </span><span class="p">:</span><span class="nf">setFriendlyName</span><span class="p">(</span><span class="s2">&quot;Carrier Defense&quot;</span><span class="p">)</span>
@@ -3910,7 +3973,7 @@
 </tr>
 <tr>
 <td><strong>Be warned</strong> when a shot targets a protected unit inside the zone</td>
-<td>works</td>
+<td>works, if the targeted unit is flown by a player: an AI gets no message</td>
 </tr>
 <tr>
 <td>Have the missile destroyed in flight</td>
@@ -3922,14 +3985,12 @@
 </tr>
 <tr>
 <td>List guardians from the radio menu</td>
-<td><strong>not implemented</strong>: the "GUARDIAN" menu holds a Help entry and nothing else</td>
+<td><strong>not implemented</strong>: the <strong>GUARDIAN</strong> menu holds a <strong>HELP</strong> entry and nothing else</td>
 </tr>
 </tbody>
 </table>
-<p>Up to 6.15.36 the warning to the pilot was followed by a <strong>Lua error on every shot</strong> (the missing
-protector), and the three verbs above raised on a function that was never written. So the one behaviour
-this page describes — warning the target — is now complete, and the rest is explicitly refused rather
-than silently broken.</p>
+<p>Up to 6.15.36 the warning to the pilot was followed by a <strong>Lua error on every shot</strong> (the missing protector), and the three verbs above raised on a function that was never written.
+So the one behaviour this page describes — warning the target — is now complete, and the rest is explicitly refused rather than silently broken.</p>
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A guardian only warns targets inside its protected zone when a shot is detected</li>

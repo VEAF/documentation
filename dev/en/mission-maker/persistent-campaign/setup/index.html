@@ -619,6 +619,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../pilot/web-radio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio on the website
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../ALIASES/" class="md-nav__link">
         
   
@@ -1970,6 +1998,34 @@
     
   
     Persistent campaign pilot guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../site-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The campaign map on veaf.org
   
 
     
@@ -3994,20 +4050,25 @@ You bring the theatre, the front and your choices: it writes the file, prepares 
 The step-by-step procedure is in <a href="../../PERSISTENT_CAMPAIGN/#with-an-ai">With an AI</a>.
 Installing the assistant is covered in <a href="../../AI_ASSISTANT_INSTALL/#for-an-ai-assistant">Install the assistant</a>.</p>
 <h2 id="with-the-cli">Route 2: on the command line<a class="headerlink" href="#with-the-cli" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">init</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span>
-</code></pre></div>
-<p><code>init</code> creates the folder with an example <code>campaign.yaml</code> to rewrite.
-You then describe the campaign (see below), then:</p>
+<ol>
+<li>Create the campaign folder, for instance <code>C:\Campagnes\Georgie</code>.</li>
+<li>Copy the shipped example into it, <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/src/defaults/campaign-folder-persistent/campaign.yaml"><code>campaign-folder-persistent/campaign.yaml</code></a>, and rewrite it for your campaign (see below).</li>
+<li>Prepare the model mission, <code>template\</code>, in that folder like any mission folder: see <a href="../../CAMPAIGN/#campaign-folder">The campaign folder</a>.</li>
+<li>Check the campaign, create its starting state, then make the mission:</li>
+</ol>
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">validate</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">init</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span>
 <span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">next</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span>
 </code></pre></div>
 <ul>
 <li><code>validate</code> checks the file and reports every known defect. An error stops, a warning is for reading.</li>
+<li><code>init</code> writes the campaign's starting state (<code>campaign-state.yaml</code>) from <code>campaign.yaml</code>. It refuses to overwrite an existing state.</li>
 <li><code>next</code> makes the mission and its briefings in <code>missions\mission-01\</code>. Run again on the same folder, it updates the mission without touching your work.</li>
 </ul>
 <p>Then you build the mission in <code>missions\mission-01\mission</code> like any VEAF mission:</p>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span><span class="p">\</span><span class="n">missions</span><span class="p">\</span><span class="n">mission</span><span class="p">-</span><span class="n">01</span><span class="p">\</span><span class="n">mission</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="n">mission</span><span class="p">.</span><span class="n">miz</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span><span class="p">\</span><span class="n">missions</span><span class="p">\</span><span class="n">mission</span><span class="p">-</span><span class="n">01</span><span class="p">\</span><span class="n">mission</span>
 </code></pre></div>
+<p>The first argument, <code>mission.miz</code>, lets <code>mission.yaml</code> name the file; the second is the mission folder.</p>
 <p><code>campaign apply</code> does not apply here: there is no "between two missions".</p>
 <h2 id="campaign-yaml">Describe the campaign: <code>campaign.yaml</code><a class="headerlink" href="#campaign-yaml" title="Permanent link">&para;</a></h2>
 <p>It is the <code>campaign.yaml</code> of a multi-mission campaign, with <code>mode: persistent</code> and, if needed, a <code>dynamic:</code> block.
@@ -4073,7 +4134,7 @@ How it works is explained in <a href="../supply/">Resupply and rebuilding</a>; t
 <p>A good map has at least one factory and one depot per side, and links that leave a detour when a road is cut.</p>
 <h3 id="long-range-sams">Long-range SAMs<a class="headerlink" href="#long-range-sams" title="Permanent link">&para;</a></h3>
 <p><code>long_range_sam: true</code> on a zone places a long-range SAM there.
-Validation refuses more than two per side, and two of the same side less than 120 km apart: two SA-5s too close together covered a whole front on the first evening played.
+By default, validation refuses more than two per side, and two of the same side less than 120 km apart (<code>long_range_sams.per_side</code> and <code>min_spacing</code>): two SA-5s too close together covered a whole front on the first evening played.
 Keep them for key points: a big base, a factory, a depot.
 See <a href="../../PERSISTENT_CAMPAIGN/#long-range-sams">Long-range SAMs</a>.</p>
 <h3 id="dynamic">Settings: the <code>dynamic:</code> block<a class="headerlink" href="#dynamic" title="Permanent link">&para;</a></h3>
