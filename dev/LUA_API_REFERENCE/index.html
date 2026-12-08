@@ -7311,6 +7311,56 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#veafradiopresetslua" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        veafRadioPresets.lua
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="veafRadioPresets.lua">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#veafradiopresetsplan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        veafRadioPresets.Plan
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#veafradiopresetssend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        veafRadioPresets.send()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#veafradiopresetsinitialize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        veafRadioPresets.initialize()
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -11706,6 +11756,56 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#veafradiopresetslua" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        veafRadioPresets.lua
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="veafRadioPresets.lua">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#veafradiopresetsplan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        veafRadioPresets.Plan
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#veafradiopresetssend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        veafRadioPresets.send()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#veafradiopresetsinitialize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        veafRadioPresets.initialize()
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -12232,6 +12332,7 @@
 <li><a href="#veafcarrieroperationslua">veafCarrierOperations.lua</a> — Opérations porte-avions</li>
 <li><a href="#communication-et-contrôle">Communication et contrôle</a></li>
 <li><a href="#veafradiolua">veafRadio.lua</a> — Menus radio</li>
+<li><a href="#veafradiopresetslua">veafRadioPresets.lua</a> — Canaux radio de la mission, pour DCSServerBot</li>
 <li><a href="#systèmes-de-support">Systèmes de support</a></li>
 <li><a href="#veafweatherlua">veafWeather.lua</a> — Système météo</li>
 <li><a href="#veaftimelua">veafTime.lua</a> — Gestion du temps</li>
@@ -15254,6 +15355,20 @@ DCS redonne le numéro d'une entrée supprimée à la suivante créée, et un pi
 <p><strong>Description :</strong> Ajoute automatiquement les unités humaines au menu radio.</p>
 <h5 id="veafradioinitialize"><code>veafRadio.initialize()</code><a class="headerlink" href="#veafradioinitialize" title="Permanent link">&para;</a></h5>
 <p>Initialise le module radio.</p>
+<p><strong>Retourne :</strong> Rien</p>
+<hr />
+<h3 id="veafradiopresetslua">veafRadioPresets.lua<a class="headerlink" href="#veafradiopresetslua" title="Permanent link">&para;</a></h3>
+<p>Envoie à DCSServerBot les canaux nommés du plan radio de la mission (Magic, Texaco, les patrouilles, les aérodromes), pour la radio du site VEAF.
+Le build écrit la liste dans <code>veaf-config.lua</code> (<code>veafRadioPresets.Plan</code>) et démarre le module ; rien à déclarer dans <code>mission.yaml</code>.
+Sans DCSServerBot dans la mission (pas de table <code>dcsbot</code>), rien ne part et rien ne casse.</p>
+<h5 id="veafradiopresetsplan"><code>veafRadioPresets.Plan</code><a class="headerlink" href="#veafradiopresetsplan" title="Permanent link">&para;</a></h5>
+<p>Les canaux : <code>{ side, kind, name, title, freq, mod }</code> chacun (<code>freq</code> en MHz, <code>mod</code> <code>"AM"</code> ou <code>"FM"</code>), écrits par le build depuis <code>src/presets.yaml</code> (<a href="../mission-maker/concepts/radio-presets/#website">Préréglages radio</a>).</p>
+<h5 id="veafradiopresetssend"><code>veafRadioPresets.send()</code><a class="headerlink" href="#veafradiopresetssend" title="Permanent link">&para;</a></h5>
+<p>Envoie toute la liste au bot (commande <code>radioPresets</code>, avec <code>seq</code>, le compteur de la mission, et <code>theatre</code>).
+Le bot l'appelle aussi quand il se reconnecte à une mission qui tourne (<code>radioPresetsRequest</code>).</p>
+<p><strong>Retourne :</strong> <code>true</code> quand la liste est partie ; <code>false</code> sans canal ou sans bot</p>
+<h5 id="veafradiopresetsinitialize"><code>veafRadioPresets.initialize()</code><a class="headerlink" href="#veafradiopresetsinitialize" title="Permanent link">&para;</a></h5>
+<p>Premier envoi <code>FIRST_SEND_SECONDS</code> (1 s, en temps de mission : il s'arrête quand le serveur est en pause) après le démarrage, puis toutes les <code>RETRY_SECONDS</code> (30 s) tant que le bot n'est pas là, <code>MAX_TRIES</code> (10) fois au plus.</p>
 <p><strong>Retourne :</strong> Rien</p>
 <hr />
 <h2 id="systèmes-de-support">Systèmes de support<a class="headerlink" href="#systèmes-de-support" title="Permanent link">&para;</a></h2>

@@ -1174,6 +1174,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#website" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sur le site VEAF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#more" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3802,6 +3813,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#website" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sur le site VEAF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#more" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3925,6 +3947,27 @@ Une radio s'arrête à son dernier canal ; une page qui ne suffit pas continue s
 <p>DCS <strong>étire l'image pour remplir la fenêtre de la planchette</strong>, quelles que soient ses proportions.
 Les pages sont dessinées au format 2:3, celui de la planchette du cockpit et de la fenêtre par défaut.
 Un pilote qui a redimensionné sa fenêtre voit les pages déformées : la page <code>00-veaf-calibration.png</code>, ajoutée à toute mission qui a des planchettes, lui sert de mire — il ajuste la fenêtre jusqu'à ce que ses cercles soient ronds.</p>
+<h2 id="website">Sur le site VEAF<a class="headerlink" href="#website" title="Permanent link">&para;</a></h2>
+<p>Une mission reconstruite avec ces scripts envoie à DCSServerBot les canaux nommés de son plan : ceux que <code>channel_lists:</code> met sur les radios de chaque camp.
+La radio du site VEAF les propose alors par leur nom, rangés par rubrique : un membre choisit « Magic » au lieu de taper 282.200.</p>
+<ul>
+<li>Une entrée est un canal par bande : <code>Archer</code> sur la radio UHF et sur la radio VHF donne deux canaux.</li>
+<li>La bande donne la modulation : <code>fm</code> donne FM, <code>uhf</code> et <code>vhf</code> donnent AM. Un <code>mod:</code> dans l'entrée l'emporte (0 = AM, 1 = FM).</li>
+<li>Une fréquence nue (<code>01: 30</code>) n'a pas de nom : elle n'est pas envoyée.
+  Une entrée sans alias mais avec un titre (<code>01: {freq: 251, title: Tower}</code>) est envoyée sous ce titre, dans la rubrique de son <code>kind:</code>, sinon « Autres ».</li>
+<li>Une fréquence écrite entre guillemets (<code>uhf: "282.2"</code>) compte, comme dans le build.</li>
+<li>La rubrique vient de la collection : <code>flights</code> donne « Patrouilles », <code>bases</code> et <code>airports-*</code> « Aérodromes », les autres « Autres ».
+  Un canal peut la donner lui-même avec <code>kind:</code> (<code>support</code>, <code>carrier</code>, <code>jtac</code>, <code>flight</code>, <code>beacon</code>, <code>airfield</code>, <code>other</code>) :</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="nt">channels_collection</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">tactical</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">Magic</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Magic</span>
+<span class="w">      </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">support</span>
+<span class="w">      </span><span class="nt">freqs</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">uhf</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">282.2</span>
+</code></pre></div>
+<p>Sans DCSServerBot, rien ne change : la mission n'envoie rien.</p>
 <h2 id="more">Aller plus loin<a class="headerlink" href="#more" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Une affectation explicite par type d'appareil, dans <code>presets_assignments:</code>, <strong>l'emporte toujours</strong>
