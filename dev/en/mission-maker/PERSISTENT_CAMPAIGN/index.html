@@ -5139,7 +5139,7 @@ The mission never reads this block back: it is computed again at every save.</p>
 <li><code>garrison</code> gives only the <strong>counts</strong> of units alive and in total, never their type: the composition stays hidden until the zone is reconnoitred, and the map is public. A neutral zone has none.</li>
 <li><code>capture</code> is there only during a capture; <code>structures</code>, only for a factory or a depot that has buildings.</li>
 <li><code>awake</code> is false for a sleeping zone.</li>
-<li><code>wake_reason</code> says why the zone is kept awake: <code>always</code> (a front zone, or the target of a sortie), <code>player</code> (an enemy player comes near), <code>ai</code> (an enemy aircraft or vehicle comes near). Absent when nothing calls for it. A sleeping zone may have one: it waits for a place among the awake zones (<code>max_awake_zones</code>). The bot gives it to the game master's view only.</li>
+<li><code>wake_reason</code> says why the zone is kept awake: <code>always</code> (a front zone, or the target of a sortie), <code>player</code> (an enemy player comes near), <code>ai</code> (an enemy aircraft or vehicle comes near), <code>friendly</code> (a player of its own side has landed on it or comes in low and slow). Absent when nothing calls for it. A sleeping zone may have one: it waits for a place among the awake zones (<code>max_awake_zones</code>). The bot gives it to the game master's view only.</li>
 <li><code>front</code> is the <strong>front line</strong> as the F10 map draws it: a list of segments, each <code>{ { lat, lon }, { lat, lon } }</code>, the edges between the cells of zones of different owners. It is empty when one side holds every zone.</li>
 <li><code>territory</code> gives each zone's <strong>cell</strong> (the tinted territory of the F10 map): <code>zone</code>, <code>owner</code> and <code>polygon</code>, a list of <code>{ lat, lon }</code> points (Leaflet's order). The cells come from the same computation as the front; their outer edge is the box around the zones, widened by <code>territory.margin</code>.</li>
 <li><code>convoys</code> keeps only the assault convoys still on the road; <code>units</code> counts their vehicles alive; <code>group</code> is the convoy's group name, the same as the <code>group</code> of its vehicles in <code>units</code>. The website uses it to place each convoy's truck at its lead vehicle, even when two convoys of one side head for the same zone.</li>
@@ -5264,15 +5264,16 @@ It comes back exactly as it was:</p>
 <li><strong>always</strong>, when it is within <code>front_depth</code> (40 km) of the front line drawn on the map, or connected to a zone of another side, or targeted by a sortie: an enemy going round finds someone there;</li>
 <li>when an <strong>enemy player's aircraft</strong> comes within <code>wake_radius</code> (60 km), or within its air defence's reach plus <code>reach_wake_margin</code> (20 km) when that reach is longer;</li>
 <li>when an <strong>enemy aircraft in the air</strong>, AI included, comes within its air defence's reach plus <code>reach_wake_margin</code>: a long-range SAM therefore wakes much earlier than a zone with guns only;</li>
-<li>when an <strong>enemy ground group</strong> that is no garrison (a convoy, troops dropped, a spawn) comes within <code>ground_wake_radius</code> (10 km).</li>
+<li>when an <strong>enemy ground group</strong> that is no garrison (a convoy, troops dropped, a spawn) comes within <code>ground_wake_radius</code> (10 km);</li>
+<li>when a <strong>player of its own side</strong> is within <code>friendly_wake_radius</code> (5 km) of its centre, landed, or in the air lower than <code>friendly_wake_altitude</code> (300 m) above the ground and slower than <code>friendly_wake_speed</code> (150 km/h): a helicopter coming to load finds its base guarded. A friend passing high or fast wakes nothing.</li>
 </ul>
-<p>Only a zone's enemies wake it; vehicles placed in the editor and aircraft not yet activated wake nothing.
+<p>Among AI aircraft and ground groups, only a zone's enemies wake it; vehicles placed in the editor and aircraft not yet activated wake nothing.
 A defence's reach is its missiles', read from DCS while the zone is awake and kept in the save; a zone never seen awake has an assumed reach (75 km with a long-range SAM, 20 km otherwise).
 It disappears when nobody has come near for <code>sleep_seconds</code> (600 s), except near the front.
 Awake, a zone keeps its garrison <code>sleep_margin</code> (20 km) farther than it wakes: a player hovering around 60 km does not make it disappear and appear again.
 Asleep for less than <code>wake_rest_seconds</code> (300 s), it wakes for the front, a sortie or a player only, not for an AI aircraft passing by.</p>
 <p>At most <code>max_awake_zones</code> (12) zones of the rear are awake at once; the front and the targets of sorties do not count.
-When the cap is reached, a zone wanted by a player takes the place of a zone only AI wants, or of a zone wanted by a player farther away; between zones wanted by AI, the first keeps its place, so that passing aircraft do not make zones appear and disappear in a loop.
+When the cap is reached, a zone wanted by a player takes the place of a zone only AI wants, or of a zone wanted by a player farther away; a zone wanted by a friendly player comes after all the others; between zones wanted by AI, the first keeps its place, so that passing aircraft do not make zones appear and disappear in a loop.
 Only one zone wakes per 10-second beat, so the whole front does not appear in one go.
 Its garrison comes group by group, about <code>wake_units_per_beat</code> (10) units per beat, its long-range battery last, a group never split (a launcher apart from its radar does not fire): Hama's 42 units in one go froze the server; the garrison of a zone just taken comes the same way.</p>
 <h2 id="front">A front that moves on its own<a class="headerlink" href="#front" title="Permanent link">&para;</a></h2>
@@ -6263,6 +6264,21 @@ The block is read like <code>dynamic.air</code>: <code>campaign validate</code> 
 <td><code>max_awake_zones</code></td>
 <td>12</td>
 <td>zones of the rear awake at once (the front and the targets of sorties do not count)</td>
+</tr>
+<tr>
+<td><code>friendly_wake_radius</code></td>
+<td>5000</td>
+<td>metres: a player of a zone's side, landed or low and slow, this close to its centre wakes it</td>
+</tr>
+<tr>
+<td><code>friendly_wake_altitude</code></td>
+<td>300</td>
+<td>metres above the ground below which a friendly player in the air counts</td>
+</tr>
+<tr>
+<td><code>friendly_wake_speed</code></td>
+<td>150</td>
+<td>km/h below which a friendly player in the air counts</td>
 </tr>
 <tr>
 <td><code>attacks</code></td>
