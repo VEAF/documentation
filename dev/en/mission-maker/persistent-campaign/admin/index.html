@@ -2021,6 +2021,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#save-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The save history
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The save history">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#history-copies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is kept
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#history-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The history page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore a save
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#history-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The bot settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reserved" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3959,6 +4020,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#save-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The save history
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The save history">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#history-copies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is kept
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#history-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The history page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Restore a save
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#history-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The bot settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reserved" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4114,6 +4236,121 @@ See <a href="../../PERSISTENT_CAMPAIGN/#debug-log">The debugging log</a>.</p>
 One Discord role can have several lines, so give several site roles: the radio role and the campaign advanced pilot role, for instance. Only the exact duplicate is refused.
 Roles are set or removed at login, then every hour, from the member's roles on the VEAF Discord. A linked Discord account is required.</p>
 <p>The <code>sitac</code> block's fields are in <a href="../../PERSISTENT_CAMPAIGN/#sitac">The block for the web map</a>, and the pilots' how-to is in <a href="../../PERSISTENT_CAMPAIGN/#site-map">The map on the website</a>.</p>
+<h2 id="save-history">The save history<a class="headerlink" href="#save-history" title="Permanent link">&para;</a></h2>
+<p>The bot keeps copies of each campaign's saves, and the site can go back to one of them.
+It needs the <code>campaign</code> plugin of the VEAF fork of DCSServerBot, with a history folder set.</p>
+<h3 id="history-copies">What is kept<a class="headerlink" href="#history-copies" title="Permanent link">&para;</a></h3>
+<p>Every 30 seconds, the bot checks whether <code>persistent.state</code> has changed.
+When it has, the bot writes a copy into <code>&lt;history folder&gt;\&lt;campaign&gt;\</code>, with a summary: real date, mission time, each side's zones, resources, stock, credits, units, and losses since the previous copy.
+A save identical to the previous one is not copied again.</p>
+<p>The bot keeps:</p>
+<table>
+<thead>
+<tr>
+<th>Copies</th>
+<th>Spacing</th>
+<th>Time covered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>up to 10</td>
+<td>one every 6 minutes</td>
+<td>one hour</td>
+</tr>
+<tr>
+<td>up to 12</td>
+<td>one per hour</td>
+<td>half a day</td>
+</tr>
+<tr>
+<td>up to 30</td>
+<td>one per day</td>
+<td>a month</td>
+</tr>
+</tbody>
+</table>
+<p>The history folder must <strong>never</strong> be served publicly: a save shows every unit of both sides.
+At VEAF, it is a Storage Box folder outside the public CDN, which the site reads read-only.</p>
+<p>Only <code>persistent.state</code> is copied.
+The destroyed scenery (<code>persistent.scenery</code>) is not: after a restore, what has fallen stays fallen.</p>
+<h3 id="history-page">The history page<a class="headerlink" href="#history-page" title="Permanent link">&para;</a></h3>
+<p>On the site's map, the "Save history" button opens the campaign's page.
+It shows the copies by tier, their summary, each one's situation map, the "before restore" copies and the restore log.</p>
+<table>
+<thead>
+<tr>
+<th>Who</th>
+<th>Site role</th>
+<th>What they can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Game master</td>
+<td><code>ROLE_CAMPAIGN_GAMEMASTER</code></td>
+<td>see the history, and restore when <strong>no player</strong> is connected</td>
+</tr>
+<tr>
+<td>Campaign admin</td>
+<td><code>ROLE_CAMPAIGN_ADMIN</code>, or site administrator</td>
+<td>restore <strong>even with players</strong>, after a warning</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>ROLE_CAMPAIGN_ADMIN</code> role is given like the others, by hand or from a Discord role (see <a href="#roles">The three levels and the roles</a>).</p>
+<h3 id="restore">Restore a save<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Pick the copy on the page, then "Restaurer cette copie".</li>
+<li>Campaign admin only: tick "Prévenir les joueurs avant" and set the delay (2 minutes by default, 15 at most).</li>
+<li>Confirm.</li>
+</ol>
+<p>During the delay, the bot warns the players every 30 seconds: an on-screen message in DCS and an announcement on the guard frequencies through SRS; it also posts a message on Discord, once.
+Then the bot:</p>
+<ol>
+<li>keeps the current state as a "before restore" copy (the last 5 stay);</li>
+<li>stops the mission;</li>
+<li>writes the copy into both state files;</li>
+<li>starts the mission again.</li>
+</ol>
+<p>To undo a restore, restore the "before restore" copy it left.
+Aircraft and convoys under way at the moment of the stop are lost, as at any restart (see <a href="#not-restored">What is not restored</a>).
+Each restore goes into the log: who, when, which copy, and whether it succeeded.</p>
+<h3 id="history-config">The bot settings<a class="headerlink" href="#history-config" title="Permanent link">&para;</a></h3>
+<p>In the bot's <code>config/plugins/campaign.yaml</code>, block <code>history</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Role</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>directory</code></td>
+<td>folder of the copies, one sub-folder per campaign; a UNC path for a network share</td>
+<td>none: without it, no copy and no restore</td>
+</tr>
+<tr>
+<td><code>guard_frequencies</code></td>
+<td>frequencies (MHz, AM) of the warning spoken through SRS</td>
+<td><code>243.0,121.5</code></td>
+</tr>
+<tr>
+<td><code>warn_message</code></td>
+<td>the warning text; <code>{time}</code> is replaced by the time left</td>
+<td>an English text</td>
+</tr>
+<tr>
+<td><code>discord_channel</code></td>
+<td>Discord channel of the warning</td>
+<td>the server's events channel</td>
+</tr>
+</tbody>
+</table>
+<p>A network share's credential goes into the Windows credential store of the account running the bot (<code>cmdkey</code>), never into this file.
+The SRS warning needs the fork's <code>srsgateway</code> plugin; without it, the bot warns in game and on Discord only.</p>
 <h2 id="reserved">Commands reserved to administrators<a class="headerlink" href="#reserved" title="Permanent link">&para;</a></h2>
 <p>Some commands would be cheating in a persistent campaign: they are reserved to the administrator level, whatever their level elsewhere.
 <code>-cas</code> is disabled.
