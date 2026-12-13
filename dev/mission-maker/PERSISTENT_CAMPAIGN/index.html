@@ -2210,6 +2210,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#friendly-cap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La CAP amie
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4524,6 +4535,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#friendly-cap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La CAP amie
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5321,7 +5343,7 @@ La mission ne relit jamais ce bloc : il est recalculé à chaque sauvegarde.</p>
   <code>capture_ends</code>, la zone prise si le camp qui la tient seul y reste ;
   <code>rebuilt_at</code> avec <code>rebuild_kind</code> : <code>depot</code>, ses bâtiments reconstruits d'eux-mêmes (<code>network.depot_rebuild_seconds</code>), ou <code>factory</code>, le premier bâtiment détruit qu'une livraison peut reconstruire (<code>factory.rebuild_seconds</code>) ;
   <code>assaults</code>, chaque colonne d'assaut annoncée sur la zone, <code>{ side, from, at }</code>, <code>at</code> son heure de départ : seul son camp peut la connaître ;
-  <code>bans</code>, chaque sorte de sortie qu'un camp a renoncé à envoyer vers la zone après ses échecs, <code>{ kind, side, ends }</code> (<code>kind</code> vaut <code>convoy</code> ou <code>helicopter</code>) : pour le game master.</li>
+  <code>bans</code>, chaque sorte de sortie qu'un camp a renoncé à envoyer vers la zone après ses échecs, <code>{ kind, side, ends }</code> (<code>kind</code> vaut <code>convoy</code>, <code>helicopter</code> ou <code>cap</code>, la <a href="#friendly-cap">CAP amie</a>) : pour le game master.</li>
 <li><code>awake</code> est faux pour une zone en sommeil.</li>
 <li><code>wake_reason</code> dit pourquoi la zone est tenue éveillée : <code>always</code> (zone de front, ou cible d'une sortie), <code>player</code> (un joueur ennemi s'approche), <code>ai</code> (un appareil ou un véhicule ennemi s'approche), <code>friendly</code> (un joueur de son camp s'y est posé ou arrive bas et lent). Absent quand rien ne l'appelle. Une zone endormie peut l'avoir : elle attend une place parmi les zones éveillées (<code>max_awake_zones</code>). Le bot ne le donne qu'à la vue maître de jeu.</li>
 <li><code>weather</code> n'existe que sur un aérodrome (une zone dont l'aérodrome a une piste ; pas une FARP, pas une ville) : la météo que l'ATIS donne au point de référence de l'aérodrome, recalculée à chaque écriture du bloc, arrondie comme l'ATIS l'affiche. <code>qnh_hpa</code> et <code>qfe_hpa</code> sont en hPa entiers, <code>qnh_inhg</code> et <code>qfe_inhg</code> en inHg à deux décimales. <code>temperature_c</code> est en °C entiers, mesurée au niveau de la mer comme le QNH : c'est celle de l'ATIS, pas celle du sol. Le vent est le vent de surface, à 10 m du sol : <code>wind_from_true</code> et <code>wind_from_mag</code> sont la direction <strong>d'où il vient</strong>, en degrés vrais et magnétiques (l'ATIS donne le magnétique), <code>wind_kt</code> sa force en nœuds entiers, <code>wind_mps</code> en m/s entiers ; <code>calm</code> est vrai quand l'ATIS dit « calme » (0,5 m/s ou moins). <code>runway</code> est la piste en service telle que l'ATIS la recommande (« 09 »), calculée sur le même vent que lui, vent calme compris ; absente si l'ATIS n'en donne pas. <code>clouds</code> donne les nuages comme l'ATIS : <code>coverage</code> (<code>FEW</code>, <code>SCT</code>, <code>BKN</code>, <code>OVC</code>) et <code>base_ft</code> (pieds <strong>au-dessus du sol</strong>, arrondis à 500 ft, comme la ligne de nuages de l'ATIS) ; <code>{ coverage = "CAVOK" }</code> quand l'ATIS dit CAVOK ; absente sans nuages.</li>
@@ -5649,6 +5671,33 @@ Sa garnison arrive groupe par groupe, environ <code>wake_units_per_beat</code> (
 <p>Ce sont les valeurs par défaut, faites pour l'ère <code>MODERN</code> : une campagne d'une autre ère déclare les siens.
 Une campagne <code>COLD_WAR</code> garde d'office pour la CAP rouge le MiG-29A avec <code>R-73*2,R-60M*2,R-27R*2</code> : le R-77 est entré en service dans les années 1990.
 Un chargement inconnu est refusé par <code>campaign validate</code>, avec la liste des chargements du type.</p>
+<h2 id="friendly-cap">La CAP amie<a class="headerlink" href="#friendly-cap" title="Permanent link">&para;</a></h2>
+<p>Un camp listé dans <code>cap</code> tient une CAP en l'air de lui-même, sans passer par la <a href="#shop">boutique</a>.
+Par défaut, <code>cap: [red]</code> : seul l'ennemi en tient une.
+Pour une campagne où les joueurs volent bleu, <code>cap: [red, blue]</code> ajoute la CAP amie.
+L'ennemi des joueurs garde sa CAP quoi que dise la liste : elle se règle sur les joueurs (voir <a href="#air">l'aviation ennemie</a>).</p>
+<ul>
+<li><strong>Quand</strong> : une CAP amie décolle dès qu'un chasseur ennemi est en l'air : une CAP, un balayage, ou un joueur adverse armé pour le combat aérien.
+  Une seule vole à la fois.
+  Elle est remplacée quand elle tombe, tant que le camp peut la payer.</li>
+<li><strong>Où</strong> : au-dessus de notre zone du front la plus proche des chasseurs ennemis, au départ de notre aérodrome le plus proche.
+  Son cercle s'arrête 15 km avant la portée des défenses ennemies, comme celui de la CAP ennemie.
+  Elle va chercher un chasseur ennemi à moins de 30 km de son cercle.</li>
+<li><strong>Qui paie</strong> : le stock de ressources du camp, au prix de ses avions (<code>air.&lt;camp&gt;.cap</code>, deux F-15C par défaut pour le bleu).
+  Les crédits des joueurs n'y servent pas.
+  Un vol resté au sol est retiré, et son prix revient au stock.</li>
+<li><strong>Les joueurs sont prévenus</strong> de son départ : « CAP amie en l'air : 2 F-15C décollent de Kobuleti pour couvrir Poti dans un rayon de 30 km. »
+  Elle n'apparaît pas encore sur la carte web.</li>
+</ul>
+<p>Trois garde-fous l'empêchent de vider le stock, l'IA de DCS perdant souvent ses avions :</p>
+<ul>
+<li><strong>Un budget par heure</strong> : les sorties automatiques d'un camp dépensent au plus <code>resources.auto_share</code> (25 %) de son stock sur une heure glissante.
+  Au-delà, <code>dcs.log</code> le dit une fois : <code>blue sends no CAP: its automatic sorties spent their 25% of the stock this hour</code>.</li>
+<li><strong>La réserve</strong> : comme toute sortie de l'IA, elle ne part pas si le stock passait sous <code>resources.reserve</code> (100).</li>
+<li><strong>Le recul après un échec</strong> : une CAP abattue, ou restée au sol, sans avoir rien abattu compte comme un échec.
+  Après <code>route_failures</code> (2) échecs de suite sur une zone, le camp n'y envoie plus de CAP pendant <code>route_failure_seconds</code> (3 600 s), et prend sa zone du front suivante s'il en a une.
+  Une CAP qui a abattu un avion efface le compte ; une CAP rentrée sans perte ne compte pas.</li>
+</ul>
 <h2 id="shop">Crédits et boutique<a class="headerlink" href="#shop" title="Permanent link">&para;</a></h2>
 <p>La coalition des joueurs a un compte, sauvegardé avec la campagne : <code>economy.start_credits</code> (500) au départ.</p>
 <table>
@@ -6687,6 +6736,11 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <td>lanceurs de <a href="#point-defence">défense rapprochée</a> ajoutés à chaque garnison tirée, par camp ; un nombre seul vaut pour les deux</td>
 </tr>
 <tr>
+<td><code>cap</code></td>
+<td><code>[red]</code></td>
+<td>les camps qui tiennent une <a href="#friendly-cap">CAP</a> d'eux-mêmes ; l'ennemi des joueurs garde la sienne de toute façon</td>
+</tr>
+<tr>
 <td><code>supply</code></td>
 <td><code>[red]</code></td>
 <td>les camps dont les hélicoptères IA capturent et ravitaillent</td>
@@ -6799,7 +6853,7 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <tr>
 <td><code>resources</code></td>
 <td>voir <a href="#resources">les ressources</a></td>
-<td><code>enabled</code> (true), <code>start</code> (1000), <code>background_per_hour</code> (60), <code>reserve</code> (100), <code>prices</code></td>
+<td><code>enabled</code> (true), <code>start</code> (1000), <code>background_per_hour</code> (60), <code>reserve</code> (100), <code>auto_share</code> (25), <code>prices</code></td>
 </tr>
 <tr>
 <td><code>factory</code></td>

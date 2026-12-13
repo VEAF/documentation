@@ -2210,6 +2210,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#friendly-cap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The friendly CAP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4524,6 +4535,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#friendly-cap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The friendly CAP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5321,7 +5343,7 @@ The mission never reads this block back: it is computed again at every save.</p>
   <code>capture_ends</code>, the zone taken if the side holding it alone stays;
   <code>rebuilt_at</code> with <code>rebuild_kind</code>: <code>depot</code>, its buildings rebuilt by themselves (<code>network.depot_rebuild_seconds</code>), or <code>factory</code>, the first destroyed building a delivery may rebuild (<code>factory.rebuild_seconds</code>);
   <code>assaults</code>, each assault convoy announced on the zone, <code>{ side, from, at }</code>, <code>at</code> when it leaves: only its side may know it;
-  <code>bans</code>, each kind of sortie a side gave up sending to the zone after its failures, <code>{ kind, side, ends }</code> (<code>kind</code> is <code>convoy</code> or <code>helicopter</code>): the game master's.</li>
+  <code>bans</code>, each kind of sortie a side gave up sending to the zone after its failures, <code>{ kind, side, ends }</code> (<code>kind</code> is <code>convoy</code>, <code>helicopter</code> or <code>cap</code>, the <a href="#friendly-cap">friendly CAP</a>): the game master's.</li>
 <li><code>awake</code> is false for a sleeping zone.</li>
 <li><code>wake_reason</code> says why the zone is kept awake: <code>always</code> (a front zone, or the target of a sortie), <code>player</code> (an enemy player comes near), <code>ai</code> (an enemy aircraft or vehicle comes near), <code>friendly</code> (a player of its own side has landed on it or comes in low and slow). Absent when nothing calls for it. A sleeping zone may have one: it waits for a place among the awake zones (<code>max_awake_zones</code>). The bot gives it to the game master's view only.</li>
 <li><code>weather</code> exists on an airfield only (a zone whose airbase has a runway; not a FARP, not a town): the weather the ATIS gives at the airbase's reference point, computed again at each write of the block, rounded the way the ATIS prints it. <code>qnh_hpa</code> and <code>qfe_hpa</code> are whole hPa, <code>qnh_inhg</code> and <code>qfe_inhg</code> inHg to two decimals. <code>temperature_c</code> is whole °C, read at sea level like the QNH: it is the ATIS's, not the ground's. The wind is the surface wind, 10 m above the ground: <code>wind_from_true</code> and <code>wind_from_mag</code> are the direction it blows <strong>from</strong>, in true and magnetic degrees (the ATIS gives the magnetic one), <code>wind_kt</code> its speed in whole knots, <code>wind_mps</code> in whole m/s; <code>calm</code> is true when the ATIS says "calm" (0.5 m/s or less). <code>runway</code> is the runway in service as the ATIS recommends it ("09"), computed on the same wind as the ATIS, calm wind included; absent when the ATIS gives none. <code>clouds</code> gives the clouds as the ATIS does: <code>coverage</code> (<code>FEW</code>, <code>SCT</code>, <code>BKN</code>, <code>OVC</code>) and <code>base_ft</code> (feet <strong>above the ground</strong>, rounded to 500 ft, like the ATIS's cloud line); <code>{ coverage = "CAVOK" }</code> when the ATIS says CAVOK; absent with no clouds.</li>
@@ -5649,6 +5671,33 @@ Its garrison comes group by group, about <code>wake_units_per_beat</code> (10) u
 <p>These are the defaults, made for the <code>MODERN</code> era: a campaign of another era declares its own.
 A <code>COLD_WAR</code> campaign keeps the MiG-29A with <code>R-73*2,R-60M*2,R-27R*2</code> for red's CAP on its own: the R-77 entered service in the 1990s.
 An unknown loadout is refused by <code>campaign validate</code>, with the list of the type's loadouts.</p>
+<h2 id="friendly-cap">The friendly CAP<a class="headerlink" href="#friendly-cap" title="Permanent link">&para;</a></h2>
+<p>A side listed in <code>cap</code> keeps a CAP up on its own, without the <a href="#shop">shop</a>.
+By default, <code>cap: [red]</code>: only the enemy keeps one.
+For a campaign whose players fly blue, <code>cap: [red, blue]</code> adds the friendly CAP.
+The players' enemy keeps its CAP whatever the list says: it is sized on the players (see <a href="#air">the enemy air</a>).</p>
+<ul>
+<li><strong>When</strong>: a friendly CAP takes off as soon as an enemy fighter is in the air: a CAP, a sweep, or an enemy player armed for air combat.
+  Only one flies at a time.
+  It is replaced when lost, as long as the side can pay for it.</li>
+<li><strong>Where</strong>: over our front zone nearest the enemy fighters, from our nearest airfield.
+  Its circle stops 15 km short of the enemy air defence's reach, as the enemy CAP's does.
+  It goes for an enemy fighter within 30 km of its circle.</li>
+<li><strong>Who pays</strong>: the side's resource stock, at the price of its aircraft (<code>air.&lt;side&gt;.cap</code>, two F-15C by default for blue).
+  The players' credits are not used.
+  A flight stuck on the ground is taken away, and its price goes back to the stock.</li>
+<li><strong>The players are told</strong> when it leaves: "Friendly CAP up: 2 F-15C take off from Kobuleti to cover Poti within 30 km."
+  It does not show on the web map yet.</li>
+</ul>
+<p>Three safeguards keep it from emptying the stock, as DCS's AI often loses its aircraft:</p>
+<ul>
+<li><strong>A budget per hour</strong>: a side's automatic sorties spend at most <code>resources.auto_share</code> (25%) of its stock over a sliding hour.
+  Beyond that, <code>dcs.log</code> says so once: <code>blue sends no CAP: its automatic sorties spent their 25% of the stock this hour</code>.</li>
+<li><strong>The reserve</strong>: as every sortie of the AI, it does not leave if the stock would drop below <code>resources.reserve</code> (100).</li>
+<li><strong>A back-off after failures</strong>: a CAP shot down, or stuck on the ground, with no kill counts as a failure.
+  After <code>route_failures</code> (2) failures in a row over a zone, the side sends no CAP there for <code>route_failure_seconds</code> (3,600 s), and takes its next front zone if it has one.
+  A CAP that shot an aircraft down clears the count; a CAP back home with no loss counts for nothing.</li>
+</ul>
 <h2 id="shop">Credits and shop<a class="headerlink" href="#shop" title="Permanent link">&para;</a></h2>
 <p>The players' coalition has an account, saved with the campaign: <code>economy.start_credits</code> (500) at the start.</p>
 <table>
@@ -6687,6 +6736,11 @@ The block is read like <code>dynamic.air</code>: <code>campaign validate</code> 
 <td><a href="#point-defence">point defence</a> launchers added to every drawn garrison, per side; a number alone applies to both</td>
 </tr>
 <tr>
+<td><code>cap</code></td>
+<td><code>[red]</code></td>
+<td>the sides that keep a <a href="#friendly-cap">CAP</a> up on their own; the players' enemy keeps its own anyway</td>
+</tr>
+<tr>
 <td><code>supply</code></td>
 <td><code>[red]</code></td>
 <td>the sides whose AI helicopters capture and resupply</td>
@@ -6799,7 +6853,7 @@ The block is read like <code>dynamic.air</code>: <code>campaign validate</code> 
 <tr>
 <td><code>resources</code></td>
 <td>see <a href="#resources">the resources</a></td>
-<td><code>enabled</code> (true), <code>start</code> (1000), <code>background_per_hour</code> (60), <code>reserve</code> (100), <code>prices</code></td>
+<td><code>enabled</code> (true), <code>start</code> (1000), <code>background_per_hour</code> (60), <code>reserve</code> (100), <code>auto_share</code> (25), <code>prices</code></td>
 </tr>
 <tr>
 <td><code>factory</code></td>
