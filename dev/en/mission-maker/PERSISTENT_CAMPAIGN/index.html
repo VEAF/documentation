@@ -5515,7 +5515,7 @@ Its garrison comes group by group, about <code>wake_units_per_beat</code> (10) u
 <li><strong>Strikes</strong>: every <code>air.strike_seconds</code> (900 s), a CAS strike (on the zone with the most units) or a SEAD strike (on the one with the most air defence), in turn, on a zone bordering the enemy's territory.
   A CAS strike leaves out a zone under a measured air defence of 15 km or more (a Hawk, an SA-6), the zone's own or a neighbour's: that is the SEAD's job.
   A strike opens fire only on its zone's ground units (ROE open fire, not weapons free), even with air-to-air missiles on board: on 2026-11-22 a Su-25, weapons free, shot the AWACS down with its R-60M.</li>
-<li>They <strong>take off</strong> from the nearest enemy airfield, hot on free stands (shelters first, open stands after; a large aircraft, bomber or transport, never in a shelter), or from the runway when there are not enough; no airfield, no sortie. So do the CAP, the BARCAP and the Hunter; the flights of a <a href="#bombers">bomber raid</a> always take off from the runway.
+<li>They <strong>take off</strong> from the nearest enemy airfield, hot on free stands (shelters first, open stands after; a large aircraft, bomber or transport, never in a shelter), or from the runway when there are not enough; no airfield, no sortie. So do the CAP, the BARCAP and the Hunter; the flights of a <a href="#bombers">bomber raid</a> take off from the runway, save a bomber that can taxi on no field in reach.
   Nothing takes off from an airfield within <code>takeoff_threat_range</code> (40 km) of an enemy air defence whose reach was measured (a Patriot would shoot the aircraft down while they climb); the reach DCS gives is the missile's against a high target, much longer than the range at which the SAM sees an aircraft taking off, hence this cap, an estimation to tune.
   No aeroplane of the AI leaves a field whose longest runway is shorter than <code>min_runway_length</code> (1,500 m), and one flight at a time leaves a field's runway: on 2026-11-17 fifteen aircraft sent from Taftanaz piled up on one spot of its strip and never took off.
   A flight still on the ground <code>takeoff_timeout</code> (600 s) after its spawn is taken away, its price back in the stock, and its field sends no aeroplane for <code>grounded_seconds</code> (3,600 s).
@@ -5699,7 +5699,10 @@ The reach is measured on the missiles the zone's units carry when it is awake; a
 <p>The CAS and SEAD flights are the <a href="#air">enemy air</a>'s strikes, flown by our side's aircraft: they take off from our airfield nearest the zone an aircraft may leave from (a runway long enough, not under an enemy air defence, but for the SEAD), and the message says which.
 The SEAD leaves at once: it does not wait for a player's order (Foothold's "push on command", not done).</p>
 <p>Prices change in <code>economy.prices</code> (<code>jtac</code>, <code>illumination</code>, <code>smoke</code>, <code>intel</code>, <code>cap</code>, <code>barcap</code>, <code>capture</code>, <code>resupply</code>, <code>bomber</code> (escorted raid), <code>bomber_alone</code> (bomber alone), <code>cas</code>, <code>sead</code>, <code>escort</code>, <code>tanker</code>, the <a href="#upgrades">zone upgrades</a> by their name, and <code>assault</code> for the assault order of F10 → Other → VEAF → Campaign → Assaults, 300).
-What the players buy is paid in credits, never from the <a href="#resources">resources</a>.</p>
+What the players buy is paid in credits, never from the <a href="#resources">resources</a>.
+The flight a purchase sends at once (a raid's bomber, the CAP, the strike), still on the ground <code>takeoff_timeout</code> (600 s) after its spawn, is taken away like the AI's: the purchase is refunded in credits, once, its raid ends with all its flights, and the side gets a message that says so ("Unescorted bomber raid could not take off from Hatay: taken away, 600 credits back").
+The escort, SEAD and BARCAP of an escorted raid leave afterwards: stuck on the ground, they are taken away the same way, with nothing back, since the bomber has left.
+The field sends no aeroplane for <code>grounded_seconds</code> (3,600 s), so that the next purchase does not get stuck at the same place.</p>
 <h3 id="upgrades">Zone upgrades<a class="headerlink" href="#upgrades" title="Permanent link">&para;</a></h3>
 <p>F10 → Other → VEAF → Campaign → Shop → <strong>Zone upgrades</strong> → one of our zones: a group bought that joins the zone's garrison, as Foothold's "Zone Upgrades".</p>
 <table>
@@ -6204,6 +6207,10 @@ The package is paid whole, from the resources, or does not leave.
 The players are told at once, and the <a href="#tasks">task board</a> posts an intercept task.
 One raid of a side in the air at a time.</p>
 <p>The players buy the same package in the <a href="#shop">shop</a>: <strong>Escorted bomber raid</strong>, on an enemy zone, or the bomber alone, cheaper: <strong>Unescorted bomber raid</strong>, with no BARCAP, no SEAD, no escort.</p>
+<p>On Syria, a B-1B leaves only from a field where DCS can taxi it: Akrotiri or Gaziantep, the two it took off from (<code>veafCampaignOps.BOMBER_RUNWAY_FIELDS</code>), the one nearest the target, 396 km away at most, or farther when it is the nearest field anyway.
+With no listed field in reach, it starts in the air, at its altitude, over the nearest field, and its escort starts in the air beside it.
+On 2026-12-10, two B-1B put on Hatay's runway never moved: DCS found no taxiway wide enough for their wingspan (<code>No path found … width=41.670 m</code> in <code>dcs.log</code>).
+Any other bomber type, or a B-1B on another map, leaves from the nearest field, on its runway.</p>
 <p>The bombers are declared like the other aircraft, role <code>bomber</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">dynamic</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">air</span><span class="p">:</span>
@@ -6455,7 +6462,7 @@ The block is read like <code>dynamic.air</code>: <code>campaign validate</code> 
 <tr>
 <td><code>takeoff_timeout</code></td>
 <td>600</td>
-<td>a flight still on the ground after this long is taken away, its price back</td>
+<td>a flight still on the ground after this long is taken away, its price back: to the stock for the AI, in credits for a purchase</td>
 </tr>
 <tr>
 <td><code>grounded_seconds</code></td>
