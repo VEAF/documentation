@@ -2037,6 +2037,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#point-defence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Point defence
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4340,6 +4351,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#point-defence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Point defence
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4802,7 +4824,7 @@ For a guided read, start from the <a href="../persistent-campaign/overview/">ove
   A neutral zone is taken by holding the ground: ground units of a single side staying there for <code>capture_seconds</code> (120 s by default) — CTLD 2 troops or crate, a convoy, a <code>_spawn</code> group, a Combined Arms vehicle, a <strong>landed</strong> helicopter.
   Landed helicopters alone take <code>helicopter_capture_seconds</code> (600 s), and leave a token garrison: what a helicopter carries, <code>helicopter_garrison</code> soldiers (6) and no vehicle, whatever the zone's size class.
   The F10 map and the situation show the time left until the zone is taken.
-  The situation (<em>Campaign</em> → <em>Situation</em>) also gives the time left before a depot's buildings are rebuilt ("depot rebuilt in 23 min"), before a destroyed factory building can be rebuilt by a delivery, and before an assault convoy of the reader's own side leaves ("red assault convoy leaves Senaki in 6 min"): the enemy's assaults stay unknown until their convoy is on the road.
+  The situation (<em>Campaign</em> → <em>Situation</em>) also gives the time left before a depot's buildings are rebuilt ("depot rebuilt in 23 min"), before a destroyed factory building can be rebuilt by a delivery, and before an assault convoy of the reader's own side leaves ("red assault convoy leaves Senaki in 6 min"; in French « colonne d'assaut du camp rouge »): the enemy's assaults stay unknown until their convoy is on the road.
   The new garrison appears at once.
   Its infantry holds one position, within <code>infantry_radius</code> (600 m) of the zone's centre, off the concrete and the buildings; armour and air defence keep the whole zone.
   A garrison already in the save keeps its positions: only a garrison drawn anew (a capture, a new draw) is placed this way.</li>
@@ -5038,6 +5060,18 @@ A zone taken loses its battery and the new owner draws its own, as for the long 
 <div class="highlight"><pre><span></span><code><span class="nt">medium_range_sams</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> per_side</span><span class="p">:</span><span class="w"> </span><span class="nv">3</span><span class="p p-Indicator">,</span><span class="nt"> min_spacing</span><span class="p">:</span><span class="w"> </span><span class="nv">60000</span><span class="w"> </span><span class="p p-Indicator">}</span>
 <span class="nt">zones</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">Hama</span><span class="p p-Indicator">,</span><span class="nt"> at</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> airfield</span><span class="p">:</span><span class="w"> </span><span class="nv">Hama</span><span class="w"> </span><span class="p p-Indicator">},</span><span class="nt"> size</span><span class="p">:</span><span class="w"> </span><span class="nv">airfield</span><span class="p p-Indicator">,</span><span class="nt"> side</span><span class="p">:</span><span class="w"> </span><span class="nv">red</span><span class="p p-Indicator">,</span><span class="nt"> medium_range_sam</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="w"> </span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<h3 id="point-defence">Point defence<a class="headerlink" href="#point-defence" title="Permanent link">&para;</a></h3>
+<p>Every garrison drawn for a red zone also gets one point defence launcher: a Tor M2 or a Pantsir S1 in the modern era, an SA-8 (Osa) in the cold war, nothing in WW2.
+Each launcher carries its own radar and fires alone.
+Before, only defence level 5 (an airfield) could draw a Tor or a Pantsir: the outposts of the front, at defence 3, had only Strelas, Shilkas and HQ-7s, and Rex found "no Tor M2 nor Pantsir" (2026-12-12).
+<code>garrison.point_defense</code> sets how many per side, <code>{ red: 1, blue: 0 }</code> by default; a number alone applies to both sides.
+Blue draws a Roland.
+A declared garrison (<code>garrison_list</code>) and the token garrison of a side whose reserve is empty get none.
+The launcher costs the side like any air defence unit of the garrison.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">dynamic</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">garrison</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">point_defense</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> red</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="nt"> blue</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <h2 id="objectives">The mission's objectives<a class="headerlink" href="#objectives" title="Permanent link">&para;</a></h2>
 <p>A persistent mission can have objectives besides its zones.
@@ -5581,10 +5615,11 @@ Its garrison comes group by group, about <code>wake_units_per_beat</code> (10) u
 </ul>
 <h2 id="air">Enemy air<a class="headerlink" href="#air" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>CAP</strong>: the enemy keeps one CAP up per <code>air.cap_per_players</code> (2) players of the <a href="../scripts/veafQraManager/#opposition-level">opposition level</a>, over its front zone nearest our fighters.
+<li><strong>CAP</strong>: the enemy keeps one CAP up per <code>air.cap_per_players</code> (1) players of the <a href="../scripts/veafQraManager/#opposition-level">opposition level</a>, over its front zone nearest our fighters.
   That level follows the <strong>fighters</strong> in the air: the players carrying a radar-guided air-to-air missile (the <code>air_to_air</code> follow, set by default when the mission follows nothing else). Helicopters and attack airplanes (A-10, Su-25, AV-8B…) do not count: when no fighter flies, no CAP takes off.
   Its patrol circle (40 km at most) stops 15 km short of our zones' air defence reach; when even a 5 km circle would be in their reach, it takes the next front zone, and does not fly when none suits: it does not throw itself at our SAMs.
   It engages our combat airplanes; a helicopter or an attack airplane it detects is engaged only on a draw of <code>air.cap_helicopter_chance</code> (25 %), made once per aircraft, as Foothold's <code>InvisibleA10</code> option.
+  Since 2026-12-13 it keeps one per fighter (one per two before): Foothold keeps two for one player, three for two. Its default CAP is a MiG-29S with four R-77, as Foothold's: on 2026-12-12 the CAP's MiG-29A fired only R-60s and R-73s before Rex's F-15E shot them down from 30 km.
   It also <strong>goes for</strong> a player it would engage who is out of its circle but within 30 km of it (<code>CAP_COMMIT_MARGIN</code>), and lets go when he leaves that distance; it does not follow him under the air defence of our zones. Before 2026-12-01 it engaged only what its own radar showed inside the circle (22 km over Hama), and a player at 40 km was never met. At most <code>air.max_flights</code> (6) flights are up at once, strikes and CAP together.</li>
 <li><strong>Light sweeps</strong>: with no fighter up, every minute a roll of <code>air.sweep_chance</code> (20 %) may send one light aeroplane (<code>air.&lt;side&gt;.sweep</code>: an L-39ZA with two R-60M by default; a Su-25 needs a loadout of the shipped list) after the nearest helicopter or attack airplane within 50 km of a zone of the enemy side, from its nearest usable airfield. It is paid from the side's stock like any sortie, and <code>air.sweep_cooldown_seconds</code> (1,800 s) must pass before the next one. It attacks that player's group only.</li>
 <li><strong>Strikes</strong>: every <code>air.strike_seconds</code> (900 s), a CAS strike (on the zone with the most units) or a SEAD strike (on the one with the most air defence), in turn, on a zone bordering the enemy's territory.
@@ -5598,19 +5633,21 @@ Its garrison comes group by group, about <code>wake_units_per_beat</code> (10) u
   A <strong>SEAD</strong> flight takes off all the same: putting that defence out is its job, and what it destroys frees the field for the strikes.
   Otherwise the sortie leaves from another airfield, or does not leave, and <code>dcs.log</code> says so (<code>[CAMPAIGN DECISION] nothing of red takes off from [Senaki]: it is under the air defence of [Kobuleti]</code>).
   <code>air.max_flights</code> (6) flights in the air at most per side.</li>
+<li><strong>Pilots' skill</strong>: every aeroplane the campaign flies (the AI's CAP, strikes, raids, sweeps and Hunter, and the flights bought in the shop) has the skill <code>air.skill</code>, <code>Excellent</code> by default (<code>High</code> before 2026-12-13); DCS's values are <code>Average</code>, <code>Good</code>, <code>High</code>, <code>Excellent</code> and <code>Random</code>.</li>
 <li><strong>Hunter</strong>: a player flying a fighter on a kill streak (between 8 and 16 on the ground, or between 4 and 8 in the air, drawn once per life) then has a 10 % chance at every kill to have two enemy fighters scrambled at that player, whose side is told.</li>
 </ul>
 <p>Aircraft are declared by type and loadout <strong>by the name</strong> the Mission Editor gives it; the tools check both and turn them into pylons, so the mission needs no aircraft template.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">dynamic</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">air</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">red</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">cap</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">MiG-29A</span><span class="p p-Indicator">,</span><span class="nt"> loadout</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;R-73*2,R-60M*2,R-27R*2&quot;</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="nt">cap</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">MiG-29S</span><span class="p p-Indicator">,</span><span class="nt"> loadout</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;R-77*4,R-73*2,Fuel-1500&quot;</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="w"> </span><span class="p p-Indicator">}</span>
 <span class="w">      </span><span class="nt">cas</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">Su-25</span><span class="p p-Indicator">,</span><span class="nt"> loadout</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;FAB-250*4,UB-13*2,R-60M*2,Fuel*2&quot;</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="w"> </span><span class="p p-Indicator">}</span>
 <span class="w">      </span><span class="nt">sead</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">MiG-27K</span><span class="p p-Indicator">,</span><span class="nt"> loadout</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Kh-25MPU*2,R-60M*2,Fuel&quot;</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="w"> </span><span class="p p-Indicator">}</span>
 <span class="w">    </span><span class="nt">blue</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">cap</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">F-15C</span><span class="p p-Indicator">,</span><span class="nt"> loadout</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;AIM-9*2,AIM-120*2,AIM-7*4,Fuel*3&quot;</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <p>These are the defaults, made for the <code>MODERN</code> era: a campaign of another era declares its own.
+A <code>COLD_WAR</code> campaign keeps the MiG-29A with <code>R-73*2,R-60M*2,R-27R*2</code> for red's CAP on its own: the R-77 entered service in the 1990s.
 An unknown loadout is refused by <code>campaign validate</code>, with the list of the type's loadouts.</p>
 <h2 id="shop">Credits and shop<a class="headerlink" href="#shop" title="Permanent link">&para;</a></h2>
 <p>The players' coalition has an account, saved with the campaign: <code>economy.start_credits</code> (500) at the start.</p>
@@ -6645,6 +6682,11 @@ The block is read like <code>dynamic.air</code>: <code>campaign validate</code> 
 <td>seconds an attacked platoon scatters for (DCS's "disperse on attack" option); 0: it does not scatter</td>
 </tr>
 <tr>
+<td><code>garrison.point_defense</code></td>
+<td><code>{ red: 1, blue: 0 }</code></td>
+<td><a href="#point-defence">point defence</a> launchers added to every drawn garrison, per side; a number alone applies to both</td>
+</tr>
+<tr>
 <td><code>supply</code></td>
 <td><code>[red]</code></td>
 <td>the sides whose AI helicopters capture and resupply</td>
@@ -6737,7 +6779,7 @@ The block is read like <code>dynamic.air</code>: <code>campaign validate</code> 
 <tr>
 <td><code>air</code></td>
 <td>see <a href="#air">enemy air</a></td>
-<td><code>strike_seconds</code> (900), <code>max_flights</code> (6), <code>cap_per_players</code> (2), <code>cap_helicopter_chance</code> (25), <code>sweep_chance</code> (20), <code>sweep_cooldown_seconds</code> (1800), and each side's aircraft (<code>cap</code>, <code>cas</code>, <code>sead</code>, <code>bomber</code>, <code>sweep</code>)</td>
+<td><code>strike_seconds</code> (900), <code>max_flights</code> (6), <code>cap_per_players</code> (1), <code>cap_helicopter_chance</code> (25), <code>sweep_chance</code> (20), <code>sweep_cooldown_seconds</code> (1800), <code>skill</code> (<code>Excellent</code>), and each side's aircraft (<code>cap</code>, <code>cas</code>, <code>sead</code>, <code>bomber</code>, <code>sweep</code>)</td>
 </tr>
 <tr>
 <td><code>economy</code></td>

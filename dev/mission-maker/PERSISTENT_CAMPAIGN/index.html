@@ -2037,6 +2037,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#point-defence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La défense rapprochée
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4340,6 +4351,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#point-defence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La défense rapprochée
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4802,7 +4824,7 @@ Pour une lecture guidée, partez de la <a href="../persistent-campaign/overview/
   Une zone neutre se prend en y tenant le terrain : des unités au sol d'un seul camp y restent <code>capture_seconds</code> (120 s par défaut) — troupes ou caisse CTLD 2, convoi, groupe <code>_spawn</code>, véhicule Combined Arms, hélicoptère <strong>posé</strong>.
   Des hélicoptères posés, seuls, mettent <code>helicopter_capture_seconds</code> (600 s), et ne laissent qu'une garnison symbolique : ce qu'emporte un hélicoptère, <code>helicopter_garrison</code> fantassins (6) et aucun véhicule, quelle que soit la classe de la zone.
   La carte F10 et la situation montrent le temps qui reste avant la prise.
-  La situation (<em>Campagne</em> → <em>Situation</em>) donne aussi le temps qui reste avant la reconstruction des bâtiments d'un dépôt (« dépôt reconstruit dans 23 min »), avant qu'une livraison puisse reconstruire un bâtiment d'usine détruit, et avant le départ d'une colonne d'assaut du camp qui la lit (« colonne d'assaut rouge au départ de Senaki dans 6 min ») : les assauts ennemis restent inconnus tant que leur colonne n'est pas sur la route.
+  La situation (<em>Campagne</em> → <em>Situation</em>) donne aussi le temps qui reste avant la reconstruction des bâtiments d'un dépôt (« dépôt reconstruit dans 23 min »), avant qu'une livraison puisse reconstruire un bâtiment d'usine détruit, et avant le départ d'une colonne d'assaut du camp qui la lit (« colonne d'assaut du camp rouge au départ de Senaki dans 6 min ») : les assauts ennemis restent inconnus tant que leur colonne n'est pas sur la route.
   La nouvelle garnison apparaît aussitôt.
   Son infanterie tient une seule position, à moins de <code>infantry_radius</code> (600 m) du centre de la zone, hors du béton et des bâtiments ; blindés et défense sol-air gardent toute la zone.
   Une garnison déjà dans la sauvegarde garde ses positions : seule une garnison tirée de nouveau (une prise, un nouveau tirage) se place ainsi.</li>
@@ -5038,6 +5060,18 @@ Une zone prise perd sa batterie et le nouveau propriétaire tire la sienne, comm
 <div class="highlight"><pre><span></span><code><span class="nt">medium_range_sams</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> per_side</span><span class="p">:</span><span class="w"> </span><span class="nv">3</span><span class="p p-Indicator">,</span><span class="nt"> min_spacing</span><span class="p">:</span><span class="w"> </span><span class="nv">60000</span><span class="w"> </span><span class="p p-Indicator">}</span>
 <span class="nt">zones</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">Hama</span><span class="p p-Indicator">,</span><span class="nt"> at</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> airfield</span><span class="p">:</span><span class="w"> </span><span class="nv">Hama</span><span class="w"> </span><span class="p p-Indicator">},</span><span class="nt"> size</span><span class="p">:</span><span class="w"> </span><span class="nv">airfield</span><span class="p p-Indicator">,</span><span class="nt"> side</span><span class="p">:</span><span class="w"> </span><span class="nv">red</span><span class="p p-Indicator">,</span><span class="nt"> medium_range_sam</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="w"> </span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<h3 id="point-defence">La défense rapprochée<a class="headerlink" href="#point-defence" title="Permanent link">&para;</a></h3>
+<p>Chaque garnison tirée d'une zone rouge reçoit en plus un lanceur de défense rapprochée : un Tor M2 ou un Pantsir S1 en ère moderne, un SA-8 (Osa) en guerre froide, rien en WW2.
+Chaque lanceur porte son propre radar et tire seul.
+Avant, seul le niveau de défense 5 (un aérodrome) pouvait tirer un Tor ou un Pantsir : les avant-postes du front, en défense 3, n'avaient que des Strela, des Shilka et des HQ-7, et Rex ne trouvait « ni Tor M2 ni Pantsir » (12/12/2026).
+<code>garrison.point_defense</code> en règle le nombre par camp, <code>{ red: 1, blue: 0 }</code> par défaut ; un nombre seul vaut pour les deux camps.
+Le bleu tire un Roland.
+Une garnison déclarée (<code>garrison_list</code>) et la garnison minimale d'un camp au stock de réserve vide n'en reçoivent pas.
+Le lanceur coûte au camp comme toute unité de défense antiaérienne de la garnison.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">dynamic</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">garrison</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">point_defense</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> red</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="nt"> blue</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <h2 id="objectives">Les objectifs de la mission<a class="headerlink" href="#objectives" title="Permanent link">&para;</a></h2>
 <p>Une mission persistante peut avoir des objectifs, en plus de ses zones.
@@ -5581,10 +5615,11 @@ Sa garnison arrive groupe par groupe, environ <code>wake_units_per_beat</code> (
 </ul>
 <h2 id="air">L'aviation ennemie<a class="headerlink" href="#air" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>CAP</strong> : l'ennemi tient en l'air une CAP par tranche de <code>air.cap_per_players</code> (2) joueurs du <a href="../scripts/veafQraManager/#opposition-level">niveau d'opposition</a>, au-dessus de sa zone du front la plus proche de nos chasseurs.
+<li><strong>CAP</strong> : l'ennemi tient en l'air une CAP par tranche de <code>air.cap_per_players</code> (1) joueurs du <a href="../scripts/veafQraManager/#opposition-level">niveau d'opposition</a>, au-dessus de sa zone du front la plus proche de nos chasseurs.
   Ce niveau suit les <strong>chasseurs</strong> en l'air : les joueurs qui emportent un missile air-air à guidage radar (le suivi <code>air_to_air</code>, mis d'office quand la mission ne suit rien d'autre). Hélicoptères et avions d'attaque (A-10, Su-25, AV-8B…) ne comptent pas : quand aucun chasseur ne vole, aucune CAP ne décolle.
   Son cercle de patrouille (40 km au plus) s'arrête 15 km avant la portée des défenses antiaériennes de nos zones ; quand même un cercle de 5 km serait à leur portée, elle prend la zone du front suivante, et ne part pas si aucune ne convient : elle ne vient pas se jeter dans nos SAM.
   Elle engage nos avions de combat ; un hélicoptère ou un avion d'attaque qu'elle détecte n'est engagé que sur un tirage de <code>air.cap_helicopter_chance</code> (25 %), fait une fois par appareil, comme l'option <code>InvisibleA10</code> de Foothold.
+  Depuis le 13/12/2026, il en tient une par chasseur (une pour deux avant) : Foothold en tient deux pour un joueur, trois pour deux. Sa CAP par défaut est un MiG-29S armé de quatre R-77, comme celle de Foothold : le 12/12/2026, les MiG-29A de la CAP n'ont tiré que des R-60 et des R-73 avant que le F-15E de Rex les abatte à 30 km.
   Elle <strong>va aussi chercher</strong> un joueur qu'elle engagerait, hors de son cercle mais à moins de 30 km (<code>CAP_COMMIT_MARGIN</code>), et le lâche quand il s'éloigne ; elle ne le suit pas sous la défense antiaérienne de nos zones. Avant le 2026-12-01, elle n'engageait que ce que son radar montrait dans le cercle (22 km sur Hama), et un joueur à 40 km n'était jamais rencontré. Au plus <code>air.max_flights</code> (6) vols sont en l'air en même temps, frappes et CAP ensemble.</li>
 <li><strong>Balayages légers</strong> : quand aucun chasseur n'est en l'air, chaque minute un tirage de <code>air.sweep_chance</code> (20 %) peut envoyer un avion léger (<code>air.&lt;camp&gt;.sweep</code> : un L-39ZA avec deux R-60M par défaut ; un Su-25 demande un loadout de la liste livrée) sur l'hélicoptère ou l'avion d'attaque le plus proche à moins de 50 km d'une zone du camp ennemi, depuis son terrain utilisable le plus proche. Il est payé sur le stock du camp comme toute sortie, et <code>air.sweep_cooldown_seconds</code> (1 800 s) doivent s'écouler avant le suivant. Il n'attaque que le groupe de ce joueur.</li>
 <li><strong>Frappes</strong> : toutes les <code>air.strike_seconds</code> (900 s), une frappe CAS (sur la zone qui a le plus d'unités) ou SEAD (sur celle qui a le plus de défense antiaérienne), en alternance, sur une zone qui borde le territoire ennemi.
@@ -5598,19 +5633,21 @@ Sa garnison arrive groupe par groupe, environ <code>wake_units_per_beat</code> (
   Une <strong>SEAD</strong> décolle quand même : éteindre cette défense est son travail, et ce qu'elle détruit libère le terrain pour les frappes.
   Sinon la sortie part d'un autre aérodrome, ou ne part pas, et <code>dcs.log</code> le dit (<code>[CAMPAIGN DECISION] nothing of red takes off from [Senaki]: it is under the air defence of [Kobuleti]</code>).
   <code>air.max_flights</code> (6) vols en l'air au plus par camp.</li>
+<li><strong>Niveau des pilotes</strong> : tous les avions que la campagne fait voler (CAP, frappes, raids, balayages, Hunter de l'IA, et les vols achetés à la boutique) ont le niveau <code>air.skill</code>, <code>Excellent</code> par défaut (<code>High</code> avant le 13/12/2026) ; les valeurs de DCS sont <code>Average</code>, <code>Good</code>, <code>High</code>, <code>Excellent</code> et <code>Random</code>.</li>
 <li><strong>Hunter</strong> : un joueur en chasseur qui enchaîne les victoires (entre 8 et 16 au sol, ou entre 4 et 8 en l'air, tiré une fois par vie) a ensuite 10 % de chances à chaque victoire de voir décoller deux chasseurs ennemis contre ce joueur ; son camp est prévenu.</li>
 </ul>
 <p>Les avions se déclarent par type et chargement <strong>par son nom</strong> dans l'éditeur de mission ; les outils vérifient l'un et l'autre et en tirent les pylônes, si bien que la mission n'a besoin d'aucun modèle d'avion.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">dynamic</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">air</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">red</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">cap</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">MiG-29A</span><span class="p p-Indicator">,</span><span class="nt"> loadout</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;R-73*2,R-60M*2,R-27R*2&quot;</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="nt">cap</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">MiG-29S</span><span class="p p-Indicator">,</span><span class="nt"> loadout</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;R-77*4,R-73*2,Fuel-1500&quot;</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="w"> </span><span class="p p-Indicator">}</span>
 <span class="w">      </span><span class="nt">cas</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">Su-25</span><span class="p p-Indicator">,</span><span class="nt"> loadout</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;FAB-250*4,UB-13*2,R-60M*2,Fuel*2&quot;</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="w"> </span><span class="p p-Indicator">}</span>
 <span class="w">      </span><span class="nt">sead</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">MiG-27K</span><span class="p p-Indicator">,</span><span class="nt"> loadout</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Kh-25MPU*2,R-60M*2,Fuel&quot;</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="w"> </span><span class="p p-Indicator">}</span>
 <span class="w">    </span><span class="nt">blue</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">cap</span><span class="p">:</span><span class="w">  </span><span class="p p-Indicator">{</span><span class="nt"> type</span><span class="p">:</span><span class="w"> </span><span class="nv">F-15C</span><span class="p p-Indicator">,</span><span class="nt"> loadout</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;AIM-9*2,AIM-120*2,AIM-7*4,Fuel*3&quot;</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="w"> </span><span class="p p-Indicator">}</span>
 </code></pre></div>
 <p>Ce sont les valeurs par défaut, faites pour l'ère <code>MODERN</code> : une campagne d'une autre ère déclare les siens.
+Une campagne <code>COLD_WAR</code> garde d'office pour la CAP rouge le MiG-29A avec <code>R-73*2,R-60M*2,R-27R*2</code> : le R-77 est entré en service dans les années 1990.
 Un chargement inconnu est refusé par <code>campaign validate</code>, avec la liste des chargements du type.</p>
 <h2 id="shop">Crédits et boutique<a class="headerlink" href="#shop" title="Permanent link">&para;</a></h2>
 <p>La coalition des joueurs a un compte, sauvegardé avec la campagne : <code>economy.start_credits</code> (500) au départ.</p>
@@ -6645,6 +6682,11 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <td>secondes pendant lesquelles un peloton attaqué se disperse (l'option « disperse on attack » de DCS) ; 0 : il ne se disperse pas</td>
 </tr>
 <tr>
+<td><code>garrison.point_defense</code></td>
+<td><code>{ red: 1, blue: 0 }</code></td>
+<td>lanceurs de <a href="#point-defence">défense rapprochée</a> ajoutés à chaque garnison tirée, par camp ; un nombre seul vaut pour les deux</td>
+</tr>
+<tr>
 <td><code>supply</code></td>
 <td><code>[red]</code></td>
 <td>les camps dont les hélicoptères IA capturent et ravitaillent</td>
@@ -6737,7 +6779,7 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <tr>
 <td><code>air</code></td>
 <td>voir <a href="#air">l'aviation ennemie</a></td>
-<td><code>strike_seconds</code> (900), <code>max_flights</code> (6), <code>cap_per_players</code> (2), <code>cap_helicopter_chance</code> (25), <code>sweep_chance</code> (20), <code>sweep_cooldown_seconds</code> (1800), et les avions de chaque camp (<code>cap</code>, <code>cas</code>, <code>sead</code>, <code>bomber</code>, <code>sweep</code>)</td>
+<td><code>strike_seconds</code> (900), <code>max_flights</code> (6), <code>cap_per_players</code> (1), <code>cap_helicopter_chance</code> (25), <code>sweep_chance</code> (20), <code>sweep_cooldown_seconds</code> (1800), <code>skill</code> (<code>Excellent</code>), et les avions de chaque camp (<code>cap</code>, <code>cas</code>, <code>sead</code>, <code>bomber</code>, <code>sweep</code>)</td>
 </tr>
 <tr>
 <td><code>economy</code></td>
