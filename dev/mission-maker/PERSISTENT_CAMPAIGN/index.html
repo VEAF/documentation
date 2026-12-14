@@ -2312,6 +2312,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Les ressources de l&#39;IA">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#air-stock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Le stock air
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#concentration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un camp à court d'avions se concentre
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4637,6 +4665,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Les ressources de l&#39;IA">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#air-stock" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Le stock air
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#concentration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un camp à court d'avions se concentre
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4860,7 +4916,7 @@ Pour une lecture guidée, partez de la <a href="../persistent-campaign/overview/
   Tous les aérodromes de la campagne ont leurs slots prêts dès la construction, même ceux que le camp des joueurs ne tient pas encore (voir <a href="#build">Construire la mission</a>).
   La campagne décide seule du camp d'un aérodrome : la prise native de DCS, par les unités qui l'entourent, est coupée sur tous les aérodromes de la carte.</li>
 <li><strong>Le front bouge tout seul</strong> : l'ennemi <a href="#front">contre-attaque</a>, renforce ses zones par hélicoptère, et envoie CAP, frappes et <a href="#bombers">bombardiers</a>.</li>
-<li><strong>L'ennemi paie ce qu'il envoie</strong> avec les <a href="#resources">ressources</a> que font ses usines : détruire ses <a href="#zone-kinds">usines</a> ou couper son <a href="#network">réseau d'approvisionnement</a> finit par clouer sa CAP au sol.</li>
+<li><strong>L'ennemi paie ce qu'il envoie</strong> sur <a href="#air-stock">deux stocks</a> : ses usines et ses dépôts paient ses troupes au sol, ses bases aériennes tout ce qui vole. Détruire ses <a href="#zone-kinds">usines</a> ou couper son <a href="#network">réseau d'approvisionnement</a> affaiblit ses troupes ; prendre ou détruire ses bases aériennes vide son ciel. À court d'avions, il <a href="#concentration">replie sa défense</a> sur une seule base.</li>
 <li><strong>La carte est teintée</strong> par camp, chaque zone tenant le <a href="#territory">territoire</a> le plus proche d'elle, et le front se lit entre les deux couleurs.</li>
 <li><strong>Chaque annonce dit qui parle</strong> : « Commandement bleu : » (ou rouge) pour ce que fait ou subit un camp, « Renseignement : » pour ce qu'on apprend de l'ennemi — un convoi ou un hélicoptère qui part, un raid qui arrive.</li>
 <li><strong>Une colonne ennemie est rappelée aux pilotes qui arrivent</strong> : un joueur qui prend un slot reçoit, pour son seul groupe, les colonnes ennemies déjà signalées à son camp et encore en route, avec leur distance à leur cible. Une colonne d'assaut signalée qui passe sous <code>intel_close_km</code> (15 km) de sa cible est annoncée une fois au camp visé (« Une colonne ennemie est à 14 km de Jisr al-Shughur. ») ; la distance est mesurée toutes les <code>convoy_report_seconds</code>, l'alerte peut donc tomber un peu plus près.</li>
@@ -5240,6 +5296,7 @@ Sans usine détruite, l'économie est celle que la campagne déclare, quel que s
 <li>Chaque mission doit contenir au moins une usine ennemie : <code>campaign validate</code> refuse un secteur sans usine, parce que les joueurs doivent avoir une usine à détruire.</li>
 <li><code>resources.start</code> et <code>resources.background_per_hour</code> acceptent aussi un nombre par camp : <code>{ blue: 800, red: 300 }</code>. Le camp des joueurs garde ce que la campagne déclare.</li>
 <li><code>campaign next</code> affiche l'économie calculée, et l'action MCP la renvoie dans son champ <code>economy</code>.</li>
+<li>Le <a href="#air-stock">stock air</a> ne passe pas d'une mission à l'autre : le runtime calcule son départ et suit les bases qui changent de main. <code>campaign next</code> dit seulement combien de bases aériennes l'ennemi tient au départ et ce qu'elles produisent (<code>airbases</code>, <code>air_per_hour</code> dans le champ <code>economy</code>).</li>
 </ul>
 <h2 id="save">La sauvegarde<a class="headerlink" href="#save" title="Permanent link">&para;</a></h2>
 <p>La mission écrit son état toutes les <code>save_seconds</code> (60 s) et en fin de mission, tour à tour dans l'un de deux fichiers :</p>
@@ -5352,7 +5409,7 @@ La mission ne relit jamais ce bloc : il est recalculé à chaque sauvegarde.</p>
 <li><code>territory</code> donne la <strong>cellule</strong> de chaque zone (le territoire teinté de la carte F10) : <code>zone</code>, <code>owner</code> et <code>polygon</code>, une liste de points <code>{ lat, lon }</code> (l'ordre de Leaflet). Les cellules viennent du même calcul que le front ; leur bord extérieur est la boîte qui entoure les zones, élargie de <code>territory.margin</code>.</li>
 <li><code>convoys</code> liste les convois encore en route, d'assaut comme de ravitaillement (sans dire lequel) ; <code>units</code> compte leurs véhicules vivants ; <code>group</code> est le nom du groupe du convoi, le même que le <code>group</code> de ses véhicules dans <code>units</code>. Le site s'en sert pour poser le camion de chaque convoi à son véhicule de tête, même quand deux convois d'un camp vont vers la même zone.</li>
 <li><code>player_side</code> dit quel camp est celui des joueurs (<code>"blue"</code> ou <code>"red"</code>, le <code>player_side</code> de <code>campaign.yaml</code>) : le bot et le site s'en servent pour choisir le stock, les unités et le ravitaillement qu'ils montrent au public ; absent, ils prennent le bleu.</li>
-<li><code>sides</code> donne les crédits du camp des joueurs et les ressources de chaque camp, quand elles sont comptées.</li>
+<li><code>sides</code> donne les crédits du camp des joueurs et les ressources de chaque camp, quand elles sont comptées : <code>resources</code> le stock sol, <code>air</code> le <a href="#air-stock">stock air</a>, et <code>priority_base</code> la base sur laquelle le camp <a href="#concentration">se concentre</a>, quand il le fait.</li>
 <li><code>units</code> liste les unités que la carte peut placer : <code>{ side, kind, type, role, group, lat, lon, mgrs, zone, detected }</code>, et <code>route</code> en plus sur le premier véhicule de chaque convoi.
   <code>kind</code> vaut <code>garrison</code> (unité vivante de la garnison d'une zone tenue par un camp, à sa position <strong>actuelle</strong> dans le monde quand sa zone est réveillée ; à son point enregistré quand la zone dort ou que l'unité n'est pas encore dans le monde ; une zone neutre n'en a pas) ou <code>convoy</code> (un véhicule d'un convoi en route ; <code>zone</code> est sa destination, <code>route</code> les deux extrémités de l'axe que trace la carte F10, en paires <code>[lat, lon]</code>) ou <code>aircraft</code> (un avion IA ennemi en vol, <a href="#sitac-aircraft">plus bas</a>).
   Une unité détruite n'y est plus : elle passe dans <code>losses</code> (<a href="#sitac-losses">plus bas</a>).
@@ -5360,7 +5417,7 @@ La mission ne relit jamais ce bloc : il est recalculé à chaque sauvegarde.</p>
   <code>detected</code> est vrai pour le camp des joueurs ; pour l'autre camp, c'est la révélation de la zone au moment de la sauvegarde (garnison) ou le fait que les joueurs aient été prévenus du convoi. Le fichier n'est pas public : c'est le bot qui filtre selon le niveau d'accès.</li>
 <li><code>mgrs</code>, sur chaque unité et chaque entrée de <code>zones</code>, est la chaîne que DCS calcule avec <code>coord.LLtoMGRS</code> au mètre (zone de grille, carré de 100 km, puis easting et northing sur 5 + 5 chiffres), par exemple <code>37S BV 12345 67890</code> : le site l'affiche sans rien convertir.</li>
 <li><code>supply</code> donne, <strong>par camp</strong> (<code>blue</code>, <code>red</code>), le réseau d'approvisionnement : <code>{ stock, per_hour, factories, routes, deliveries }</code>.
-  <code>stock</code> et <code>per_hour</code> sont les points de ressources et la production par heure ; <code>sides[camp].resources</code> reste tel quel pour les autres lecteurs.
+  <code>stock</code> et <code>per_hour</code> sont les points du stock sol et sa production par heure, <code>air_stock</code> et <code>air_per_hour</code> ceux du stock air ; <code>sides[camp].resources</code> reste tel quel pour les autres lecteurs.
   <code>factories</code> liste les usines du camp : <code>{ zone, standing, total }</code> (bâtiments debout et total).
   <code>routes</code> donne, pour chaque zone du camp, <code>{ zone, source, kind, delay }</code> : la zone qui l'approvisionne, son type (<code>factory</code> ou <code>depot</code>) et le délai en <strong>secondes</strong> ; une zone qu'aucune source n'atteint est <code>{ zone, cut_off = true }</code>, sans source.
   <code>deliveries</code> liste ce qui est en route : <code>{ zone, source, how, phase, eta, cost, route }</code>.
@@ -5643,7 +5700,7 @@ Sa garnison arrive groupe par groupe, environ <code>wake_units_per_beat</code> (
   Elle engage nos avions de combat ; un hélicoptère ou un avion d'attaque qu'elle détecte n'est engagé que sur un tirage de <code>air.cap_helicopter_chance</code> (25 %), fait une fois par appareil, comme l'option <code>InvisibleA10</code> de Foothold.
   Depuis le 13/12/2026, il en tient une par chasseur (une pour deux avant) : Foothold en tient deux pour un joueur, trois pour deux. Sa CAP par défaut est un MiG-29S armé de quatre R-77, comme celle de Foothold : le 12/12/2026, les MiG-29A de la CAP n'ont tiré que des R-60 et des R-73 avant que le F-15E de Rex les abatte à 30 km.
   Elle <strong>va aussi chercher</strong> un joueur qu'elle engagerait, hors de son cercle mais à moins de 30 km (<code>CAP_COMMIT_MARGIN</code>), et le lâche quand il s'éloigne ; elle ne le suit pas sous la défense antiaérienne de nos zones. Avant le 2026-12-01, elle n'engageait que ce que son radar montrait dans le cercle (22 km sur Hama), et un joueur à 40 km n'était jamais rencontré. Au plus <code>air.max_flights</code> (6) vols sont en l'air en même temps, frappes et CAP ensemble.</li>
-<li><strong>Balayages légers</strong> : quand aucun chasseur n'est en l'air, chaque minute un tirage de <code>air.sweep_chance</code> (20 %) peut envoyer un avion léger (<code>air.&lt;camp&gt;.sweep</code> : un L-39ZA avec deux R-60M par défaut ; un Su-25 demande un loadout de la liste livrée) sur l'hélicoptère ou l'avion d'attaque le plus proche à moins de 50 km d'une zone du camp ennemi, depuis son terrain utilisable le plus proche. Il est payé sur le stock du camp comme toute sortie, et <code>air.sweep_cooldown_seconds</code> (1 800 s) doivent s'écouler avant le suivant. Il n'attaque que le groupe de ce joueur.</li>
+<li><strong>Balayages légers</strong> : quand aucun chasseur n'est en l'air, chaque minute un tirage de <code>air.sweep_chance</code> (20 %) peut envoyer un avion léger (<code>air.&lt;camp&gt;.sweep</code> : un L-39ZA avec deux R-60M par défaut ; un Su-25 demande un loadout de la liste livrée) sur l'hélicoptère ou l'avion d'attaque le plus proche à moins de 50 km d'une zone du camp ennemi, depuis son terrain utilisable le plus proche. Il est payé sur le <a href="#air-stock">stock air</a> du camp comme toute sortie, et <code>air.sweep_cooldown_seconds</code> (1 800 s) doivent s'écouler avant le suivant. Il n'attaque que le groupe de ce joueur.</li>
 <li><strong>Frappes</strong> : toutes les <code>air.strike_seconds</code> (900 s), une frappe CAS (sur la zone qui a le plus d'unités) ou SEAD (sur celle qui a le plus de défense antiaérienne), en alternance, sur une zone qui borde le territoire ennemi.
   Une frappe CAS laisse de côté une zone sous une défense antiaérienne mesurée de 15 km ou plus (un Hawk, un SA-6), la sienne ou celle d'une voisine : c'est le travail de la SEAD.
   Une frappe n'ouvre le feu que sur les unités au sol de sa zone (ROE <em>open fire</em>, pas <em>weapons free</em>), même armée de missiles air-air : le 22/11/2026, un Su-25 en <em>weapons free</em> avait abattu l'AWACS avec ses R-60M.</li>
@@ -5683,7 +5740,7 @@ L'ennemi des joueurs garde sa CAP quoi que dise la liste : elle se règle sur le
 <li><strong>Où</strong> : au-dessus de notre zone du front la plus proche des chasseurs ennemis, au départ de notre aérodrome le plus proche.
   Son cercle s'arrête 15 km avant la portée des défenses ennemies, comme celui de la CAP ennemie.
   Elle va chercher un chasseur ennemi à moins de 30 km de son cercle.</li>
-<li><strong>Qui paie</strong> : le stock de ressources du camp, au prix de ses avions (<code>air.&lt;camp&gt;.cap</code>, deux F-15C par défaut pour le bleu).
+<li><strong>Qui paie</strong> : le <a href="#air-stock">stock air</a> du camp, au prix de ses avions (<code>air.&lt;camp&gt;.cap</code>, deux F-15C par défaut pour le bleu).
   Les crédits des joueurs n'y servent pas.
   Un vol resté au sol est retiré, et son prix revient au stock.</li>
 <li><strong>Les joueurs sont prévenus</strong> de son départ : « CAP amie en l'air : 2 F-15C décollent de Kobuleti pour couvrir Poti dans un rayon de 30 km. »
@@ -5691,9 +5748,9 @@ L'ennemi des joueurs garde sa CAP quoi que dise la liste : elle se règle sur le
 </ul>
 <p>Trois garde-fous l'empêchent de vider le stock, l'IA de DCS perdant souvent ses avions :</p>
 <ul>
-<li><strong>Un budget par heure</strong> : les sorties automatiques d'un camp dépensent au plus <code>resources.auto_share</code> (25 %) de son stock sur une heure glissante.
+<li><strong>Un budget par heure</strong> : les sorties automatiques d'un camp dépensent au plus <code>resources.auto_share</code> (25 %) de son stock air sur une heure glissante ; ce stock compte aussi une heure de production de ses bases, sans quoi 25 % des 220 points de départ ne paieraient pas une CAP de 60.
   Au-delà, <code>dcs.log</code> le dit une fois : <code>blue sends no CAP: its automatic sorties spent their 25% of the stock this hour</code>.</li>
-<li><strong>La réserve</strong> : comme toute sortie de l'IA, elle ne part pas si le stock passait sous <code>resources.reserve</code> (100).</li>
+<li><strong>La réserve</strong> : comme toute sortie de l'IA, elle ne part pas si le stock air passait sous <code>resources.reserve</code> (100).</li>
 <li><strong>Le recul après un échec</strong> : une CAP abattue, ou restée au sol, sans avoir rien abattu compte comme un échec.
   Après <code>route_failures</code> (2) échecs de suite sur une zone, le camp n'y envoie plus de CAP pendant <code>route_failure_seconds</code> (3 600 s), et prend sa zone du front suivante s'il en a une.
   Une CAP qui a abattu un avion efface le compte ; une CAP rentrée sans perte ne compte pas.</li>
@@ -6106,7 +6163,8 @@ Il ne redevient dépôt qu'au bout de <code>network.depot_rebuild_seconds</code>
 Aucune livraison ne relève un bâtiment de dépôt.
 Pour prendre un dépôt : détruire ses bâtiments d'abord, sinon il répare sa garnison lui-même ; puis sa garnison, avant la reconstruction.</p>
 <h2 id="resources">Les ressources de l'IA<a class="headerlink" href="#resources" title="Permanent link">&para;</a></h2>
-<p>Chaque camp a <strong>un stock de points de ressources</strong> (<code>resources.start</code>, 1 000), sauvegardé avec la campagne, et <strong>tout ce que l'IA met en jeu se paie dessus</strong> au prix de ses unités : la garnison d'une zone prise, un renforcement par le <a href="#network">réseau</a>, un convoi d'assaut, un hélicoptère de ravitaillement, une CAP, une frappe, le Hunter, un <a href="#bombers">raid de bombardiers</a>.
+<p>Chaque camp a <strong>un stock de points de ressources</strong> (<code>resources.start</code>, 1 000), sauvegardé avec la campagne, et <strong>tout ce que l'IA met en jeu au sol se paie dessus</strong> au prix de ses unités : la garnison d'une zone prise, un renforcement par le <a href="#network">réseau</a>, un convoi d'assaut.
+Ce qui vole (un hélicoptère de ravitaillement, une CAP, une frappe, le Hunter, un <a href="#bombers">raid de bombardiers</a>) se paie sur un second stock, le <a href="#air-stock">stock air</a>, que font les bases aériennes.
 Un stock vide n'envoie plus rien : une sortie ne part que si le stock reste au-dessus de <code>resources.reserve</code> (100) une fois payée, pour que l'IA garde de quoi relever ses zones.
 Une zone prise que son camp ne peut pas payer reçoit une garnison symbolique, et une zone prise par des hélicoptères seuls aussi.
 Un <a href="#paid-spawns">spawn payé</a> peut faire passer le stock sous zéro : l'IA ne paie alors plus rien, sortie ni renfort, jusqu'à ce que la production le remonte.</p>
@@ -6251,6 +6309,58 @@ La défense sol-air a été renchérie le 19/11/2026 (de 4, 8 et 15) : un Tor pe
 Ce sont des valeurs de départ, qui se régleront sur un serveur : une usine paie à peu près une contre-attaque et une CAP par heure.</p>
 <p>Les crédits restent ceux des joueurs : ce qu'ils achètent ne sort pas des ressources, et ce qui survit d'un achat s'y ajoute au chargement suivant.
 <code>resources.enabled: false</code> rend l'IA gratuite et illimitée, comme avant.</p>
+<h3 id="air-stock">Le stock air<a class="headerlink" href="#air-stock" title="Permanent link">&para;</a></h3>
+<p>Depuis le 14/12/2026, chaque camp a <strong>deux stocks</strong> :</p>
+<table>
+<thead>
+<tr>
+<th>Stock</th>
+<th>Ce qui le produit</th>
+<th>Ce qu'il paie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>sol</strong> (<code>resources</code>)</td>
+<td>la production de fond, les usines, acheminées par les dépôts</td>
+<td>les garnisons, les renforts du réseau, les convois, les spawns payés au sol</td>
+</tr>
+<tr>
+<td><strong>air</strong></td>
+<td>les bases aériennes que le camp tient</td>
+<td>tout ce que l'IA fait voler : CAP, frappes, SEAD, balayages, Hunter, raids de bombardiers, hélicoptères de l'IA</td>
+</tr>
+</tbody>
+</table>
+<p>Un stock ne paie jamais pour l'autre, et la réserve (<code>resources.reserve</code>) vaut pour chacun.
+Prendre ou détruire les bases ennemies vide donc son ciel ; ses usines et ses dépôts ne nourrissent plus que ses troupes au sol.</p>
+<ul>
+<li><strong>La production</strong> : chaque zone d'aérodrome que tient un camp fait <code>air.per_base_per_hour</code> (120) points par heure, multipliés par la part de ses bâtiments debout quand elle en a.
+  Une base prise produit pour le preneur à partir de la ligne d'état suivante.</li>
+<li><strong>Le départ</strong> : <code>air.start</code>, ou s'il manque, la réserve plus le plus cher de deux CAP du camp et de sa SEAD.
+  Sur Oronte, le rouge part avec 100 + 200 = 300 points : sa SEAD (200) coûte plus que deux CAP (120).</li>
+<li><strong>Le plafond</strong> : <code>air.stock_max</code>, ou s'il manque, la réserve plus le plus cher de trois CAP (ou de toutes les CAP que le camp entretient, quand il en veut plus) et d'un raid complet (bombardier, BARCAP et SEAD), quand les bombardiers volent.
+  Ce qui dépasse le plafond est perdu, et compté : un camp n'amasse pas de points pendant que personne ne joue, pour lâcher dix vols à l'arrivée des joueurs.
+  Le bilan de la session l'écrit sur une ligne <code>lost</code>.</li>
+<li><strong>Une ancienne sauvegarde</strong>, d'avant les deux stocks, n'a qu'un nombre par camp : au chargement, <code>resources.air_share</code> (40 %) en part au stock air, le reste au stock sol, et <code>dcs.log</code> le dit.</li>
+</ul>
+<p>Chaque réglage <code>air</code> ci-dessus accepte un nombre pour les deux camps, ou un nombre par camp : <code>{ blue: 400, red: 250 }</code>.</p>
+<p>La ligne d'état de <code>dcs.log</code> donne les deux stocks : <code>red: 10 zones, ground 861 (+240/h), air 300 (+720/h), …</code>.</p>
+<h3 id="concentration">Un camp à court d'avions se concentre<a class="headerlink" href="#concentration" title="Permanent link">&para;</a></h3>
+<p>Un camp dont le stock air ne tient plus ses CAP <strong>concentre sa défense</strong> sur une base prioritaire :</p>
+<ul>
+<li><strong>Quand</strong> : le prix des CAP qu'il veut tenir (une au moins) dépasse son stock air, moins la réserve, plus ce que ses bases font en <code>air.concentrate_horizon_minutes</code> (15) minutes.
+  Il en sort quand son stock air seul paie ces CAP au-dessus de la réserve.</li>
+<li><strong>Quelle base</strong> : sa base aérienne qui produit le plus ; à égalité, la plus proche d'une zone ennemie.
+  Il la garde tant qu'il la tient.</li>
+<li><strong>Ce qui change</strong> :</li>
+<li>sa CAP ne patrouille qu'au-dessus de cette base ;</li>
+<li>il n'envoie plus de frappe, de balayage ni de raid (un raid acheté part quand même) ;</li>
+<li>son réseau ravitaille cette base en premier ;</li>
+<li>seule cette base tire sa défense rapprochée ; ses autres zones s'en passent.</li>
+<li><strong>Comment le lire</strong> : <code>dcs.log</code> écrit <code>[CAMPAIGN DECISION] red concentrates its defence on [Hama]: …</code> puis <code>red no longer concentrates its defence …</code> ; la ligne d'état ajoute <code>, concentrated on [Hama]</code> ; le bloc de la carte web donne <code>priority_base</code>, que la carte du game master marque.</li>
+</ul>
+<p>Les valeurs (120, 15, et le départ et le plafond calculés) viennent d'une simulation sur la sauvegarde d'Oronte du 13/12/2026 (<code>poetry run campaign-sim air</code>) : voir le ticket 07 du lot <code>FEAT-CAMPAIGN-AIR-ECONOMY</code>.</p>
 <h2 id="network">Le réseau d'approvisionnement<a class="headerlink" href="#network" title="Permanent link">&para;</a></h2>
 <blockquote>
 <p>Une explication pas à pas, avec des schémas : <a href="../persistent-campaign/supply/">Ravitaillement et reconstruction</a>.</p>
@@ -6272,7 +6382,7 @@ Ce sont des valeurs de départ, qui se régleront sur un serveur : une usine pai
   <strong>Le délai commence quand la zone est calme</strong> : il ne court plus en parallèle de <code>network.under_fire_seconds</code> (300 s), il s'y ajoute. <strong>Une usine abîmée démarre plus tard</strong> : <code>network.damaged_factory_seconds</code> (300 s) par bâtiment détruit s'ajoute au départ de toutes ses livraisons, pour elle-même comme pour ses voisines. Une zone qui s'alimente elle-même ajoute <code>network.staging_seconds</code> (120 s). Après la dernière perte d'une usine qui s'alimente elle-même : 7 min (3 bâtiments sur 3), 12 min (2 sur 3), 17 min (1 sur 3). La pente de 5 min est une première valeur, à régler sur le serveur.
   Une zone perdue entre-temps ne reçoit rien et le convoi fait demi-tour ; une livraison qui n'a plus rien à réparer, ou ce qu'elle n'a pas dépensé, retourne au stock.
   Les joueurs qui font de la logistique vont plus vite : une caisse, des troupes ou un hélicoptère renforcent sur-le-champ, sans attendre le réseau ; les unités ramenées se paient sur le stock, au prix de leur spawn (voir <strong>Ravitaillement</strong> dans <a href="#front">Un front qui bouge tout seul</a>).</li>
-<li><strong>Une zone coupée</strong> de toute usine et de tout dépôt n'est <strong>plus réparée</strong> par le réseau : aucun convoi ne part pour elle. Les ravitaillements des joueurs (caisses, troupes, hélicoptère) fonctionnent toujours, et l'hélicoptère de ravitaillement de l'IA aussi : il se paie sur le stock commun du camp, sans usine, tant que ce stock couvre son prix et la réserve. Détruire l'usine ne laisse donc pas la zone abîmée : il faut aussi abattre l'hélicoptère, ou vider le stock, que la seule production de fond (<code>resources.background_per_hour</code>) alimente alors. Fixer <code>network.isolated_seconds</code> (absent par défaut) rend la réparation, au bout de ce délai et sur la production de fond.</li>
+<li><strong>Une zone coupée</strong> de toute usine et de tout dépôt n'est <strong>plus réparée</strong> par le réseau : aucun convoi ne part pour elle. Les ravitaillements des joueurs (caisses, troupes, hélicoptère) fonctionnent toujours, et l'hélicoptère de ravitaillement de l'IA aussi : il se paie sur le <a href="#air-stock">stock air</a> du camp, sans usine, tant que ce stock couvre son prix et la réserve. Détruire l'usine ne laisse donc pas la zone abîmée : il faut aussi abattre l'hélicoptère, ou vider le stock air, en prenant ou en détruisant les bases aériennes du camp. Fixer <code>network.isolated_seconds</code> (absent par défaut) rend la réparation, au bout de ce délai et sur la production de fond.</li>
 <li><strong>L'usine qui alimente un groupe de zones se lit</strong> : le menu du réseau dit « usine, alimente X, Y » sur sa ligne et « N min depuis l'usine de Z » sur celle de chaque zone ; la carte F10 ajoute « alimente X, Y » à l'étiquette de l'usine.</li>
 </ul>
 <p>F10 → Autres → VEAF → Campagne → <strong>Réseau d'approvisionnement</strong> donne aux joueurs leur stock, leur production, et pour chacune de leurs zones son délai ou « coupée du réseau ».</p>
@@ -6368,7 +6478,7 @@ Il vise le <strong>noyau le plus dense de la garnison</strong> (les véhicules �
 Sans défense à éteindre, pas de SEAD ni d'attente : le bombardier monte vers un point situé à 50 km sur l'axe de la cible (à mi-chemin au plus), et part de là vers la cible.
 Le 08/12/2026, avec sa cible donnée dès le décollage, un B-1B a fait tout son raid à 930 m sans jamais monter.</p>
 <p>Pas d'escorte par défaut : la BARCAP tient l'approche, et la fin du trajet est la fenêtre d'interception des joueurs ; <code>bombers.escort: true</code> lui en rend une.
-Le paquet se paie tout entier, sur les ressources, ou ne part pas.
+Le paquet se paie tout entier, sur le <a href="#air-stock">stock air</a>, ou ne part pas.
 Les joueurs en sont prévenus aussitôt, et le <a href="#tasks">tableau des tâches</a> affiche une tâche d'interception.
 Un seul raid d'un camp en l'air à la fois.</p>
 <p>Les joueurs achètent le même paquet à la <a href="#shop">boutique</a> : <strong>Raid de bombardiers escorté</strong>, sur une zone ennemie, ou le bombardier seul, moins cher : <strong>Raid de bombardiers sans escorte</strong>, sans BARCAP, sans SEAD, sans escorte.</p>
@@ -6832,8 +6942,8 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 </tr>
 <tr>
 <td><code>air</code></td>
-<td>voir <a href="#air">l'aviation ennemie</a></td>
-<td><code>strike_seconds</code> (900), <code>max_flights</code> (6), <code>cap_per_players</code> (1), <code>cap_helicopter_chance</code> (25), <code>sweep_chance</code> (20), <code>sweep_cooldown_seconds</code> (1800), <code>skill</code> (<code>Excellent</code>), et les avions de chaque camp (<code>cap</code>, <code>cas</code>, <code>sead</code>, <code>bomber</code>, <code>sweep</code>)</td>
+<td>voir <a href="#air">l'aviation ennemie</a> et <a href="#air-stock">le stock air</a></td>
+<td><code>strike_seconds</code> (900), <code>max_flights</code> (6), <code>cap_per_players</code> (1), <code>cap_helicopter_chance</code> (25), <code>sweep_chance</code> (20), <code>sweep_cooldown_seconds</code> (1800), <code>skill</code> (<code>Excellent</code>), <code>start</code> (calculé), <code>per_base_per_hour</code> (120), <code>stock_max</code> (calculé), <code>concentrate_horizon_minutes</code> (15), et les avions de chaque camp (<code>cap</code>, <code>cas</code>, <code>sead</code>, <code>bomber</code>, <code>sweep</code>)</td>
 </tr>
 <tr>
 <td><code>economy</code></td>
@@ -6853,7 +6963,7 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <tr>
 <td><code>resources</code></td>
 <td>voir <a href="#resources">les ressources</a></td>
-<td><code>enabled</code> (true), <code>start</code> (1000), <code>background_per_hour</code> (60), <code>reserve</code> (100), <code>auto_share</code> (25), <code>prices</code></td>
+<td><code>enabled</code> (true), <code>start</code> (1000), <code>background_per_hour</code> (60), <code>reserve</code> (100), <code>auto_share</code> (25), <code>air_share</code> (40), <code>prices</code></td>
 </tr>
 <tr>
 <td><code>factory</code></td>
@@ -6930,7 +7040,8 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <li>un renfort de zone acheté (une batterie Hawk sur Hatay) : posé dans la zone, présent après un redémarrage, et le troisième refusé ;</li>
 <li>les véhicules d'une garnison qui se promènent dans leur zone et se dispersent quand on les touche, une zone qui se répare et se prend comme avant ;</li>
 <li>les SAM sous Skynet : une ligne <code>[CAMPAIGN SKYNET]</code> par groupe SAM au réveil de sa zone, <code>Hatay SAM</code> dans son propre groupe, le Gepard et l'Avenger de Hatay qui tirent toujours, et un site rouge qui s'éteint sous un missile antiradar puis se rallume ;</li>
-<li>un vol SEAD acheté sur Alep : il décolle de Hatay ou de Gaziantep et engage la défense antiaérienne d'Alep, et une deuxième SEAD est refusée tant qu'il vole.</li>
+<li>un vol SEAD acheté sur Alep : il décolle de Hatay ou de Gaziantep et engage la défense antiaérienne d'Alep, et une deuxième SEAD est refusée tant qu'il vole ;</li>
+<li>les <a href="#air-stock">deux stocks</a> : la ligne d'état les donne au bout de 5 minutes, une base prise fait baisser la production air du camp qui la perd, et un camp à court d'avions écrit sa ligne de <a href="#concentration">concentration</a>.</li>
 </ul>
 <p>Voir aussi la <a href="../scripts/veafCampaign/">référence du module <code>veafCampaign</code></a>.</p>
 
