@@ -5410,11 +5410,15 @@ La mission ne relit jamais ce bloc : il est recalculé à chaque sauvegarde.</p>
 <li><code>convoys</code> liste les convois encore en route, d'assaut comme de ravitaillement (sans dire lequel) ; <code>units</code> compte leurs véhicules vivants ; <code>group</code> est le nom du groupe du convoi, le même que le <code>group</code> de ses véhicules dans <code>units</code>. Le site s'en sert pour poser le camion de chaque convoi à son véhicule de tête, même quand deux convois d'un camp vont vers la même zone.</li>
 <li><code>player_side</code> dit quel camp est celui des joueurs (<code>"blue"</code> ou <code>"red"</code>, le <code>player_side</code> de <code>campaign.yaml</code>) : le bot et le site s'en servent pour choisir le stock, les unités et le ravitaillement qu'ils montrent au public ; absent, ils prennent le bleu.</li>
 <li><code>sides</code> donne les crédits du camp des joueurs et les ressources de chaque camp, quand elles sont comptées : <code>resources</code> le stock sol, <code>air</code> le <a href="#air-stock">stock air</a>, et <code>priority_base</code> la base sur laquelle le camp <a href="#concentration">se concentre</a>, quand il le fait.</li>
-<li><code>units</code> liste les unités que la carte peut placer : <code>{ side, kind, type, role, group, lat, lon, mgrs, zone, detected }</code>, et <code>route</code> en plus sur le premier véhicule de chaque convoi.
+<li><code>units</code> liste les unités que la carte peut placer : <code>{ side, kind, type, role, group, lat, lon, mgrs, zone, detected, heading, speed }</code>, et en plus <code>route</code> sur le premier véhicule de chaque convoi et <code>threat</code> sur une unité de défense aérienne.
   <code>kind</code> vaut <code>garrison</code> (unité vivante de la garnison d'une zone tenue par un camp, à sa position <strong>actuelle</strong> dans le monde quand sa zone est réveillée ; à son point enregistré quand la zone dort ou que l'unité n'est pas encore dans le monde ; une zone neutre n'en a pas) ou <code>convoy</code> (un véhicule d'un convoi en route ; <code>zone</code> est sa destination, <code>route</code> les deux extrémités de l'axe que trace la carte F10, en paires <code>[lat, lon]</code>) ou <code>aircraft</code> (un avion IA ennemi en vol, <a href="#sitac-aircraft">plus bas</a>).
   Une unité détruite n'y est plus : elle passe dans <code>losses</code> (<a href="#sitac-losses">plus bas</a>).
   <code>role</code> est la famille de l'unité, que la carte du site dessine par une icône : <code>sam</code> (toute pièce d'un système sol-air à missiles : lanceur, radar, poste de commandement, et le soldat MANPADS), <code>aaa</code> (artillerie antiaérienne), <code>heavy_armor</code> (chars), <code>light_vehicle</code> (blindé léger, véhicule armé, camion, voiture), <code>infantry</code> (soldats) ou <code>other</code> (artillerie, radar d'alerte avancée, train, type inconnu). La mission la lit dans les attributs DCS du type : un type nouveau est classé sans rien mettre à jour.
-  <code>detected</code> est vrai pour le camp des joueurs ; pour l'autre camp, c'est la révélation de la zone au moment de la sauvegarde (garnison) ou le fait que les joueurs aient été prévenus du convoi. Le fichier n'est pas public : c'est le bot qui filtre selon le niveau d'accès.</li>
+  <code>detected</code> est vrai pour le camp des joueurs ; pour l'autre camp, c'est la révélation de la zone au moment de la sauvegarde (garnison) ou le fait que les joueurs aient été prévenus du convoi. Le fichier n'est pas public : c'est le bot qui filtre selon le niveau d'accès.
+  <code>heading</code> est le cap de l'unité, en degrés depuis le nord <strong>vrai</strong> (de 0 à 360), et <code>speed</code> sa vitesse sol en m/s : une unité à son point enregistré (zone endormie) est à l'arrêt, <code>speed = 0</code>, tournée comme elle a été posée.
+  La mission convertit le cap de la carte en cap vrai : le nord de la carte DCS s'écarte du nord vrai d'un degré ou deux sur un théâtre, et une carte web tracerait un vecteur de travers.
+  <code>threat</code> est la portée d'engagement d'une unité de défense aérienne, en mètres (rôle <code>sam</code> ou <code>aaa</code>) : la plus grande portée maximale des missiles de son type (<code>getAmmo</code>, <code>rangeMaxAltMax</code>), lue une fois sur une unité vivante de ce type ; une unité qui n'a que des canons reçoit 3 000 m (<code>veafCampaign.GUN_THREAT</code>, une estimation : DCS ne donne aucune portée pour un obus).
+  Un radar, un poste de commandement, et un lanceur dont aucune unité du type n'a été lue réveillée pendant la mission n'ont pas de <code>threat</code>.</li>
 <li><code>mgrs</code>, sur chaque unité et chaque entrée de <code>zones</code>, est la chaîne que DCS calcule avec <code>coord.LLtoMGRS</code> au mètre (zone de grille, carré de 100 km, puis easting et northing sur 5 + 5 chiffres), par exemple <code>37S BV 12345 67890</code> : le site l'affiche sans rien convertir.</li>
 <li><code>supply</code> donne, <strong>par camp</strong> (<code>blue</code>, <code>red</code>), le réseau d'approvisionnement : <code>{ stock, per_hour, factories, routes, deliveries }</code>.
   <code>stock</code> et <code>per_hour</code> sont les points du stock sol et sa production par heure, <code>air_stock</code> et <code>air_per_hour</code> ceux du stock air ; <code>sides[camp].resources</code> reste tel quel pour les autres lecteurs.
@@ -5483,12 +5487,12 @@ Les avions IA amis ne sont pas listés.</p>
 <tr>
 <td><code>heading</code></td>
 <td>nombre</td>
-<td>degrés depuis le nord de la carte, de 0 à 360 : le champ des avions des joueurs dans le flux temps réel</td>
+<td>degrés depuis le nord vrai, de 0 à 360 : le champ des avions des joueurs dans le flux temps réel</td>
 </tr>
 <tr>
 <td><code>speed</code></td>
 <td>nombre</td>
-<td>m/s : le champ des avions des joueurs dans le flux temps réel</td>
+<td>vitesse sol en m/s (la montée n'y est pas) : le champ des avions des joueurs dans le flux temps réel</td>
 </tr>
 <tr>
 <td><code>detected</code></td>
@@ -5639,7 +5643,7 @@ Pour suivre les avions au plus près, la mission envoie aussi les positions dire
 <tbody>
 <tr>
 <td><code>campaignLivePlayers</code></td>
-<td><code>time</code>, <code>players</code> : la forme de <code>players</code> dans le bloc <code>sitac</code> (<code>coalition</code>, <code>unitType</code>, <code>playerName</code>, <code>latitude</code>, <code>longitude</code>, <code>altitude</code>), plus <code>name</code> (l'unité), <code>heading</code> (degrés depuis le nord de la carte) et <code>speed</code> (m/s) ; <code>aircraft</code> : les avions IA ennemis en vol, chacun <a href="#sitac-aircraft">au format d'un avion ennemi</a> avec son <code>name</code></td>
+<td><code>time</code>, <code>players</code> : la forme de <code>players</code> dans le bloc <code>sitac</code> (<code>coalition</code>, <code>unitType</code>, <code>playerName</code>, <code>latitude</code>, <code>longitude</code>, <code>altitude</code>), plus <code>name</code> (l'unité), <code>heading</code> (degrés depuis le nord vrai) et <code>speed</code> (vitesse sol, m/s) ; un avion du camp des joueurs porte aussi <code>fuel</code> (son carburant interne, en fraction d'un plein interne, au-delà de 1 avec des bidons) et <code>weapons</code> (une liste de <code>{ name, count, kind }</code>, <code>kind</code> parmi <code>missile</code>, <code>rocket</code>, <code>bomb</code>, <code>torpedo</code>, sans les canons ; une liste vide quand il n'emporte rien), jamais un avion ennemi ; <code>aircraft</code> : les avions IA ennemis en vol, chacun <a href="#sitac-aircraft">au format d'un avion ennemi</a> avec son <code>name</code></td>
 </tr>
 <tr>
 <td><code>campaignLiveUnits</code></td>
