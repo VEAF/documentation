@@ -3339,6 +3339,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../airfield-diagrams/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SITAC airfield diagrams
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../terrain-data/" class="md-nav__link">
         
   
@@ -4341,10 +4369,12 @@ running DCS is authoritative. The table is built in two steps.</p>
    captured yet (or those named with <code>--theatre</code>), the command writes an empty mission in DCS's
    <code>Missions\VEAF-capture-frequencies\</code> folder, says what to do (open it, launch it, take the
    spectator slot), <strong>sees on its own</strong> the map arrive in DCS, captures, then names the next one; at
-   the end it says DCS can be closed. The TACAN is read at the same time from the install's
-   <code>Beacons.lua</code> (TACAN and VORTAC). Each map is committed as
+   the end it says DCS can be closed. The TACAN and the ILS (each localizer, with its glideslope) are
+   read at the same time from the install's <code>Beacons.lua</code>. Each map is committed as
    <code>veaf_build/dcs_data/airfield_freq_dumps/&lt;Theatre&gt;.json</code>; interrupted, the command resumes where
-   it stopped.</li>
+   it stopped.
+   The same capture also records the map's runways (<code>Airbase:getRunways()</code>), in <code>veaf_build/dcs_data/airbase_dumps/runways/&lt;Theatre&gt;.json</code>, for the SITAC's <a href="../airfield-diagrams/">airfield diagrams</a>.
+   A map is therefore "already captured" only when it has both its frequencies <strong>and</strong> its runways.</li>
 </ol>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--airfield-freqs<span class="w"> </span>--capture<span class="w"> </span>--dcs-path<span class="w"> </span><span class="s2">&quot;C:/jeux/DCS World&quot;</span>
 </code></pre></div>
@@ -4355,6 +4385,8 @@ running DCS is authoritative. The table is built in two steps.</p>
 </ol>
 <div class="highlight"><pre><span></span><code>veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--airfield-freqs
 </code></pre></div>
+<p>With <code>--dcs-path</code> and without <code>--capture</code>, the command first reads the TACAN and the ILS again from the install's <code>Beacons.lua</code>, without starting DCS: they are files, not data of the running game.
+   A map the install does not have keeps its capture.</p>
 <p>A theatre never captured on this machine keeps its committed capture: the machine running the
 command only touches the map it has loaded. A test recomputes the table and the collections offline
 from the captures, and fails if either was edited by hand.</p>

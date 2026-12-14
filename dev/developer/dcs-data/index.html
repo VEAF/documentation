@@ -3339,6 +3339,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../airfield-diagrams/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Les diagrammes d'aérodromes de la SITAC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../terrain-data/" class="md-nav__link">
         
   
@@ -4346,10 +4374,12 @@ temps.</p>
    et pas encore capturée (ou celles nommées par <code>--theatre</code>), la commande écrit une mission vide
    dans le dossier <code>Missions\VEAF-capture-frequencies\</code> de DCS, dit quoi faire (l'ouvrir, la lancer,
    prendre le slot spectateur), <strong>voit seule</strong> la carte arriver dans DCS, capture, puis nomme la
-   suivante ; à la fin, elle dit qu'on peut fermer DCS. Le TACAN est lu au même moment dans le
-   <code>Beacons.lua</code> de l'install (TACAN et VORTAC). Chaque carte est commitée dans
+   suivante ; à la fin, elle dit qu'on peut fermer DCS. Le TACAN et l'ILS (chaque localizer, avec son
+   glide) sont lus au même moment dans le <code>Beacons.lua</code> de l'install. Chaque carte est commitée dans
    <code>veaf_build/dcs_data/airfield_freq_dumps/&lt;Théâtre&gt;.json</code> ; interrompue, la commande reprend là
-   où elle s'était arrêtée.</li>
+   où elle s'était arrêtée.
+   La même capture relève aussi les pistes de la carte (<code>Airbase:getRunways()</code>), dans <code>veaf_build/dcs_data/airbase_dumps/runways/&lt;Théâtre&gt;.json</code>, pour les <a href="../airfield-diagrams/">diagrammes d'aérodromes</a> de la SITAC.
+   Une carte n'est donc « déjà capturée » que si elle a ses fréquences <strong>et</strong> ses pistes.</li>
 </ol>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--airfield-freqs<span class="w"> </span>--capture<span class="w"> </span>--dcs-path<span class="w"> </span><span class="s2">&quot;C:/jeux/DCS World&quot;</span>
 </code></pre></div>
@@ -4360,6 +4390,8 @@ temps.</p>
 </ol>
 <div class="highlight"><pre><span></span><code>veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--airfield-freqs
 </code></pre></div>
+<p>Avec <code>--dcs-path</code> et sans <code>--capture</code>, la commande relit d'abord le TACAN et l'ILS dans les <code>Beacons.lua</code> de l'install, sans lancer DCS : ce sont des fichiers, pas des données du jeu en marche.
+   Une carte absente de l'install garde sa capture.</p>
 <p>Un théâtre jamais capturé sur ce poste garde sa capture commitée : la machine qui lance la
 commande ne touche que la carte qu'elle a chargée. Un test recalcule hors ligne la table et les
 collections depuis les captures, et échoue si l'une a été modifiée à la main.</p>
