@@ -4254,25 +4254,25 @@ See <a href="../../PERSISTENT_CAMPAIGN/#debug-log">The debugging log</a>.</p>
 <li><code>player_side</code> in <code>campaign.yaml</code> tells the bot and the website which side to speak of in the public view.</li>
 </ul>
 <h3 id="roles">The three levels and the roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h3>
-<p>The website derives the level from the user's highest campaign role. With no account or no role, it is the public view.</p>
+<p>The website derives the level from the campaign's DCS server, as in game: a campaign is <strong>private</strong> when its server has a password.</p>
 <table>
 <thead>
 <tr>
 <th>Level</th>
-<th>Website role</th>
+<th>Who</th>
 <th>What you see</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Visitor</td>
-<td><code>ROLE_CAMPAIGN_MAP</code> (or none)</td>
+<td>everyone; on a private campaign, an account that is neither cadet nor member</td>
 <td>zones, front, territory, links, convoys, credits, players, support, and only the players' side resources</td>
 </tr>
 <tr>
-<td>Advanced pilot</td>
-<td><code>ROLE_CAMPAIGN_ADVANCED</code></td>
-<td>in addition: the detected units and the players' side supply network</td>
+<td>Pilot</td>
+<td>a cadet or a member on a private campaign, any signed-in account on a public one; the controller (<code>ROLE_CAMPAIGN_CONTROLLER</code>)</td>
+<td>in addition: the detected units and the players' side supply network, real time, the shop and the marker commands</td>
 </tr>
 <tr>
 <td>Game master</td>
@@ -4281,9 +4281,13 @@ See <a href="../../PERSISTENT_CAMPAIGN/#debug-log">The debugging log</a>.</p>
 </tr>
 </tbody>
 </table>
+<p>A pilot acts in the mission at the level their Discord roles give them in game: the bot reads it in the same table as <code>veaf-pilots.txt</code> (<code>veafpilots</code> plugin, exceptions included).
+Without a linked Discord account, they act at the base level: the shop and the commands open to all.</p>
+<p><code>ROLE_CAMPAIGN_ADVANCED</code> ("advanced pilot") is <strong>obsolete</strong>: it gives nothing any more.
+Remove it from the lines of Administration, Discord roles that still give it.</p>
 <p>The filter is double: the bot gives units and supply only to the levels entitled to them, and the website removes again what the user's level does not allow.</p>
 <p><strong>Giving a campaign role.</strong> Either by hand (Administration, Users), or from Discord: in Administration, Discord roles, a line ties a Discord role identifier to a site role.
-One Discord role can have several lines, so give several site roles: the radio role and the campaign advanced pilot role, for instance. Only the exact duplicate is refused.
+One Discord role can have several lines, so give several site roles: the radio role and the campaign controller role, for instance. Only the exact duplicate is refused.
 Roles are set or removed at login, then every hour, from the member's roles on the VEAF Discord. A linked Discord account is required.</p>
 <p>The <code>sitac</code> block's fields are in <a href="../../PERSISTENT_CAMPAIGN/#sitac">The block for the web map</a>, and the pilots' how-to is in <a href="../../PERSISTENT_CAMPAIGN/#site-map">The map on the website</a>.</p>
 <h2 id="save-history">The save history<a class="headerlink" href="#save-history" title="Permanent link">&para;</a></h2>

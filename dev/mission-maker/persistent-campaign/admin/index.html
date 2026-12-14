@@ -4254,25 +4254,25 @@ Voir <a href="../../PERSISTENT_CAMPAIGN/#debug-log">Le journal de mise au point<
 <li><code>player_side</code> dans <code>campaign.yaml</code> dit au bot et au site de quel camp parler en vue publique.</li>
 </ul>
 <h3 id="roles">Les trois niveaux et les rôles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h3>
-<p>Le site déduit le niveau du rôle de campagne le plus haut de l'utilisateur. Sans compte ou sans rôle, c'est la vue publique.</p>
+<p>Le site déduit le niveau du serveur DCS de la campagne, comme en jeu : une campagne est <strong>privée</strong> quand son serveur a un mot de passe.</p>
 <table>
 <thead>
 <tr>
 <th>Niveau</th>
-<th>Rôle du site</th>
+<th>Qui</th>
 <th>Ce qu'on voit</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Visiteur</td>
-<td><code>ROLE_CAMPAIGN_MAP</code> (ou aucun)</td>
+<td>tout le monde ; sur une campagne privée, un compte qui n'est ni cadet ni membre</td>
 <td>zones, front, territoire, liaisons, convois, crédits, joueurs, soutien, et les seules ressources du camp des joueurs</td>
 </tr>
 <tr>
-<td>Pilote avancé</td>
-<td><code>ROLE_CAMPAIGN_ADVANCED</code></td>
-<td>en plus : les unités détectées et le réseau de ravitaillement du camp des joueurs</td>
+<td>Pilote</td>
+<td>un cadet ou un membre sur une campagne privée, tout compte connecté sur une campagne publique ; le contrôleur (<code>ROLE_CAMPAIGN_CONTROLLER</code>)</td>
+<td>en plus : les unités détectées et le réseau de ravitaillement du camp des joueurs, le temps réel, la boutique et les commandes de marqueur</td>
 </tr>
 <tr>
 <td>Maître de jeu</td>
@@ -4281,9 +4281,13 @@ Voir <a href="../../PERSISTENT_CAMPAIGN/#debug-log">Le journal de mise au point<
 </tr>
 </tbody>
 </table>
+<p>Un pilote agit dans la mission au niveau que ses rôles Discord lui donnent en jeu : le bot le lit dans la même table que <code>veaf-pilots.txt</code> (plugin <code>veafpilots</code>, exceptions comprises).
+Sans compte Discord lié, il agit au niveau de base : la boutique et les commandes ouvertes à tous.</p>
+<p><code>ROLE_CAMPAIGN_ADVANCED</code> (« pilote avancé ») est <strong>obsolète</strong> : il ne donne plus rien.
+Retirez-le des lignes d'Administration, Rôles Discord qui le donnent encore.</p>
 <p>Le filtre est double : le bot ne donne les unités et le ravitaillement qu'aux niveaux qui y ont droit, et le site retire à nouveau ce que le niveau de l'utilisateur ne permet pas.</p>
 <p><strong>Donner un rôle de campagne.</strong> Soit à la main (Administration, Utilisateurs), soit depuis Discord : dans Administration, Rôles Discord, une ligne associe un identifiant de rôle Discord à un rôle du site.
-Un même rôle Discord peut avoir plusieurs lignes, donc donner plusieurs rôles du site : le rôle radio et le rôle pilote avancé de campagne, par exemple. Seul le doublon exact est refusé.
+Un même rôle Discord peut avoir plusieurs lignes, donc donner plusieurs rôles du site : le rôle radio et le rôle contrôleur de campagne, par exemple. Seul le doublon exact est refusé.
 Les rôles sont posés ou retirés à la connexion, puis toutes les heures, d'après les rôles du membre sur le Discord de VEAF. Il faut un compte Discord lié.</p>
 <p>Le détail des champs du bloc <code>sitac</code> est dans <a href="../../PERSISTENT_CAMPAIGN/#sitac">Le bloc pour la carte web</a>, et le mode d'emploi pour les pilotes dans <a href="../../PERSISTENT_CAMPAIGN/#site-map">La carte sur le site</a>.</p>
 <h2 id="save-history">L'historique des sauvegardes<a class="headerlink" href="#save-history" title="Permanent link">&para;</a></h2>
