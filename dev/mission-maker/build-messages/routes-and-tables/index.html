@@ -1519,6 +1519,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#awacs-without-eplrs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un AWACS sans EPLRS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#more" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3942,6 +3953,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#awacs-without-eplrs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un AWACS sans EPLRS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#more" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4088,6 +4110,20 @@ waypoints.</p>
 <p>Le jumeau des <a href="#validate-presets-no-aircraft">préréglages sans appareil joueur</a>, avec un critère plus large : ici il suffit d'un <strong>groupe</strong> d'avions ou
 d'hélicoptères, joueur ou IA, ou un modèle de slot dynamique. N'en avoir aucun veut dire que la mission n'a rien qui vole.</p>
 <p><strong>Les issues.</strong> Les mêmes : poser des groupes aériens, ou couper <code>pipeline.waypoints</code>.</p>
+<h2 id="awacs-without-eplrs">Un AWACS sans EPLRS<a class="headerlink" href="#awacs-without-eplrs" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>Le groupe AWACS 'Magic' n'allume pas son datalink : son premier waypoint n'a pas d'action « EPLRS » activée. Sans elle, ses contacts n'arrivent jamais sur le datalink des F-16C et F/A-18C. Ajoutez l'action « EPLRS » (activée) à son premier waypoint dans l'éditeur de mission.</p>
+</blockquote>
+<p><strong>Ce que ça veut dire.</strong> L'action « EPLRS » allume le datalink d'un avion IA.
+Sans elle, l'AWACS vole, parle à la radio et répond au « Picture », mais il n'envoie aucun contact sur le datalink.
+Le F-16C n'affiche rien sur son HSD, le F/A-18C rien sur sa page SA.
+Mesuré le 2026-12-15 sur DCS 2.9.33 : sans « EPLRS », aucun contact en deux minutes ; avec, les contacts arrivent en 3 secondes.</p>
+<p><strong>D'où ça vient.</strong> L'éditeur de mission ajoute cette action tout seul à chaque nouveau groupe d'avions.
+Un AWACS en manque quand quelqu'un l'a supprimée, ou quand un outil a écrit le groupe sans elle : un script, un générateur, ou l'assistant IA jusqu'à la 6.43 (son action <code>add_air_group</code> ne l'ajoutait pas).
+Un AWACS que VEAF fait apparaître (<code>-awacs</code>, la commande <code>awacs</code> de la campagne) l'a déjà.</p>
+<p><strong>L'issue.</strong> Dans l'éditeur, sélectionnez le groupe, ouvrez les actions avancées de son premier waypoint, et ajoutez « Effectuer la commande » &gt; « EPLRS activé/désactivé », case cochée : la liste des actions affiche alors « EPLRS(on) ».
+Le build et <code>validate</code> vérifient le premier waypoint seulement : une action posée plus loin laisse le datalink éteint pendant toute la première branche.</p>
+<p><strong>Ce que ce n'est pas.</strong> Pas un problème de radio ni de fréquence : la voix de l'AWACS marche, seul son datalink se tait.</p>
 <h2 id="more">Pour aller plus loin<a class="headerlink" href="#more" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../">Les messages du build</a> — les autres familles</li>
