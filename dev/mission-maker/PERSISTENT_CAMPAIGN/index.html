@@ -2357,6 +2357,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Le renseignement">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#convoy-intel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Les convois ennemis
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4805,6 +4822,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Le renseignement">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#convoy-intel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Les convois ennemis
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5584,7 +5618,7 @@ La mission ne relit jamais ce bloc : il est recalculé à chaque sauvegarde.</p>
   <code>kind</code> vaut <code>garrison</code> (unité vivante de la garnison d'une zone tenue par un camp, à sa position <strong>actuelle</strong> dans le monde quand sa zone est réveillée ; à son point enregistré quand la zone dort ou que l'unité n'est pas encore dans le monde ; une zone neutre n'en a pas) ou <code>convoy</code> (un véhicule d'un convoi en route ; <code>zone</code> est sa destination, <code>route</code> les deux extrémités de l'axe que trace la carte F10, en paires <code>[lat, lon]</code>) ou <code>aircraft</code> (un avion IA ennemi en vol, <a href="#sitac-aircraft">plus bas</a>).
   Une unité détruite n'y est plus : elle passe dans <code>losses</code> (<a href="#sitac-losses">plus bas</a>).
   <code>role</code> est la famille de l'unité, que la carte du site dessine par une icône : <code>sam</code> (toute pièce d'un système sol-air à missiles : lanceur, radar, poste de commandement, et le soldat MANPADS), <code>aaa</code> (artillerie antiaérienne), <code>heavy_armor</code> (chars), <code>light_vehicle</code> (blindé léger, véhicule armé, camion, voiture), <code>infantry</code> (soldats) ou <code>other</code> (artillerie, radar d'alerte avancée, train, type inconnu). La mission la lit dans les attributs DCS du type : un type nouveau est classé sans rien mettre à jour.
-  <code>detected</code> est vrai pour le camp des joueurs ; pour l'autre camp, c'est la révélation de la zone au moment de la sauvegarde (garnison) ou le fait que les joueurs aient été prévenus du convoi. Le fichier n'est pas public : c'est le bot qui filtre selon le niveau d'accès.
+  <code>detected</code> est vrai pour le camp des joueurs ; pour l'autre camp, c'est la révélation de la zone au moment de la sauvegarde (garnison) ou un convoi <a href="#convoy-intel">détecté</a> par un survol ; une unité ennemie qu'un radar du camp des joueurs voit est détectée aussi. Le fichier n'est pas public : c'est le bot qui filtre selon le niveau d'accès.
   <code>heading</code> est le cap de l'unité, en degrés depuis le nord <strong>vrai</strong> (de 0 à 360), et <code>speed</code> sa vitesse sol en m/s : une unité à son point enregistré (zone endormie) est à l'arrêt, <code>speed = 0</code>, tournée comme elle a été posée.
   La mission convertit le cap de la carte en cap vrai : le nord de la carte DCS s'écarte du nord vrai d'un degré ou deux sur un théâtre, et une carte web tracerait un vecteur de travers.
   <code>threat</code> est la portée d'engagement d'une unité de défense aérienne, en mètres (rôle <code>sam</code> ou <code>aaa</code>) : la plus grande portée maximale des missiles de son type (<code>getAmmo</code>, <code>rangeMaxAltMax</code>), lue une fois sur une unité vivante de ce type ; une unité qui n'a que des canons reçoit 3 000 m (<code>veafCampaign.GUN_THREAT</code>, une estimation : DCS ne donne aucune portée pour un obus).
@@ -6346,7 +6380,8 @@ Pour chacune, la partie médiane donne l'heure du premier achat de chaque articl
 <p>Le test <code>test/lua/test_campaignEconomySim.lua</code> garde trois bornes, mesurées le 20/11/2026 : l'équipe moyenne achète sa première CAP entre 1 h et 3 h de jeu (2 h 30 mesurées), son Hawk entre 1 h 30 et 6 h en économisant (2 h 50), et le rouge peut payer une SEAD pendant 45 minutes au moins (1 h). Un prix ou un gain qui casse ce rythme fait rougir la CI.
 Ce que le simulateur ne joue pas est écrit dans <code>test/lua/campaign_sim.lua</code> : les zones des joueurs ne subissent aucun dégât, rien ne passe entre deux soirées.</p>
 <h2 id="tasks">Le tableau des tâches<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
-<p>F10 → Autres → VEAF → Campagne → <strong>Tâches</strong> : <code>tasks.count</code> (3) tâches à la fois, tirées de la situation et complétées toutes les <code>tasks.refresh_seconds</code> (300 s), chacune marquée sur la carte de notre camp.</p>
+<p>F10 → Autres → VEAF → Campagne → <strong>Tâches</strong> : <code>tasks.count</code> (3) tâches à la fois, tirées de la situation et complétées toutes les <code>tasks.refresh_seconds</code> (300 s), chacune marquée sur la carte de notre camp.
+Le même menu liste ensuite les <a href="#convoy-intel">convois ennemis</a> connus, qui ne sont pas des tâches.</p>
 <table>
 <thead>
 <tr>
@@ -6393,6 +6428,20 @@ Ce que le simulateur ne joue pas est écrit dans <code>test/lua/campaign_sim.lua
 </ul>
 <p>Une zone reconnue affiche sa force sur la carte, et F10 → Autres → VEAF → Campagne → <strong>Renseignement</strong> donne sa composition, défense antiaérienne en tête.
 <code>intel.hidden: false</code> montre toutes les garnisons à tout le monde.</p>
+<h3 id="convoy-intel">Les convois ennemis<a class="headerlink" href="#convoy-intel" title="Permanent link">&para;</a></h3>
+<p>Un convoi ennemi en route est <strong>renseigné</strong> dès que son départ est annoncé : on connaît son trajet, pas ses véhicules.</p>
+<p>Il devient <strong>détecté</strong> quand un joueur passe à moins de <code>intel.convoy_range</code> (3 000 m) d'un de ses véhicules, à moins de <code>intel.overflight_altitude</code> (1 500 m) du sol.
+Tous ses véhicules apparaissent alors sur la carte du site, à leur position réelle, pendant <code>intel.convoy_seconds</code> (600 s) après le dernier passage.
+Un nouveau passage relance ce délai.
+Le camp reçoit un seul message, quand le convoi devient détecté.
+Le passage est jugé sur tout le trajet de l'avion, donc un passage rapide compte aussi.
+Un joueur au sol près du convoi compte également, comme dans le cercle d'une zone.</p>
+<p>Un radar du camp des joueurs détecte aussi un véhicule de convoi, tant qu'il le voit.</p>
+<p>Le menu F10 → Autres → VEAF → Campagne → <strong>Tâches</strong> liste les convois ennemis renseignés, sous les tâches : type, départ, arrivée et distance restante, comme le rappel à l'arrivée d'un pilote.
+Pour un convoi détecté, il ajoute ses véhicules par type, la position du premier (bullseye et MGRS) et, après un survol, les minutes restantes.
+Ce ne sont pas des tâches : ils ne rapportent rien de plus.</p>
+<p>Avec <code>intel.hidden: false</code>, un survol ne détecte pas les convois, et le menu n'en donne que la ligne de rappel, sauf si un radar voit un véhicule.
+Un convoi en route ne survit pas au redémarrage de la mission, et sa détection non plus.</p>
 <h2 id="zone-kinds">Usines et dépôts<a class="headerlink" href="#zone-kinds" title="Permanent link">&para;</a></h2>
 <p>Une zone se déclare d'une sorte, <code>kind:</code>, en plus de son emplacement :</p>
 <table>
@@ -7252,7 +7301,7 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <tr>
 <td><code>intel</code></td>
 <td>voir <a href="#intel">le renseignement</a></td>
-<td><code>hidden</code>, <code>seconds</code>, <code>overflight_altitude</code>, <code>spy_troops</code>, <code>spy_range</code></td>
+<td><code>hidden</code>, <code>seconds</code>, <code>overflight_altitude</code>, <code>convoy_range</code> (3000 m), <code>convoy_seconds</code> (600), <code>spy_troops</code>, <code>spy_range</code></td>
 </tr>
 <tr>
 <td><code>resources</code></td>
