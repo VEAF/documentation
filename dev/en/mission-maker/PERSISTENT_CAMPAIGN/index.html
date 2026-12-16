@@ -2203,6 +2203,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="An impact">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unknown-weapons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An unknown weapon
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -4668,6 +4685,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="An impact">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unknown-weapons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An unknown weapon
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -5625,7 +5659,7 @@ The mission never reads this block back: it is computed again at every save.</p>
   A radar, a command post, and a launcher whose type no unit was read awake of during the mission carry no <code>threat</code>.</li>
 <li><code>mgrs</code>, on every unit and every entry of <code>zones</code>, is the string DCS computes with <code>coord.LLtoMGRS</code> to 1 m (grid zone, 100 km square, then easting and northing as 5 + 5 digits), for example <code>37S BV 12345 67890</code>: the site displays it without converting anything.</li>
 <li><code>elevation</code> is the terrain elevation, in whole metres above sea level, as DCS gives it (<code>land.getHeight</code>) and the F10 map shows it under the cursor. It is on every zone (at its centre, read once per mission: a zone does not move), on every unit that is not an aircraft, on every loss (where the wreck lies) and on every ejected pilot (under him, besides his <code>altitude</code>).
-  An aircraft has its <code>altitude</code> only, in metres above sea level. The live feed carries <code>elevation</code> with the ground units it moves.
+  An aircraft has no <code>elevation</code>: it has its <code>altitude</code>, in metres above sea level, and its <a href="#sitac-aircraft"><code>pressure_altitude</code></a>. The live feed carries <code>elevation</code> with the ground units it moves.
   For any other point of the map, the website asks the bot for the terrain elevation, which the bot reads in DCS (route <code>/campaign/point</code> of the <code>campaign</code> plugin).</li>
 <li><code>supply</code> gives, <strong>per side</strong> (<code>blue</code>, <code>red</code>), the supply network: <code>{ stock, per_hour, factories, routes, deliveries }</code>.
   <code>stock</code> and <code>per_hour</code> are the ground stock's points and its production per hour, <code>air_stock</code> and <code>air_per_hour</code> the air stock's; <code>sides[side].resources</code> stays as it is for the other readers.
@@ -5692,6 +5726,11 @@ The friendly AI aircraft are not listed.</p>
 <td>metres above sea level</td>
 </tr>
 <tr>
+<td><code>pressure_altitude</code></td>
+<td>number</td>
+<td>the pressure altitude, in whole metres: what an altimeter set to 1013.25 hPa reads, hence the flight level. The mission works it out from the pressure DCS gives where the aircraft flies: the pressure and the temperature of the day both count. Absent when DCS gives no pressure</td>
+</tr>
+<tr>
 <td><code>heading</code></td>
 <td>number</td>
 <td>degrees from the true north, 0 to 360, the players' aircraft's field in the live feed</td>
@@ -5722,7 +5761,7 @@ Without any radar of the players' side alive, every enemy aircraft is <code>dete
 A radar switched off sees nothing: a SAM Skynet IADS keeps dark until it is cued, or a SAM in alarm state green, marks no aircraft.
 Even switched on, a SAM radar may report nothing: measured on 2026-12-12, a Patriot search radar alone, then with its command post, reported no fighter 100 km away for 5 min, when an EWR in the same place saw it.
 In a campaign, a blue SAM may therefore add nothing to what the pilot sees; with no blue EWR (Northern Syria), the map shows no enemy aircraft once the AWACS is down.</p>
-<p>Which view sees it, as the bot will filter it: the <strong>game master</strong> (<code>full</code>) sees every enemy aircraft; the <strong>pilot</strong> (<code>advanced</code>) and the controller see only those with <code>detected = true</code>, with their <code>altitude</code>, <code>heading</code> and <code>speed</code>; the <strong>public</strong> view carries no <code>units</code>.</p>
+<p>Which view sees it, as the bot will filter it: the <strong>game master</strong> (<code>full</code>) sees every enemy aircraft; the <strong>pilot</strong> (<code>advanced</code>) and the controller see only those with <code>detected = true</code>, with their <code>altitude</code>, <code>pressure_altitude</code>, <code>heading</code> and <code>speed</code>; the <strong>public</strong> view carries no <code>units</code>.</p>
 <h4 id="sitac-losses">A destroyed unit<a class="headerlink" href="#sitac-losses" title="Permanent link">&para;</a></h4>
 <p>The <code>losses</code> list carries the destroyed units, which the website's map draws in grey on the "Pertes" layer.
 It has the same fields as a unit of <code>units</code> (<code>side</code>, <code>kind</code>, <code>type</code>, <code>role</code>, <code>group</code>, <code>lat</code>, <code>lon</code>, <code>mgrs</code>, <code>elevation</code>, <code>zone</code>, <code>detected</code>), plus:</p>
@@ -5804,12 +5843,12 @@ A weapon ends when DCS no longer has it: it hit something, reached the ground, o
 <tr>
 <td><code>firedAt</code></td>
 <td>number</td>
-<td>the simulation time of the shot, in seconds</td>
+<td>the simulation time of the shot, in seconds; absent for an <a href="#unknown-weapons">unknown weapon</a></td>
 </tr>
 <tr>
 <td><code>type</code></td>
 <td>string</td>
-<td>the weapon's DCS type (<code>AGM_88</code>)</td>
+<td>the weapon's DCS type (<code>AGM_88</code>); absent for an unknown weapon</td>
 </tr>
 <tr>
 <td><code>name</code></td>
@@ -5819,7 +5858,7 @@ A weapon ends when DCS no longer has it: it hit something, reached the ground, o
 <tr>
 <td><code>category</code></td>
 <td>string</td>
-<td><code>missile</code>, <code>bomb</code> or <code>rocket</code></td>
+<td><code>missile</code>, <code>bomb</code>, <code>rocket</code>, or <code>unknown</code> for an unknown weapon</td>
 </tr>
 <tr>
 <td><code>shooter</code></td>
@@ -5850,17 +5889,31 @@ A weapon ends when DCS no longer has it: it hit something, reached the ground, o
 </table>
 <p>What the mission follows:</p>
 <ul>
-<li>Missiles, bombs and rockets. Shells, gun bursts and torpedoes are left out. Cluster submunitions raise no event: only the dispenser shows.</li>
+<li>Missiles, bombs and rockets. Shells, gun bursts and torpedoes are left out. Cluster submunitions are not followed: only the dispenser shows, and it keeps the first target they hit.</li>
 <li>The rockets one aircraft fires less than <code>shots.salvo_seconds</code> (1 s) apart are one salvo: one weapon, the first rocket, with their <code>count</code>. A pod of 19 rockets is one impact.</li>
 <li>The mission looks at the weapons in flight every <code>shots.poll_seconds</code> (1 s). A weapon that hit nothing ends where it was last seen, up to one look before its end: a fast missile can end some hundred metres further.</li>
 <li>At most <code>shots.max_in_flight</code> (100) weapons are followed at once: a new one beyond that is not followed. At most <code>shots.max_impacts</code> (300) impacts are kept, the latest.</li>
 <li>The impacts stay until the end of the running mission, never from one mission to the next, like the convoy and aircraft wrecks. They are recorded with or without the <a href="#realtime">real time</a>.</li>
 </ul>
 <p>Which view sees it, as the bot filters it: the <strong>game master</strong> (<code>full</code>) only; the pilot's and the public views carry no <code>impacts</code>.</p>
+<h5 id="unknown-weapons">An unknown weapon<a class="headerlink" href="#unknown-weapons" title="Permanent link">&para;</a></h5>
+<p>A pilot can fire a weapon of a mod the server does not have, an AGM-88F for example.
+DCS then does not tell the server about the shot: the mission cannot follow the weapon, and the map does not show it in flight.
+DCS only tells of the hits, without saying which weapon made them.
+The mission records them as an impact of category <code>unknown</code>, at the place of the target hit.</p>
+<ul>
+<li>The hits of one shooter less than 2 s and 150 m apart are one impact.</li>
+<li>An unknown weapon that hits nothing leaves no impact: DCS says nothing of it.</li>
+<li>DCS also leaves out the weapon of some hits of a player's stock weapons: a missile, submunitions, the shells of their gun. The mission gives them to the missile or the bomb it follows, and leaves out those of the gun.</li>
+<li>A hit with no shooter, or whose shooter is of no side (an explosion nearby), and a collision give no impact. The mission takes a shooter less than 100 m from what it hits for a collision.</li>
+<li>An unknown weapon that hits while its shooter fires their gun, or less than 5 s after, passes for shells: it leaves no impact.</li>
+<li>An unknown weapon that hits less than 2 km from a bomb of the same shooter, within the next 30 s, passes for that bomb's submunitions. It does not when DCS named what the bomb hit.</li>
+<li>Beyond <code>shots.max_in_flight</code> weapons in flight, the mission follows no new one: a hit DCS does not name is then an unknown weapon's, even for a stock weapon.</li>
+</ul>
 <p>The next five lists use the <strong>field names of Foothold's save</strong>, so that the sitac shows them as it shows Foothold's.
 They are as fresh as the save: one every <code>save_seconds</code> (60 s) of simulation, and none while the server is paused.</p>
 <ul>
-<li><code>players</code>: each player in a slot, both sides, with his side, aircraft and position (<code>altitude</code> in metres).
+<li><code>players</code>: each player in a slot, both sides, with his side, aircraft and position (<code>altitude</code> in metres), and his <a href="#sitac-aircraft"><code>pressure_altitude</code></a>.
   <code>callsign</code> is his slot's callsign as DCS gives it (<code>Unit.getCallsign</code>, "Enfield11"), absent when DCS gives none.
   <code>spawnedAt</code> is the mission time, in whole seconds, of his birth in that aircraft: a respawn in the same slot gives a new one. The website's contact card belongs to the pair "player + spawn". When the script did not see his birth, it is the time it first saw him.</li>
 <li><code>playerStats</code>: the ranking, by pilot name. <code>Points</code> is the total of the credits he earned; <code>Air</code>, <code>Helo</code>, <code>SAM</code> (all the ground-based air defence), <code>Ground Units</code>, <code>Infantry</code> and <code>Structure</code> count what he destroyed; <code>Deaths</code> his deaths, <code>Warehouse delivery</code> his weapon deliveries.
@@ -5868,7 +5921,7 @@ They are as fresh as the save: one every <code>save_seconds</code> (60 s) of sim
   A pilot of the players' side is in it as soon as he takes a slot, at zero if he has earned nothing yet.</li>
 <li><code>ejectedPilots</code>: the players' side's pilots on the ground the CSAR waits to rescue, AI included; <code>lostCredits</code> gives the credits he carried, lost at the ejection (a rescue does not give them back); <code>elevation</code> the terrain elevation under him. A pilot picked up leaves the list.</li>
 <li><code>missions</code>: the <a href="#tasks">task board</a>, with the title the F10 menu gives; <code>description</code> gives an air superiority task's progress; <code>kind</code>, <code>zone</code> and <code>reward</code> on top of Foothold's.</li>
-<li><code>support</code>: the players' side's <a href="#support">AWACS and tankers</a>, where they fly, with their kind (<code>awacs</code>, <code>tanker_boom</code>, <code>tanker_basket</code>, <code>tanker_both</code>, <code>tanker</code>), their frequency in MHz and their TACAN; one destroyed has only its name and <code>alive = false</code>.
+<li><code>support</code>: the players' side's <a href="#support">AWACS and tankers</a>, where they fly, with their kind (<code>awacs</code>, <code>tanker_boom</code>, <code>tanker_basket</code>, <code>tanker_both</code>, <code>tanker</code>), their frequency in MHz, their TACAN and their <a href="#sitac-aircraft"><code>pressure_altitude</code></a>; one destroyed has only its name and <code>alive = false</code>.
   One in flight also carries <code>route</code>, its waypoints <strong>as planned</strong> in the editor (<code>latitude</code>, <code>longitude</code>, <code>altitude</code> in metres, <code>speed</code> in m/s), and <code>orbit</code> when a waypoint holds an Orbit task: <code>pattern</code> (<code>Race-Track</code> or <code>Circle</code>), <code>altitude</code>, <code>speed</code> and <code>points</code>, one point for a <code>Circle</code>, two for a <code>Race-Track</code> (the waypoint holding the task and the next one: DCS flies the leg between the two). This is the editor's plan, static: it follows neither the aircraft nor an orbit the support module moved. It is read once per aircraft, capped at 40 waypoints, and absent when the mission has none.</li>
 <li><code>bullseye</code>: the bullseye of each side the mission declares one for, <code>{ latitude, longitude }</code>; a side with none is absent.</li>
 </ul>
@@ -5947,7 +6000,7 @@ To follow the aircraft closely, the mission also sends positions straight to the
 <tbody>
 <tr>
 <td><code>campaignLivePlayers</code></td>
-<td><code>time</code>, <code>started</code> (when the mission run started, in real time), <code>side</code> (the players' side; absent outside a campaign, where both sides play), <code>players</code>: the shape of <code>players</code> in the <code>sitac</code> block (<code>coalition</code>, <code>unitType</code>, <code>playerName</code>, <code>latitude</code>, <code>longitude</code>, <code>altitude</code>), plus <code>name</code> (the unit), <code>heading</code> (degrees from the true north) and <code>speed</code> (ground speed, m/s), <code>callsign</code> and <code>spawnedAt</code> as in the block, and <code>objectId</code>, the aircraft's DCS object id, the one SRS gives its clients as <code>unitId</code>; a players' side aircraft also carries <code>fuel</code> (its internal fuel, a fraction of a full internal tank, above 1 with external tanks) and <code>weapons</code> (a list of <code>{ name, count, kind }</code>, <code>kind</code> one of <code>missile</code>, <code>rocket</code>, <code>bomb</code>, <code>torpedo</code>, guns left out; an empty list when it carries nothing), never an enemy one; <code>aircraft</code>: the enemy AI aircraft in flight, each <a href="#sitac-aircraft">an enemy aircraft record</a> with its <code>name</code>; <code>weapons</code> (the message's own, not a player's): the missiles, bombs and rocket salvos in flight, each with <code>id</code> (the same through its flight), <code>latitude</code>, <code>longitude</code>, <code>altitude</code>, <code>heading</code> (degrees from the true north), <code>speed</code> (m/s), and <code>type</code>, <code>name</code>, <code>category</code>, <code>shooter</code>, <code>shooterType</code>, <code>side</code> and <code>count</code> as in <a href="#sitac-impacts">an impact</a></td>
+<td><code>time</code>, <code>started</code> (when the mission run started, in real time), <code>side</code> (the players' side; absent outside a campaign, where both sides play), <code>players</code>: the shape of <code>players</code> in the <code>sitac</code> block (<code>coalition</code>, <code>unitType</code>, <code>playerName</code>, <code>latitude</code>, <code>longitude</code>, <code>altitude</code>, <code>pressure_altitude</code>), plus <code>name</code> (the unit), <code>heading</code> (degrees from the true north) and <code>speed</code> (ground speed, m/s), <code>callsign</code> and <code>spawnedAt</code> as in the block, and <code>objectId</code>, the aircraft's DCS object id, the one SRS gives its clients as <code>unitId</code>; a players' side aircraft also carries <code>fuel</code> (its internal fuel, a fraction of a full internal tank, above 1 with external tanks) and <code>weapons</code> (a list of <code>{ name, count, kind }</code>, <code>kind</code> one of <code>missile</code>, <code>rocket</code>, <code>bomb</code>, <code>torpedo</code>, guns left out; an empty list when it carries nothing), never an enemy one; <code>aircraft</code>: the enemy AI aircraft in flight, each <a href="#sitac-aircraft">an enemy aircraft record</a> with its <code>name</code>; <code>weapons</code> (the message's own, not a player's): the missiles, bombs and rocket salvos in flight, each with <code>id</code> (the same through its flight), <code>latitude</code>, <code>longitude</code>, <code>altitude</code>, <code>heading</code> (degrees from the true north), <code>speed</code> (m/s), and <code>type</code>, <code>name</code>, <code>category</code>, <code>shooter</code>, <code>shooterType</code>, <code>side</code> and <code>count</code> as in <a href="#sitac-impacts">an impact</a></td>
 </tr>
 <tr>
 <td><code>campaignLiveUnits</code></td>

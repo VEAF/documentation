@@ -2203,6 +2203,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Un impact">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unknown-weapons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Une arme inconnue
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -4668,6 +4685,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Un impact">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#unknown-weapons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Une arme inconnue
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -5625,7 +5659,7 @@ La mission ne relit jamais ce bloc : il est recalculé à chaque sauvegarde.</p>
   Un radar, un poste de commandement, et un lanceur dont aucune unité du type n'a été lue réveillée pendant la mission n'ont pas de <code>threat</code>.</li>
 <li><code>mgrs</code>, sur chaque unité et chaque entrée de <code>zones</code>, est la chaîne que DCS calcule avec <code>coord.LLtoMGRS</code> au mètre (zone de grille, carré de 100 km, puis easting et northing sur 5 + 5 chiffres), par exemple <code>37S BV 12345 67890</code> : le site l'affiche sans rien convertir.</li>
 <li><code>elevation</code> est l'altitude du terrain, en mètres entiers au-dessus du niveau de la mer, telle que DCS la donne (<code>land.getHeight</code>) et que la carte F10 l'affiche sous le curseur. Elle est sur chaque zone (à son centre, lue une fois par mission : une zone ne bouge pas), sur chaque unité qui n'est pas un avion, sur chaque perte (à l'endroit de la carcasse) et sur chaque pilote éjecté (sous lui, en plus de son <code>altitude</code>).
-  Un avion n'a que son <code>altitude</code>, en mètres au-dessus du niveau de la mer. Le flux en temps réel porte <code>elevation</code> avec les unités au sol qu'il déplace.
+  Un avion n'a pas d'<code>elevation</code> : il a son <code>altitude</code>, en mètres au-dessus du niveau de la mer, et sa <a href="#sitac-aircraft"><code>pressure_altitude</code></a>. Le flux en temps réel porte <code>elevation</code> avec les unités au sol qu'il déplace.
   Pour un point quelconque de la carte, le site demande l'altitude du terrain au bot, qui la lit dans DCS (route <code>/campaign/point</code> du plugin <code>campaign</code>).</li>
 <li><code>supply</code> donne, <strong>par camp</strong> (<code>blue</code>, <code>red</code>), le réseau d'approvisionnement : <code>{ stock, per_hour, factories, routes, deliveries }</code>.
   <code>stock</code> et <code>per_hour</code> sont les points du stock sol et sa production par heure, <code>air_stock</code> et <code>air_per_hour</code> ceux du stock air ; <code>sides[camp].resources</code> reste tel quel pour les autres lecteurs.
@@ -5692,6 +5726,11 @@ Les avions IA amis ne sont pas listés.</p>
 <td>mètres au-dessus du niveau de la mer</td>
 </tr>
 <tr>
+<td><code>pressure_altitude</code></td>
+<td>nombre</td>
+<td>l'altitude-pression, en mètres entiers : ce que lit un altimètre calé sur 1013,25 hPa, donc le niveau de vol. La mission la calcule avec la pression que DCS donne là où vole l'avion : la pression et la température du jour comptent toutes les deux. Absent quand DCS ne donne pas de pression</td>
+</tr>
+<tr>
 <td><code>heading</code></td>
 <td>nombre</td>
 <td>degrés depuis le nord vrai, de 0 à 360 : le champ des avions des joueurs dans le flux temps réel</td>
@@ -5722,7 +5761,7 @@ Sans aucun radar du camp des joueurs en vie, tous les avions ennemis sont <code>
 Un radar éteint ne voit rien : un SAM que Skynet IADS garde éteint tant qu'il n'est pas alerté, ou un SAM en état d'alerte vert, ne marque aucun avion.
 Même allumé, un radar de SAM peut ne rien signaler : mesuré le 2026-12-12, un radar de veille Patriot seul, puis avec son poste de commande, n'a signalé aucun chasseur à 100 km pendant 5 min, quand un EWR au même endroit le voyait.
 Dans une campagne, un SAM bleu peut donc ne rien ajouter à ce que voit le pilote confirmé ; sans EWR bleu (Syrie du Nord), la carte ne montre plus aucun avion ennemi une fois l'AWACS abattu.</p>
-<p>Qui le voit, selon le filtre du bot : le <strong>game master</strong> (<code>full</code>) voit tous les avions ennemis ; le <strong>pilote</strong> (<code>advanced</code>) et le contrôleur ne voient que ceux qui ont <code>detected = true</code>, avec leurs <code>altitude</code>, <code>heading</code> et <code>speed</code> ; la vue <strong>publique</strong> ne porte pas de <code>units</code>.</p>
+<p>Qui le voit, selon le filtre du bot : le <strong>game master</strong> (<code>full</code>) voit tous les avions ennemis ; le <strong>pilote</strong> (<code>advanced</code>) et le contrôleur ne voient que ceux qui ont <code>detected = true</code>, avec leurs <code>altitude</code>, <code>pressure_altitude</code>, <code>heading</code> et <code>speed</code> ; la vue <strong>publique</strong> ne porte pas de <code>units</code>.</p>
 <h4 id="sitac-losses">Une unité détruite<a class="headerlink" href="#sitac-losses" title="Permanent link">&para;</a></h4>
 <p>La liste <code>losses</code> porte les unités détruites, que la carte du site dessine en gris sur la couche « Pertes ».
 Elle a les mêmes champs qu'une unité de <code>units</code> (<code>side</code>, <code>kind</code>, <code>type</code>, <code>role</code>, <code>group</code>, <code>lat</code>, <code>lon</code>, <code>mgrs</code>, <code>elevation</code>, <code>zone</code>, <code>detected</code>), plus :</p>
@@ -5804,12 +5843,12 @@ Une arme finit quand DCS ne l'a plus : elle a touché quelque chose, elle est ar
 <tr>
 <td><code>firedAt</code></td>
 <td>nombre</td>
-<td>le temps de simulation du tir, en secondes</td>
+<td>le temps de simulation du tir, en secondes ; absent pour une <a href="#unknown-weapons">arme inconnue</a></td>
 </tr>
 <tr>
 <td><code>type</code></td>
 <td>texte</td>
-<td>le type DCS de l'arme (<code>AGM_88</code>)</td>
+<td>le type DCS de l'arme (<code>AGM_88</code>) ; absent pour une arme inconnue</td>
 </tr>
 <tr>
 <td><code>name</code></td>
@@ -5819,7 +5858,7 @@ Une arme finit quand DCS ne l'a plus : elle a touché quelque chose, elle est ar
 <tr>
 <td><code>category</code></td>
 <td>texte</td>
-<td><code>missile</code>, <code>bomb</code> ou <code>rocket</code></td>
+<td><code>missile</code>, <code>bomb</code>, <code>rocket</code>, ou <code>unknown</code> pour une arme inconnue</td>
 </tr>
 <tr>
 <td><code>shooter</code></td>
@@ -5850,17 +5889,31 @@ Une arme finit quand DCS ne l'a plus : elle a touché quelque chose, elle est ar
 </table>
 <p>Ce que la mission suit :</p>
 <ul>
-<li>Les missiles, les bombes et les roquettes. Les obus, les rafales de canon et les torpilles n'y sont pas. Les sous-munitions d'une bombe à sous-munitions ne lèvent aucun événement : seul le conteneur apparaît.</li>
+<li>Les missiles, les bombes et les roquettes. Les obus, les rafales de canon et les torpilles n'y sont pas. Les sous-munitions d'une bombe à sous-munitions ne sont pas suivies : seul le conteneur apparaît, et il garde la première cible qu'elles touchent.</li>
 <li>Les roquettes qu'un même appareil tire à moins de <code>shots.salvo_seconds</code> (1 s) d'écart forment une salve : une seule arme, la première roquette, avec leur nombre (<code>count</code>). Un panier de 19 roquettes donne un seul impact.</li>
 <li>La mission regarde les armes en vol toutes les <code>shots.poll_seconds</code> (1 s). Une arme qui n'a rien touché finit là où elle a été vue pour la dernière fois, jusqu'à une seconde avant sa fin : un missile rapide peut finir quelques centaines de mètres plus loin.</li>
 <li>La mission suit au plus <code>shots.max_in_flight</code> (100) armes à la fois : au-delà, une nouvelle arme n'est pas suivie. Elle garde au plus <code>shots.max_impacts</code> (300) impacts, les plus récents.</li>
 <li>Les impacts restent jusqu'à la fin de la mission en cours, jamais d'une mission à l'autre, comme les épaves des convois et des avions. Ils sont relevés avec ou sans le <a href="#realtime">temps réel</a>.</li>
 </ul>
 <p>Qui la voit, selon le filtre du bot : le <strong>game master</strong> (<code>full</code>) seul ; les vues pilote et publique ne portent pas d'<code>impacts</code>.</p>
+<h5 id="unknown-weapons">Une arme inconnue<a class="headerlink" href="#unknown-weapons" title="Permanent link">&para;</a></h5>
+<p>Un pilote peut tirer une arme d'un mod que le serveur n'a pas, par exemple un AGM-88F.
+DCS ne signale alors pas le tir au serveur : la mission ne peut pas suivre l'arme, et la carte ne la montre pas en vol.
+DCS signale seulement les coups au but, sans dire quelle arme a touché.
+La mission en fait un impact de catégorie <code>unknown</code>, à la place de la cible touchée.</p>
+<ul>
+<li>Les coups d'un même tireur, à moins de 2 s et de 150 m, font un seul impact.</li>
+<li>Une arme inconnue qui ne touche rien ne laisse aucun impact : DCS n'en dit rien.</li>
+<li>DCS ne nomme pas non plus certains coups d'armes ordinaires tirées par un joueur : un missile, des sous-munitions, les obus de son canon. La mission les rattache au missile ou à la bombe qu'elle suit, et ignore ceux du canon.</li>
+<li>Un coup sans tireur, ou dont le tireur n'est d'aucun camp (une explosion voisine), et une collision ne donnent pas d'impact. La mission prend pour une collision un tireur à moins de 100 m de ce qu'il touche.</li>
+<li>Une arme inconnue qui touche pendant que son tireur tire au canon, ou moins de 5 s après, passe pour des obus : elle ne laisse pas d'impact.</li>
+<li>Une arme inconnue qui touche à moins de 2 km d'une bombe du même tireur, dans les 30 s qui suivent, passe pour des sous-munitions de cette bombe. Ce n'est pas le cas quand DCS a nommé ce que la bombe a touché.</li>
+<li>Au-delà de <code>shots.max_in_flight</code> armes en vol, la mission n'en suit pas de nouvelle : un coup que DCS ne nomme pas est alors celui d'une arme inconnue, même pour une arme ordinaire.</li>
+</ul>
 <p>Les cinq listes suivantes reprennent les <strong>noms de champs de la sauvegarde Foothold</strong>, pour que la sitac les affiche comme elle affiche Foothold.
 Elles sont aussi fraîches que la sauvegarde : une toutes les <code>save_seconds</code> (60 s) de simulation, et rien pendant une pause du serveur.</p>
 <ul>
-<li><code>players</code> : chaque joueur dans un slot, des deux camps, avec son camp, son appareil et sa position (<code>altitude</code> en mètres).
+<li><code>players</code> : chaque joueur dans un slot, des deux camps, avec son camp, son appareil et sa position (<code>altitude</code> en mètres), et sa <a href="#sitac-aircraft"><code>pressure_altitude</code></a>.
   <code>callsign</code> est l'indicatif de son slot tel que DCS le donne (<code>Unit.getCallsign</code>, « Enfield11 »), absent quand DCS n'en donne pas.
   <code>spawnedAt</code> est l'heure de mission, en secondes entières, de sa naissance dans cet appareil : un respawn dans le même slot en donne une nouvelle. La fiche de contact du site appartient à la paire « joueur + spawn ». Quand le script n'a pas vu sa naissance, c'est l'heure à laquelle il l'a vu pour la première fois.</li>
 <li><code>playerStats</code> : le classement, par nom de pilote. <code>Points</code> est le total des crédits qu'il a gagnés ; <code>Air</code>, <code>Helo</code>, <code>SAM</code> (toute la défense sol-air), <code>Ground Units</code>, <code>Infantry</code> et <code>Structure</code> comptent ses destructions ; <code>Deaths</code> ses morts, <code>Warehouse delivery</code> ses livraisons d'armement.
@@ -5868,7 +5921,7 @@ Elles sont aussi fraîches que la sauvegarde : une toutes les <code>save_seconds
   Un pilote du camp des joueurs y figure dès qu'il prend un slot, à zéro s'il n'a encore rien gagné.</li>
 <li><code>ejectedPilots</code> : les pilotes du camp des joueurs au sol qu'attend le CSAR, IA comprise ; <code>lostCredits</code> donne les crédits qu'il transportait, perdus à l'éjection (un sauvetage ne les rend pas) ; <code>elevation</code> l'altitude du terrain sous lui. Un pilote récupéré quitte la liste.</li>
 <li><code>missions</code> : le <a href="#tasks">tableau des tâches</a>, avec le titre que donne le menu F10 ; <code>description</code> donne l'avancement d'une tâche de supériorité aérienne ; <code>kind</code>, <code>zone</code> et <code>reward</code> en plus de Foothold.</li>
-<li><code>support</code> : les <a href="#support">AWACS et ravitailleurs</a> du camp des joueurs, là où ils volent, avec leur sorte (<code>awacs</code>, <code>tanker_boom</code>, <code>tanker_basket</code>, <code>tanker_both</code>, <code>tanker</code>), leur fréquence en MHz et leur TACAN ; un appareil détruit n'a que son nom et <code>alive = false</code>.
+<li><code>support</code> : les <a href="#support">AWACS et ravitailleurs</a> du camp des joueurs, là où ils volent, avec leur sorte (<code>awacs</code>, <code>tanker_boom</code>, <code>tanker_basket</code>, <code>tanker_both</code>, <code>tanker</code>), leur fréquence en MHz, leur TACAN et leur <a href="#sitac-aircraft"><code>pressure_altitude</code></a> ; un appareil détruit n'a que son nom et <code>alive = false</code>.
   Un appareil en vol porte aussi <code>route</code>, ses waypoints <strong>prévus</strong> dans l'éditeur (<code>latitude</code>, <code>longitude</code>, <code>altitude</code> en mètres, <code>speed</code> en m/s), et <code>orbit</code> quand un waypoint porte une tâche Orbit : <code>pattern</code> (<code>Race-Track</code> ou <code>Circle</code>), <code>altitude</code>, <code>speed</code> et <code>points</code>, un seul point pour un <code>Circle</code>, deux pour un <code>Race-Track</code> (le waypoint de la tâche et le suivant : DCS vole le tronçon entre les deux). C'est le plan de l'éditeur, statique : il ne suit ni l'appareil, ni une orbite que le module de soutien a déplacée. Il est lu une fois par appareil, limité à 40 waypoints ; absent quand la mission n'en a pas.</li>
 <li><code>bullseye</code> : le bullseye de chaque camp que la mission en déclare un, <code>{ latitude, longitude }</code> ; un camp sans bullseye est absent.</li>
 </ul>
@@ -5947,7 +6000,7 @@ Pour suivre les avions au plus près, la mission envoie aussi les positions dire
 <tbody>
 <tr>
 <td><code>campaignLivePlayers</code></td>
-<td><code>time</code>, <code>started</code> (le début de la partie, en temps réel), <code>side</code> (le camp des joueurs ; absent hors campagne, où les deux camps jouent), <code>players</code> : la forme de <code>players</code> dans le bloc <code>sitac</code> (<code>coalition</code>, <code>unitType</code>, <code>playerName</code>, <code>latitude</code>, <code>longitude</code>, <code>altitude</code>), plus <code>name</code> (l'unité), <code>heading</code> (degrés depuis le nord vrai) et <code>speed</code> (vitesse sol, m/s), <code>callsign</code> et <code>spawnedAt</code> comme dans le bloc, et <code>objectId</code>, l'identifiant d'objet DCS de l'appareil, celui que SRS donne comme <code>unitId</code> à ses clients ; un avion du camp des joueurs porte aussi <code>fuel</code> (son carburant interne, en fraction d'un plein interne, au-delà de 1 avec des bidons) et <code>weapons</code> (une liste de <code>{ name, count, kind }</code>, <code>kind</code> parmi <code>missile</code>, <code>rocket</code>, <code>bomb</code>, <code>torpedo</code>, sans les canons ; une liste vide quand il n'emporte rien), jamais un avion ennemi ; <code>aircraft</code> : les avions IA ennemis en vol, chacun <a href="#sitac-aircraft">au format d'un avion ennemi</a> avec son <code>name</code> ; <code>weapons</code> (celui du message, pas celui d'un joueur) : les missiles, les bombes et les salves de roquettes en vol, chacun avec <code>id</code> (le même pendant tout son vol), <code>latitude</code>, <code>longitude</code>, <code>altitude</code>, <code>heading</code> (degrés depuis le nord vrai), <code>speed</code> (m/s), et <code>type</code>, <code>name</code>, <code>category</code>, <code>shooter</code>, <code>shooterType</code>, <code>side</code> et <code>count</code> comme dans <a href="#sitac-impacts">un impact</a></td>
+<td><code>time</code>, <code>started</code> (le début de la partie, en temps réel), <code>side</code> (le camp des joueurs ; absent hors campagne, où les deux camps jouent), <code>players</code> : la forme de <code>players</code> dans le bloc <code>sitac</code> (<code>coalition</code>, <code>unitType</code>, <code>playerName</code>, <code>latitude</code>, <code>longitude</code>, <code>altitude</code>, <code>pressure_altitude</code>), plus <code>name</code> (l'unité), <code>heading</code> (degrés depuis le nord vrai) et <code>speed</code> (vitesse sol, m/s), <code>callsign</code> et <code>spawnedAt</code> comme dans le bloc, et <code>objectId</code>, l'identifiant d'objet DCS de l'appareil, celui que SRS donne comme <code>unitId</code> à ses clients ; un avion du camp des joueurs porte aussi <code>fuel</code> (son carburant interne, en fraction d'un plein interne, au-delà de 1 avec des bidons) et <code>weapons</code> (une liste de <code>{ name, count, kind }</code>, <code>kind</code> parmi <code>missile</code>, <code>rocket</code>, <code>bomb</code>, <code>torpedo</code>, sans les canons ; une liste vide quand il n'emporte rien), jamais un avion ennemi ; <code>aircraft</code> : les avions IA ennemis en vol, chacun <a href="#sitac-aircraft">au format d'un avion ennemi</a> avec son <code>name</code> ; <code>weapons</code> (celui du message, pas celui d'un joueur) : les missiles, les bombes et les salves de roquettes en vol, chacun avec <code>id</code> (le même pendant tout son vol), <code>latitude</code>, <code>longitude</code>, <code>altitude</code>, <code>heading</code> (degrés depuis le nord vrai), <code>speed</code> (m/s), et <code>type</code>, <code>name</code>, <code>category</code>, <code>shooter</code>, <code>shooterType</code>, <code>side</code> et <code>count</code> comme dans <a href="#sitac-impacts">un impact</a></td>
 </tr>
 <tr>
 <td><code>campaignLiveUnits</code></td>
