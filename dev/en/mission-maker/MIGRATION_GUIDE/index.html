@@ -4885,8 +4885,17 @@ On a converted step, the presets' kneeboard pages and the BULLSEYE waypoint are 
 AIEN and REMOTE are enabled only when the v5 mission loaded or started them.
 <code>mission.language</code> is always written, and <code>silence_all</code> is kept even with no QRA in YAML.
 The report lists these lines under "Behaviour kept from v5": set one to <code>true</code> to get the v6 feature.</p>
+<p><strong>Read the report's warnings before you delete <code>backup_v5/</code>.</strong> They name, with its line or its name, what the converter recognises in the v5 mission and cannot translate: a QRA, a combat mission, a setting, a script.
+It does not recognise everything: a call or a function of <code>missionConfig.lua</code> it does not know is not converted, and the report says nothing of it.
+So compare your former <code>missionConfig.lua</code>, kept in <code>backup_v5/</code>, with the resulting <code>mission.yaml</code>.
+A community script (CTLD, CSAR, Skynet, STTS) is enabled only when the v5 mission loaded or used it; the report names the ones that stay off.
+Code that v5 never ran (<code>if false then … end</code>) is not converted, and the report gives its lines.
+A mission on The Channel, Normandy or Marianas WWII gets <code>mission.era: WW2</code>.
+On a WW2 mission, CARRIER, CTLD, CSAR and SKYNET stay off when the mission has no carrier, no helicopter and no radar; the report says so.
+<code>mission.name</code> takes the <code>MISSION_NAME</code> of <code>build.cmd</code>, because that is what named the <code>.miz</code>.
+A script that only the v5 triggers loaded and that v6 does not ship (<code>WeatherMark.lua</code>, for instance) is listed: declare it under <code>custom_scripts:</code> if the mission needs it.</p>
 </blockquote>
-<p>If your pipeline contains <code>realweather</code> weather versions, supply the ICAO airport code via the <code>--icao</code> option to embed it in the generated config. If you omit it, the conversion still succeeds: the tool writes <code>airport_icao: TODO</code> into the generated config (<code>versions.yaml</code>) and prints a warning. Set it afterwards either by editing the <code>TODO</code> in <code>versions.yaml</code>, or by re-running <code>convert-v5 --icao UGGG --force</code>:</p>
+<p>If your pipeline contains <code>realweather</code> weather versions and the mission name in <code>build.cmd</code> carries an ICAO code (<code>…_ICAO_EGLL</code>), that code is used. Otherwise, or to set another one, supply the ICAO airport code via the <code>--icao</code> option to embed it in the generated config. If you omit it, the conversion still succeeds: the tool writes <code>airport_icao: TODO</code> into the generated config (<code>versions.yaml</code>) and prints a warning. Set it afterwards either by editing the <code>TODO</code> in <code>versions.yaml</code>, or by re-running <code>convert-v5 --icao UGGG --force</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">convert</span> <span class="n">v5</span> <span class="p">.</span> <span class="p">-</span><span class="n">-icao</span> <span class="n">UGGG</span>
 </code></pre></div>
 <p>Old DCS <code>DO SCRIPT FILE</code> triggers are removed automatically by <code>veaf-tools mission build</code> in the next step — no manual action needed.</p>
