@@ -5801,6 +5801,7 @@ It has the same fields as a unit of <code>units</code> (<code>side</code>, <code
 <p>A convoy or aircraft wreck stays only until the end of the running mission: the save does not keep it, so that the map does not fill with grey over the evenings.</p>
 <p><code>detected</code> is true for a loss of the players' side.
 For a loss of the enemy side, it is true when its zone is <strong>detected</strong> at the time of the save (a wreck shows where the living unit would have shown: a zone that is only informed shows none), or when a player of the players' side destroyed it: they know what they hit.
+It is also true for a convoy vehicle the players' side was detecting when it died, by a low pass or by a radar: it stays true until the end of the mission, even after the ten minutes of the low pass.
 It is false otherwise, for example an enemy unit an AI destroyed in a zone the players do not see.</p>
 <p>Which view sees it, as the bot filters it: the <strong>game master</strong> (<code>full</code>) sees every loss; the <strong>pilot</strong> (<code>advanced</code>) sees only those with <code>detected = true</code>; the <strong>public</strong> view carries no <code>losses</code>.</p>
 <h4 id="sitac-impacts">An impact<a class="headerlink" href="#sitac-impacts" title="Permanent link">&para;</a></h4>
@@ -6006,6 +6007,10 @@ To follow the aircraft closely, the mission also sends positions straight to the
 <tr>
 <td><code>campaignLiveUnits</code></td>
 <td><code>time</code>, <code>pass</code> (the pass number), <code>first</code> (rank of the batch's first unit in the pass), <code>count</code>, <code>total</code> (units in the pass), <code>last</code> (true on the batch that ends the pass), <code>units</code>: the shape of <code>units</code> in the <code>sitac</code> block, plus <code>name</code>; no aircraft (they go with <code>campaignLivePlayers</code>)</td>
+</tr>
+<tr>
+<td><code>campaignLiveAirfields</code></td>
+<td><code>time</code>, <code>airfields</code>: a list of <code>{ id, name, side }</code>, the side that holds each airfield; outside a campaign, also <code>bullseye</code>: each side's, in the shape of the <code>sitac</code> block. It is sent when the lease opens, at each renewal and each time an airfield changes hands</td>
 </tr>
 <tr>
 <td><code>campaignRefresh</code></td>
