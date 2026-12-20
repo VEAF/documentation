@@ -5566,7 +5566,7 @@ The how-to is in <a href="../../pilot/map-controller/#notes">Leaving a tactical 
 <h2 id="global-user-configuration">Global User Configuration<a class="headerlink" href="#global-user-configuration" title="Permanent link">&para;</a></h2>
 <p>Create <code>~/veafmct.yaml</code> (i.e. <code>C:\Users\YourName\veafmct.yaml</code> on Windows) to set persistent defaults that apply to <strong>all</strong> your VEAF projects on this machine:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># ~/veafmct.yaml</span>
-<span class="nt">lang</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fr</span><span class="w">                 </span><span class="c1"># Tool output language: &quot;en&quot; (default) or &quot;fr&quot;</span>
+<span class="nt">lang</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fr</span><span class="w">                 </span><span class="c1"># Tool output language: &quot;en&quot; or &quot;fr&quot; (without this key: the system language)</span>
 <span class="nt">check_updates</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">      </span><span class="c1"># Check for new veaf-tools releases at startup</span>
 <span class="nt">scripts_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">D:/dev/_VEAF/VEAF-Mission-Creation-Tools</span><span class="w">   </span><span class="c1"># Local repo path (for --dev-mode)</span>
 </code></pre></div>
@@ -5652,7 +5652,7 @@ injection, and the <code>scripts/*.lua</code> files by script loading.</p>
 <li>Writes the final <code>.miz</code></li>
 </ol>
 <p>The full build then runs the pipeline steps (presets, waypoints, aircraft groups, weather).
-Most only run when their configuration file is present; the two aircraft steps inject the shipped catalogue when your file is missing or empty, and the spawn data is always injected (see <a href="#configuring-pipeline">Configuring the build pipeline</a>):</p>
+Each step reads its file in <code>src/</code>; when it is missing, the build first copies the shipped template's one there, except for a step turned off in <code>pipeline:</code>. The two aircraft steps inject the shipped catalogue when your file is empty, and the spawn data is always injected (see <a href="#configuring-pipeline">Configuring the build pipeline</a>):</p>
 <pre class="mermaid"><code>flowchart TD
     subgraph Inputs
         YAML[mission.yaml]
@@ -5812,10 +5812,11 @@ text. Without the hook there are no pilot levels, so everything falls back to pa
 </code></pre></div>
 <p><code>password_hashes</code> replaces the shipped passwords, which are public.
 Once you declare it, no password opens the <code>ADMIN</code> tier any more: it then comes from the pilot's level in <code>veaf-pilots.txt</code>.
-<code>.\veaf-tools.exe password-hash</code> computes a password's hash.</p>
+<code>.\veaf-tools.exe mission password-hash</code> computes a password's hash.</p>
 <hr />
 <h2 id="configuring-pipeline">Configuring the build pipeline<a class="headerlink" href="#configuring-pipeline" title="Permanent link">&para;</a></h2>
-<p>Beyond the Lua modules that run inside DCS, <code>veaf-tools mission build</code> can chain <strong>pipeline steps</strong> at build time: they inject data into the <code>.miz</code> (radio presets, waypoints, aircraft groups, weather variants) from separate YAML files placed in <code>src/</code>. The presets, waypoints, warehouses and weather steps are <strong>auto-detected</strong>: they run when their config file exists.
+<p>Beyond the Lua modules that run inside DCS, <code>veaf-tools mission build</code> can chain <strong>pipeline steps</strong> at build time: they inject data into the <code>.miz</code> (radio presets, waypoints, aircraft groups, weather variants) from separate YAML files placed in <code>src/</code>. A step runs when its file exists, and the build creates that file: when it is missing from <code>src/</code>, the build copies the shipped template's one there (<code>presets.yaml</code>, <code>waypoints.yaml</code>, <code>warehouses.yaml</code>, <code>versions.yaml</code>…), except for a step turned off.
+A file of the same name at the root of the mission folder is therefore never read: the one in <code>src/</code> is what counts.
 The two aircraft steps (<code>spawnable_aircrafts</code>, <code>dynamic_slot_templates</code>) inject the shipped catalogue, filtered to the mission's era, when your file is missing or empty; the <code>spawn_data</code> step always runs.
 All of them are controlled from the <code>pipeline:</code> section of <code>mission.yaml</code>, and <code>&lt;step&gt;: false</code> turns one off.</p>
 <table>
@@ -5926,8 +5927,8 @@ coordinates. Nothing is added and nothing is replaced.</p>
 <span class="w">  </span><span class="nt">waypoints</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">bullseye</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
-<p>And it only applies to missions that already inject waypoints: a mission <strong>without</strong> a
-<code>src/waypoints.yaml</code> is untouched, and a group no flight plan matches receives nothing — the bullseye
+<p>And it only applies to missions that inject waypoints: a mission whose step is turned off
+(<code>waypoints: false</code>) is untouched, and a group no flight plan matches receives nothing — the bullseye
 rides along with a plan, it does not create one.</p>
 <p>The build tells you how many it added.</p>
 <h2 id="design-time-tools">Design-Time Tools<a class="headerlink" href="#design-time-tools" title="Permanent link">&para;</a></h2>
@@ -5946,188 +5947,234 @@ post written before this change keeps working.</p>
 <table>
 <thead>
 <tr>
+<th>Group</th>
 <th>Command</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><code>mission</code></td>
 <td><code>prepare</code></td>
 <td>Initialises/refreshes a mission folder from the default scaffold; <code>--template minimal\|standard\|full\|custom</code> generates a <code>mission.yaml</code> with the matching module set (<code>custom</code> = pick modules interactively); <code>--list-templates</code> to list them. <code>--theatre &lt;name&gt;</code> also generates a synthetic blank mission for that DCS map into <code>src/mission/</code> (no DCS round-trip needed to start), and puts that map's airfields (those with a TACAN first) on the second radio of the shipped <code>src/presets.yaml</code>, whose plan is otherwise the Caucasus one — a plan already changed is left alone, and the build warns about any channel named after another map's airfield; <code>--list-theatres</code> to list the supported maps. The generated file carries the same documented preamble as <code>convert-v5</code> (YAML syntax guide, <code>global_log_level:</code>, <code>mission:</code>, <code>security:</code>, <code>pipeline:</code>)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>build</code></td>
 <td>Builds the mission from <code>src/</code> — injects VEAF triggers, outputs a <code>.miz</code>. Also validates the <code>mission.yaml</code> references to the Mission Editor (trigger zones, groups, units, airfields) and prints a <strong>prominent end-of-build summary</strong> of any that are missing — <strong>without blocking</strong> (the <code>.miz</code> is built anyway, so you can fix them in the Mission Editor and iterate). A COMBATZONE <strong>operation</strong>'s <code>zone_name</code> is not checked (it's only a label, not a required trigger zone)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>validate</code></td>
 <td>Lints the mission folder <strong>before</strong> build — reports config errors and runtime risks without building (exit non-zero on error; <code>--strict</code> fails on warnings too)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>ctld-upgrade</code></td>
 <td>Brings <code>ctld-config.yaml</code> up to the CTLD catalogue the tools vendor: adds the missing settings at their default, without changing yours nor touching your lists — only a list CTLD added after your file's version, like the Fat Cow's, is written in (<a href="../build-messages/modules/#validate-ctld-catalogue-gap">details</a>)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>extract</code></td>
 <td>Extracts a <code>.miz</code> to a source folder (run once to initialise your repo)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>export</code></td>
 <td>Exports a <code>.miz</code> to <strong>JSON</strong> (default), <strong>YAML</strong> or <strong>Markdown</strong> (readable brief): <code>export mission.miz out.json --format json</code>. Parsing is <strong>pure-Python</strong> (the <code>luadata</code> parser) and <strong>never executes Lua</strong> — a safe alternative to interpreting an untrusted <code>.miz</code> (arbitrary-code-execution risk). Writes to stdout when no output file is given</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>password-hash</code></td>
 <td>Turns a password into the SHA-1 hash <code>security.password_hashes</code> takes, the input hidden; only the hash is printed (<a href="../../CLI_REFERENCE/#password-hash">reference</a>)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>combat-log</code></td>
 <td>After the mission, the recap per pilot of its combat log (<code>veaf-combat-log-*.jsonl</code>, module <code>COMBATLOG</code>): weapons fired, gun rounds, hits, kills (<a href="../../CLI_REFERENCE/#combat-log">reference</a>)</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>inject-presets</code></td>
 <td>Injects radio frequency plans for all human cockpits</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>inject-weather</code></td>
 <td>Creates weather/time variants from a YAML config</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>inject-aircraft-groups</code></td>
 <td>Injects aircraft group templates</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>extract-aircraft-groups</code></td>
 <td>Extracts aircraft groups from a mission</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>pull-aircraft-groups</code></td>
 <td>Lists what the shipped catalogue has and your folder does not, and copies in the entries you choose (your own entries are never replaced)</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>airfield-channels</code></td>
 <td>Lists the mission's airfields with the frequencies DCS gives them, and writes the chosen ones into the radio plan's <code>bases</code> collection (<code>--apply</code>)</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>inject-waypoints</code></td>
 <td>Injects waypoints (bullseye, nav points) for human groups</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>extract-waypoints</code></td>
 <td>Extracts waypoints from a mission</td>
 </tr>
 <tr>
+<td><code>convert</code></td>
 <td><code>convert-v5</code></td>
 <td>Migrates a v5 mission folder to v6 format</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>user-config</code></td>
 <td>Shows or edits the global user config (<code>~/veafmct.yaml</code>)</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>about</code></td>
 <td>Show information about VEAF Mission Creation Tools.</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>ask</code></td>
 <td>Ask a question about the VEAF documentation (AI assistant). With no question, starts an interactive session.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>capture-map</code></td>
 <td>Capture a theatre's airbases from a running bridge mission (via dcs-serve) into <theatre>.json; <code>--parking</code> also writes the parking spots to <code>parking/&lt;theatre&gt;.json</code>.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>clear-ground-check</code></td>
 <td>Check in DCS, without spawning them, whether a built mission's ground vehicles stand in scenery, and compare with the clear-ground catalogue.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>forest-check</code></td>
 <td>List the ground vehicles of a built mission standing in a forest, from the map files installed with DCS, without launching the game.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>scenery-objects</code></td>
 <td>List in DCS the map objects (bridges, buildings) around points, with the id a combat zone's <a href="../scripts/veafCombatZone/#scenery-targets"><code>scenery_targets</code></a> takes.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>farp-spot</code></td>
 <td>Find in DCS, near a point, the flat spots clear of trees and buildings where a FARP can go — the command <code>add_farp</code> gives when it could not check the pad.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>terrain-sweep</code></td>
 <td>Sweep in DCS the ground elevation of a whole theatre, which the MCP action <code>terrain_elevation</code> then reads with no DCS (a target's altitude, a route's floor, terrain masking).</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>clear-ground-sweep</code></td>
 <td>Probe, step by step, the clear ground around a theatre's airfields and combat zones: writes the survey mission, tells you what to do in DCS, sweeps, then writes the catalogue; resumes an interrupted sweep.</td>
 </tr>
 <tr>
+<td><code>convert</code></td>
 <td><code>convert-other</code></td>
 <td>Adopt a third-party (non-VEAF) .miz mission onto the v6 toolchain.</td>
 </tr>
 <tr>
+<td><code>campaign</code></td>
 <td><code>campaign-init</code></td>
 <td>Start a <a href="../CAMPAIGN/">multi-mission campaign</a>: create its state from <code>campaign.yaml</code>.</td>
 </tr>
 <tr>
+<td><code>campaign</code></td>
 <td><code>campaign-validate</code></td>
 <td>Check a campaign folder: <code>campaign.yaml</code>, and the campaign state against it.</td>
 </tr>
 <tr>
+<td><code>campaign</code></td>
 <td><code>campaign-next</code></td>
 <td>Create, or refresh, a campaign's next mission folder from its state.</td>
 </tr>
 <tr>
+<td><code>campaign</code></td>
 <td><code>campaign-briefing</code></td>
 <td>Write the campaign's strategic briefing deck (PPTX) for the coming mission, from the campaign and <code>briefing.yaml</code>.</td>
 </tr>
 <tr>
+<td><code>campaign</code></td>
 <td><code>campaign-apply</code></td>
 <td>Apply a flown mission's state file to its campaign, then play the turn between missions.</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>doctor</code></td>
 <td>Collect the versions, paths and recent errors a bug report needs, and produce a redacted block to paste into a report — see <a href="../../SUPPORT/">Getting help</a>.</td>
 </tr>
 <tr>
+<td><code>cockpit</code></td>
 <td><code>explore-cockpit</code></td>
 <td>Explore a live cockpit: name a control to see it, or move one to name it.</td>
 </tr>
 <tr>
+<td><code>convert</code></td>
 <td><code>generate-config</code></td>
 <td>Generate a documented mission.yaml template for a mission folder.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>inject-bridge</code></td>
 <td>Embed the dcs-bridge + a start trigger into a .miz, turning it into a bridge mission.</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>ai-setup</code></td>
 <td>Connect the PC's AI assistants (Claude Desktop, Claude Code, Codex, Antigravity, Gemini CLI, OpenCode, Cherry Studio) to the VEAF tools — see <a href="../AI_ASSISTANT_INSTALL/">Create with an AI</a>.</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>mcp</code></td>
 <td>Start the LLM-assisted mission-editing MCP server (stdio). Declared in your AI assistant by <code>ai-setup</code>.</td>
 </tr>
 <tr>
+<td><code>convert</code></td>
 <td><code>migrate-config</code></td>
 <td>Migrate a missionConfig.lua to v6 format (mission-script.lua).</td>
 </tr>
 <tr>
+<td><code>cockpit</code></td>
 <td><code>resolve-checklist</code></td>
 <td>Fill in the technical fields of a guided checklist written in plain words.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>mission-check-prepare</code>, <code>mission-check</code></td>
 <td>Check the mission running in DCS (a copy carrying the VEAF bridge): F10 labels, every combat zone and mission switched on and off, every column seen moving — see <a href="../../CLI_REFERENCE/#mission-check">the reference</a>.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>recon-prepare</code>, <code>recon-plan</code>, <code>recon-shoot</code>, <code>recon-render</code></td>
 <td>Reconnaissance photos of the objectives taken in DCS, marked in felt pen, for the briefing — see <a href="../../CLI_REFERENCE/#recon-photos">the sequence</a>.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>smoke-test</code></td>
 <td>Assert VEAF runtime behaviour inside the mission running in DCS, through the VEAF bridge — see <a href="../../CLI_REFERENCE/#dcs-bridge">the reference</a>.</td>
 </tr>
 <tr>
+<td><code>cockpit</code></td>
 <td><code>verify-checklist</code></td>
 <td>Check a resolved checklist against a real cockpit (needs DCS running here).</td>
 </tr>
@@ -6164,7 +6211,7 @@ If you need to run a single step in isolation (e.g. inject weather only, without
 <span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">content</span> <span class="n">inject-waypoints</span> <span class="n">my-mission</span><span class="p">.</span><span class="n">miz</span> <span class="p">-</span><span class="n">-waypoints</span><span class="o">-file</span> <span class="n">src</span><span class="p">/</span><span class="n">waypoints</span><span class="p">.</span><span class="n">yaml</span>
 
 <span class="c"># Create weather/time variants only</span>
-<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">content</span> <span class="n">inject-weather</span> <span class="n">my-mission</span><span class="p">.</span><span class="n">miz</span> <span class="p">-</span><span class="n">-config</span><span class="o">-file</span> <span class="n">versions</span><span class="p">.</span><span class="n">yaml</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">content</span> <span class="n">inject-weather</span> <span class="n">my-mission</span><span class="p">.</span><span class="n">miz</span> <span class="p">-</span><span class="n">-config</span><span class="o">-file</span> <span class="n">src</span><span class="p">/</span><span class="n">versions</span><span class="p">.</span><span class="n">yaml</span>
 </code></pre></div>
 
 </details>

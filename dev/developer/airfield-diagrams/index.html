@@ -3315,10 +3315,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#to-measure" class="md-nav__link">
+  <a href="#multi-runway" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ce qu'il reste à mesurer
+        Ce que DCS renvoie mal
       
     </span>
   </a>
@@ -4000,10 +4000,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#to-measure" class="md-nav__link">
+  <a href="#multi-runway" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Ce qu'il reste à mesurer
+        Ce que DCS renvoie mal
       
     </span>
   </a>
@@ -4128,16 +4128,21 @@ Elles se capturent avec les fréquences, une carte après l'autre (voir <a href=
 <li><strong>Les taxiways</strong> : aucune fonction de script ne les donne. L'install les range dans <code>Mods/terrains/&lt;Carte&gt;/AirfieldsTaxiways/*.rn4</code>, un format binaire de réseau routier que VMCT ne lit pas.</li>
 <li>Les tours de piste, les points d'entrée VFR, les zones réglementées : DCS ne les connaît pas.</li>
 </ul>
-<h3 id="to-measure">Ce qu'il reste à mesurer<a class="headerlink" href="#to-measure" title="Permanent link">&para;</a></h3>
-<p>Le schéma de l'API livré dans VMCT dit qu'un terrain à plusieurs pistes renvoie, pour l'élément k de <code>getRunways()</code>, sa propre position et son propre cap, mais la longueur, la largeur et le nom de la piste ceil(k / 2).
-La capture garde donc tout ce que DCS renvoie, plus le périmètre que DCS calcule pour chaque piste (<code>Disposition.getRunwayPerimetr</code>).
-Le générateur s'en protège ainsi :</p>
+<h3 id="multi-runway">Ce que DCS renvoie mal<a class="headerlink" href="#multi-runway" title="Permanent link">&para;</a></h3>
+<p>Sur un terrain à plusieurs pistes, <code>Airbase:getRunways()</code> mélange les pistes.
+Chaque élément a bien son propre cap.
+Mais l'élément k porte le nom, la longueur et la largeur de la piste ceil(k / 2), et sa position tombe parfois sur l'axe de sa piste, loin de son centre.
+Mesuré sur les captures de dix théâtres, entre autres à Ramat David, Ben Gurion, Cologne et Abu Dhabi (piège <code>getrunways-mixup</code> de <code>veaf_libs/data/known-limitations.yaml</code>).</p>
+<p>Le générateur corrige ainsi :</p>
 <ul>
-<li>un nom de piste qui ne correspond à aucun des deux sens de la piste est remplacé par le numéro tiré de son cap ;</li>
-<li>quand le périmètre existe, la longueur et la largeur sont mesurées sur lui ;</li>
-<li>un ILS n'est rattaché à une piste que si son axe et son localizer tombent dans l'axe de cette piste.</li>
+<li>la piste k prend le nom de l'élément 2k − 1, sinon celui d'une piste parallèle, sinon le numéro tiré de son cap ;</li>
+<li>un nom qui ne correspond à aucun des deux sens de la piste est remplacé par le numéro tiré de son cap ;</li>
+<li>la longueur se mesure entre les deux points de départ sur la piste (<code>Term_Type</code> 16) que DCS pose à chaque bout, sur l'axe ; quand la position de l'élément est décalée, le centre est replacé entre ces deux points ;</li>
+<li>la largeur reste celle que donne DCS ;</li>
+<li>un ILS n'est rattaché à une piste que si son axe est à moins de 5° de celui de la piste et son localizer à moins de 200 m de l'axe.</li>
 </ul>
-<p>La première capture des pistes doit confirmer ces règles sur un terrain à plusieurs pistes (Ben Gurion, Nellis, Ramat David).</p>
+<p>La capture garde aussi le périmètre que DCS calcule pour chaque piste (<code>Disposition.getRunwayPerimetr</code>), quand la fonction existe.
+Quand ce périmètre est là, la longueur et la largeur se mesurent dessus ; aucune des captures actuelles n'en contient.</p>
 <h2 id="generate">Produire les fichiers du site<a class="headerlink" href="#generate" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="n">poetry</span> <span class="n">run</span> <span class="n">veaf-build</span> <span class="n">airfield-diagrams</span> <span class="p">-</span><span class="n">-output</span> <span class="n">build</span><span class="p">\</span><span class="n">airfield-diagrams</span>
 </code></pre></div>
@@ -4154,17 +4159,17 @@ Avec les pistes, il part du seuil de la piste qu'il dessert.</p>
 <span class="w">  </span><span class="nt">&quot;airfields&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">22</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Batumi&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.6096</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.60024</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;elevation&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;runways&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;ends&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;number&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;13&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;number&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;31&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}],</span><span class="w"> </span><span class="nt">&quot;length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2400</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="p">}],</span>
+<span class="w">      </span><span class="nt">&quot;runways&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;ends&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;number&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;13&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.61571</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.59096</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;number&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;31&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.60348</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.60951</span><span class="p">}],</span><span class="w"> </span><span class="nt">&quot;length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2070</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="p">}],</span>
 <span class="w">      </span><span class="nt">&quot;parking&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="mf">41.60705</span><span class="p">,</span><span class="w"> </span><span class="mf">41.60932</span><span class="p">,</span><span class="w"> </span><span class="mi">104</span><span class="p">]],</span>
 <span class="w">      </span><span class="nt">&quot;freqs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;uhf&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">260.0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;vhf&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">131.0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;fm&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">40.4</span><span class="p">},</span>
 <span class="w">      </span><span class="nt">&quot;tacan&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;16X&quot;</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;ils&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;freq&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">110.3</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;callsign&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ILU&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;course&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">131.4</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;runway&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;13&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;threshold&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">41.6136</span><span class="p">,</span><span class="w"> </span><span class="mf">41.5917</span><span class="p">]}]</span>
+<span class="w">      </span><span class="nt">&quot;ils&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;freq&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">110.3</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;callsign&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ILU&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;course&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">131.4</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;runway&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;13&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;threshold&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">41.61571</span><span class="p">,</span><span class="w"> </span><span class="mf">41.59096</span><span class="p">]}]</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
 <ul>
-<li><code>runways</code> n'existe que pour un théâtre dont les pistes sont capturées ; une liste vide veut dire « capturé, aucune piste ».</li>
+<li><code>runways</code> n'existe que pour un théâtre dont les pistes sont capturées (un fichier par théâtre dans <code>veaf_build/dcs_data/airbase_dumps/runways/</code>) ; une liste vide veut dire « capturé, aucune piste ».</li>
 <li>Le troisième nombre d'une place de parking est le <code>Term_Type</code> de DCS : 40 hélipad, 68 abri durci, 72 place ouverte moyenne (avion seulement), 100 place étroite pour petit chasseur, 104 grande place ouverte (référence : <code>veaf_libs/dcs_parking.py</code>). Les points de départ sur la piste (16) ne sont pas des places et ne sont pas écrits.</li>
 <li><code>freqs</code>, <code>tacan</code> et <code>ils</code> manquent quand l'aérodrome n'en a pas.</li>
 </ul>

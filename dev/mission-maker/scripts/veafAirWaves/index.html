@@ -4513,7 +4513,8 @@
 </blockquote>
 <hr />
 <h2 id="objectif">Objectif<a class="headerlink" href="#objectif" title="Permanent link">&para;</a></h2>
-<p>Définit des zones qui font apparaître des vagues récurrentes d'aéronefs IA. Quand le nombre requis de joueurs humains entre dans la zone, la première vague est lancée. À chaque vague détruite, la suivante apparaît (avec des délais optionnels). Gère l'adaptation au nombre de joueurs, la réinitialisation à la mort d'un joueur et des messages radio personnalisés.</p>
+<p>Définit des zones qui font apparaître des vagues récurrentes d'aéronefs IA. Dès qu'un joueur humain d'une coalition déclenchante entre dans la zone, la première vague est lancée. À chaque vague détruite, la suivante apparaît (avec des délais optionnels). Gère la réinitialisation à la mort d'un joueur et des messages radio personnalisés.
+La taille des vagues ne suit pas le nombre de joueurs : c'est <code>number</code> qui la fixe, vague par vague.</p>
 <hr />
 <h2 id="dépendances">Dépendances<a class="headerlink" href="#dépendances" title="Permanent link">&para;</a></h2>
 <ul>
@@ -4553,7 +4554,7 @@
 <span class="w">        </span><span class="nt">delay_between_waves</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">120</span><span class="w">         </span><span class="c1"># délai fixe entre les vagues (remplacé par min_seconds_between_waves s&#39;il est donné)</span>
 <span class="w">        </span><span class="nt">max_altitude_ft</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30000</span><span class="w">          </span><span class="c1"># plafond de détection des joueurs en pieds — un joueur au-dessus n&#39;est pas compté dans la zone</span>
 <span class="w">        </span><span class="nt">min_altitude_ft</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1000</span><span class="w">           </span><span class="c1"># plancher de détection des joueurs en pieds</span>
-<span class="w">        </span><span class="nt">max_seconds_outside_ia</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">300</span><span class="w">     </span><span class="c1"># secondes avant de considérer une unité IA hors zone comme perdue</span>
+<span class="w">        </span><span class="nt">max_seconds_outside_ia</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">300</span><span class="w">     </span><span class="c1"># secondes avant de détruire une unité IA sortie de la zone (défaut : 30)</span>
 <span class="w">        </span><span class="nt">minimum_life_percent</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span><span class="w">        </span><span class="c1"># pourcentage de vie (0–100) sous lequel une unité IA est considérée comme détruite (défaut : 0)</span>
 <span class="w">        </span><span class="nt">reset_when_dying</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">         </span><span class="c1"># réinitialiser toutes les vagues quand un joueur meurt (défaut : true)</span>
 <span class="w">        </span><span class="nt">closed_once_active</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">       </span><span class="c1"># true = mort c&#39;est mort : un intrus est averti, pris sous le feu, puis détruit</span>
@@ -4567,7 +4568,7 @@
 <span class="w">        </span><span class="nt">waves</span><span class="p">:</span>
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">groups</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;su27-flight&quot;</span><span class="w">       </span><span class="c1"># nom de groupe DCS, liste YAML de noms, ou commande VEAF</span>
 <span class="w">            </span><span class="nt">delay</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w">                    </span><span class="c1"># secondes après cette vague avant la suivante ; -1 = simultané</span>
-<span class="w">            </span><span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;1-2&quot;</span><span class="w">              </span><span class="c1"># groupes à choisir : entier ou plage &quot;min-max&quot;</span>
+<span class="w">            </span><span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;1-2&quot;</span><span class="w">              </span><span class="c1"># groupes à choisir : entier ou plage &quot;min-max&quot; (défaut : 1)</span>
 <span class="w">            </span><span class="nt">bias</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w">                     </span><span class="c1"># décaler la sélection aléatoire vers les entrées plus difficiles</span>
 <span class="w">          </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">groups</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;su30sm-flight&quot;</span>
 <span class="w">            </span><span class="nt">delay</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">120</span>
@@ -4695,13 +4696,13 @@ se lit pas.</p>
 <td><code>delay_before_activation</code></td>
 <td>entier</td>
 <td><code>0</code></td>
-<td>Secondes avant la première vague après entrée des joueurs</td>
+<td>Secondes avant la première vague après entrée des joueurs. La première vague attend ensuite <code>delay_between_waves</code> en plus</td>
 </tr>
 <tr>
 <td><code>delay_between_waves</code></td>
 <td>entier</td>
 <td><code>0</code></td>
-<td>Délai fixe entre les vagues</td>
+<td>Délai fixe entre les vagues, pour une vague qui ne donne pas son propre <code>delay</code></td>
 </tr>
 <tr>
 <td><code>min_seconds_between_waves</code></td>
@@ -4730,8 +4731,8 @@ se lit pas.</p>
 <tr>
 <td><code>max_seconds_outside_ia</code></td>
 <td>entier</td>
-<td>—</td>
-<td>Secondes avant qu'un groupe IA hors zone soit éliminé</td>
+<td><code>30</code></td>
+<td>Secondes avant qu'une unité IA sortie de la zone soit détruite</td>
 </tr>
 <tr>
 <td><code>max_seconds_outside_players</code></td>
@@ -4762,19 +4763,19 @@ se lit pas.</p>
 <td><code>groups</code></td>
 <td>string ou string[]</td>
 <td>—</td>
-<td>Nom de groupe DCS, liste YAML de noms (<code>["su27-a", "su27-b"]</code>), ou commande VEAF (<code>[0,0]-spawn …</code>, <code>-sa6</code>). Une chaîne n'est <strong>pas</strong> découpée sur les espaces : elle désigne un seul groupe. <code>validate</code> vérifie que chaque nom qui n'est pas une commande existe dans la mission</td>
+<td>Nom de groupe DCS, liste YAML de noms (<code>["su27-a", "su27-b"]</code>), ou commande VEAF (<code>-cap Su-27</code>, <code>[0,0]_spawn cap, name Su-27</code>). Seule une entrée qui commence par <code>-</code> ou <code>[</code> est lue comme une commande : un <code>_spawn …</code> sans crochets est pris pour un nom de groupe. Une chaîne n'est <strong>pas</strong> découpée sur les espaces : elle désigne un seul groupe. <code>validate</code> vérifie que chaque nom qui n'est pas une commande existe dans la mission</td>
 </tr>
 <tr>
 <td><code>delay</code></td>
 <td>entier</td>
-<td><code>0</code></td>
+<td><code>delay_between_waves</code></td>
 <td>Secondes après la vague avant la suivante ; <code>-1</code> = simultané</td>
 </tr>
 <tr>
 <td><code>number</code></td>
 <td>string | entier</td>
-<td>—</td>
-<td>Groupes à choisir : <code>2</code> ou plage <code>"1-3"</code></td>
+<td><code>1</code></td>
+<td>Groupes à choisir : <code>2</code> ou plage <code>"1-3"</code>. Sans <code>number</code>, un seul groupe de la liste apparaît, tiré au hasard</td>
 </tr>
 <tr>
 <td><code>bias</code></td>
@@ -5053,10 +5054,10 @@ pour que ce pilote doive en plus avoir le niveau de sécurité requis.</p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- Un seul nom de groupe</span>
 <span class="p">:</span><span class="nf">addWave</span><span class="p">(</span><span class="s2">&quot;Bandits Alpha&quot;</span><span class="p">)</span>
 
-<span class="c1">-- Plusieurs noms de groupes d&#39;un coup</span>
+<span class="c1">-- Plusieurs noms de groupes d&#39;un coup : un seul apparaît, tiré au hasard</span>
 <span class="p">:</span><span class="nf">addWave</span><span class="p">(</span><span class="s2">&quot;Bandits Alpha&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Bandits Bravo&quot;</span><span class="p">)</span>
 
-<span class="c1">-- Une table de noms de groupes</span>
+<span class="c1">-- Une table de noms de groupes : là aussi, un seul apparaît</span>
 <span class="p">:</span><span class="nf">addWave</span><span class="p">({</span><span class="w"> </span><span class="s2">&quot;Bandits Alpha&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Bandits Bravo&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;Bandits Charlie&quot;</span><span class="w"> </span><span class="p">})</span>
 
 <span class="c1">-- Une table de paramètres avec contrôle complet</span>
@@ -5068,14 +5069,14 @@ pour que ce pilote doive en plus avoir le niveau de sécurité requis.</p>
 <span class="p">})</span>
 </code></pre></div>
 <h3 id="number--contrôler-combien-de-groupes-apparaissent"><code>number</code> — contrôler combien de groupes apparaissent<a class="headerlink" href="#number--contrôler-combien-de-groupes-apparaissent" title="Permanent link">&para;</a></h3>
-<p><code>number</code> définit combien de groupes de la liste apparaissent réellement. Valeurs possibles :
+<p><code>number</code> définit combien de groupes de la liste apparaissent réellement. Sans <code>number</code>, il vaut 1 : une liste de plusieurs noms fait apparaître un seul groupe, tiré au hasard. Pour les faire tous apparaître, donnez leur nombre (<code>number = 3</code> pour trois noms) : chaque groupe est alors tiré au hasard, un même nom peut sortir deux fois. Valeurs possibles :
 - un entier : <code>number = 2</code> fait toujours apparaître exactement 2 groupes ;
 - une plage sous forme de chaîne : <code>number = "2-4"</code> fait apparaître 2, 3 ou 4 groupes au hasard.</p>
 <p>Si <code>number</code> dépasse la longueur de la liste, un même groupe peut être tiré plusieurs fois — utile pour faire apparaître plusieurs exemplaires de la même menace.</p>
 <h3 id="bias--pencher-vers-les-variantes-plus-difficiles"><code>bias</code> — pencher vers les variantes plus difficiles<a class="headerlink" href="#bias--pencher-vers-les-variantes-plus-difficiles" title="Permanent link">&para;</a></h3>
 <p><code>bias</code> décale l'index tiré vers la fin de la liste : le script tire un index entre 1 et la longueur de la liste, ajoute <code>bias</code>, puis ramène le résultat au dernier groupe s'il dépasse.
 Un <code>bias</code> de 0 (défaut) tire uniformément dans toute la liste.
-Un <code>bias</code> de 3 sur une liste de 6 groupes rend les 3 premières entrées <strong>impossibles</strong> à tirer, et le dernier groupe sort une fois sur deux.</p>
+Un <code>bias</code> de 3 sur une liste de 6 groupes rend les 3 premières entrées <strong>impossibles</strong> à tirer, et le dernier groupe sort deux fois sur trois.</p>
 <p>L'usage typique consiste à ordonner les groupes du plus facile au plus difficile — en début de campagne, <code>bias</code> reste à 0, puis vous l'augmentez au fil du temps pour rendre l'opposition progressivement plus dangereuse :</p>
 <div class="highlight"><pre><span></span><code><span class="c1">-- Un pool de vagues ordonné par difficulté. Ajustez bias= dynamiquement dans des callbacks.</span>
 <span class="p">:</span><span class="nf">addWave</span><span class="p">({</span>
@@ -5115,12 +5116,14 @@ sa route.</p>
 <p>Une commande <code>-cap</code> listée dans une vague défend elle aussi la zone des vagues, et non la zone de
 60 NM qu'elle dessine autour de sa propre branche.</p>
 <h3 id="spawn-offset">Commandes VEAF comme groupes<a class="headerlink" href="#spawn-offset" title="Permanent link">&para;</a></h3>
-<p>Au lieu d'un nom de groupe DCS, vous pouvez utiliser n'importe quelle commande de spawn VEAF (la même syntaxe qu'un marqueur de la carte F10). La commande est exécutée à la position d'apparition, ajustable avec un préfixe <code>[latDelta,lonDelta]</code> (en mètres, par rapport au centre de la zone).</p>
+<p>Au lieu d'un nom de groupe DCS, vous pouvez utiliser n'importe quelle commande de spawn VEAF (la même syntaxe qu'un marqueur de la carte F10). La commande est exécutée à la position d'apparition, ajustable avec un préfixe <code>[latDelta,lonDelta]</code> (en mètres, par rapport au centre de la zone).
+Un alias (<code>-cap</code>, <code>-sa6</code>) s'écrit tel quel ; une commande <code>_spawn</code> doit porter ce préfixe, <code>[0,0]</code> au besoin : sans lui, elle serait prise pour un nom de groupe.
+<code>-cap Su-27</code> et <code>_spawn cap, name Su-27</code> cherchent un template d'avion <code>veafSpawn-Su-27…</code> dans la mission (voir <a href="../veafSpawn/">veafSpawn</a>).</p>
 <p>Le <strong>premier</strong> nombre déplace l'apparition sur l'axe nord-sud, le <strong>second</strong> sur l'axe est-ouest. Les deux sont positifs vers le nord et vers l'est :</p>
 <div class="highlight"><pre><span></span><code><span class="p">:</span><span class="nf">addWave</span><span class="p">({</span>
 <span class="w">  </span><span class="nv">groups</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="s2">&quot;[5000,0]-spawn su-27, country russia&quot;</span><span class="p">,</span><span class="w">           </span><span class="c1">-- 5 km au nord du centre de la zone</span>
-<span class="w">    </span><span class="s2">&quot;[0,-3000]-spawn su-25, alt 100, country russia&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1">-- 3 km à l&#39;ouest, basse altitude</span>
+<span class="w">    </span><span class="s2">&quot;[5000,0]-cap Su-27&quot;</span><span class="p">,</span><span class="w">                        </span><span class="c1">-- 5 km au nord du centre de la zone</span>
+<span class="w">    </span><span class="s2">&quot;[0,-3000]_spawn cap, name MiG-29, alt 5000&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1">-- 3 km à l&#39;ouest, à 5 000 ft</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">})</span>
 </code></pre></div>

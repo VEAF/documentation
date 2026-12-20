@@ -4334,13 +4334,10 @@ commande et committez le diff.</p>
 <li><strong><code>dcsUnits.yaml</code></strong> et le <strong><code>dcsUnits.lua</code></strong> rendu sont <strong>purs</strong> eux aussi (voir
   <a href="#la-base-des-unités">La base des unités</a>). Les deux sont gardés par la CI :
   éditez le générateur, pas les fichiers.</li>
-<li><strong><code>dcs-radio-specs.yaml</code> / <code>dcs-radio-specs.md</code></strong> sont <strong>hybrides</strong> : une base
-  générée plus des <strong>overlays manuels</strong> que le générateur ne reproduit pas — les
-  flags <code>dcs_rejects_on_load</code> (appareils qui font planter DCS au chargement avec
-  un preset hors plage) et une section de doc bilingue « appareils critiques »
-  écrite à la main. De ce fait, <code>--all</code> <strong>saute</strong> radio (avec un avertissement),
-  et <code>--radio</code> régénère mais avertit que les overlays doivent être réappliqués
-  ensuite.</li>
+<li><strong><code>dcs-radio-specs.yaml</code></strong> est <strong>généré</strong>, puis corrigé par <code>dcs-radio-specs-overrides.yaml</code>, tenu à la main à côté de lui : bandes que le datamine ignore, appareils qu'il ne connaît pas, drapeaux <code>dcs_rejects_on_load</code> (appareils dont DCS refuse de charger la mission avec un preset hors plage).
+  Le générateur applique ces corrections à chaque run : une correction s'écrit dans ce fichier, jamais dans <code>dcs-radio-specs.yaml</code>.</li>
+<li><strong><code>dcs-radio-specs.md</code> / <code>.en.md</code></strong> sont écrites à la main ; le générateur ne réécrit que leurs blocs balisés (<code>&lt;!-- BEGIN generated: … --&gt;</code>), chacun dans sa langue.</li>
+<li><code>--all</code> <strong>saute</strong> quand même radio, et <code>--radio</code> comme <code>--all</code> affichent encore un avertissement d'avant les corrections : il dit à tort qu'il faut réappliquer les overlays à la main.</li>
 </ul>
 <p><code>update-radio-specs</code> reste un alias de compatibilité pour <code>--radio</code>.</p>
 <h2 id="la-table-des-pays">La table des pays<a class="headerlink" href="#la-table-des-pays" title="Permanent link">&para;</a></h2>
@@ -4480,10 +4477,10 @@ Les deux sources étant pinnées ou committées, les deux fichiers sont <strong>
 <p><strong>Capturer un dump (délégable, sans source ni Python).</strong> Deux commandes <code>veaf-tools</code>
 (donc dans l'exe distribué, utilisable par un non-dev) produisent le dump riche
 <code>airbase_dumps/&lt;theatre&gt;.json</code> (<code>{id, name, lat, lon, coalition}</code> par aérodrome) :</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># 1. injecter le pont dans n&#39;importe quelle mission du théâtre voulu</span>
-veaf-tools<span class="w"> </span>dcs<span class="w"> </span>inject-bridge<span class="w"> </span>maMission.miz
-<span class="c1"># 2. lancer maMission.miz dans DCS + démarrer dcs-serve, puis capturer</span>
-veaf-tools<span class="w"> </span>dcs<span class="w"> </span>capture-map<span class="w"> </span>--api-key<span class="w"> </span>&lt;token<span class="w"> </span>superuser<span class="w"> </span>dcs-serve&gt;<span class="w"> </span>--out-dir<span class="w"> </span>&lt;dossier&gt;
+<div class="highlight"><pre><span></span><code><span class="c"># 1. injecter le pont dans n&#39;importe quelle mission du théâtre voulu</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">dcs</span> <span class="n">inject-bridge</span> <span class="n">maMission</span><span class="p">.</span><span class="n">miz</span>
+<span class="c"># 2. lancer maMission.miz dans DCS + démarrer dcs-serve, puis capturer</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">dcs</span> <span class="n">capture-map</span> <span class="p">-</span><span class="n">-api-key</span> <span class="p">&lt;</span><span class="n">token</span> <span class="n">superuser</span> <span class="n">dcs-serve</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-out-dir</span> <span class="p">&lt;</span><span class="n">dossier</span><span class="p">&gt;</span>
 </code></pre></div>
 <p>Le <code>veaf-build update-dcs-data --airdromes</code> (côté dev) fusionne ensuite les <code>.json</code>
 committés sous <code>veaf_build/dcs_data/airbase_dumps/</code> dans le YAML, pour les théâtres et les aérodromes que la base de référence ne connaît pas.
@@ -4498,7 +4495,7 @@ aucune entrée — l'appelant retombe alors sur les ids. La résolution est inse
 Séparé des dumps d'aérodromes plutôt que fusionné avec eux : les 14 théâtres déjà capturés n'ont pas
 besoin d'être refaits, et la capture des aérodromes reste la moitié utile si la seconde échoue.</p>
 <p>Capturé en jeu avec le <strong>VEAF dcs-bridge</strong>, <code>Airbase:getParking(false)</code> par aérodrome :</p>
-<div class="highlight"><pre><span></span><code>veaf-tools<span class="w"> </span>dcs<span class="w"> </span>capture-map<span class="w"> </span>--parking
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">dcs</span> <span class="n">capture-map</span> <span class="p">-</span><span class="n">-parking</span>
 </code></pre></div>
 <p>La capture riche va dans <code>veaf_build/dcs_data/airbase_dumps/parking/&lt;Théâtre&gt;.json</code>.
 <code>veaf-build update-dcs-data --parking</code> en tire la table allégée que le MCP lit, <code>veaf_libs/data/parking/&lt;Théâtre&gt;.json</code> : numéro d'emplacement, position, altitude, type de terminal, distance à la piste.</p>
@@ -4523,7 +4520,8 @@ id d'aérodrome DCS</strong> (la clé des <code>warehouses</code> d'une mission)
 (<code>Airbase:getName()</code>), ses <strong>fréquences ATC</strong> (<code>uhf</code>, <code>vhf</code>, <code>fm</code>, en MHz) et son TACAN. Elle
 alimente les collections <code>airports-&lt;théâtre&gt;</code> du <code>presets.yaml</code> par défaut, la commande
 <code>content airfield-channels</code> et les actions MCP <code>describe_airfield_channels</code> /
-<code>set_airfield_channels</code>, et <code>convert-v5</code> pour remplacer des fréquences en dur par des alias.</p>
+<code>set_airfield_channels</code>, et <code>convert-v5</code> pour remplacer des fréquences en dur par des alias.
+En mission, l'ATIS (<code>veafAirbases</code>) la lit dans <code>src/scripts/veaf/veafAirfieldFrequencies.lua</code>, rendu depuis elle.</p>
 <p><strong>D'où viennent les fréquences.</strong> L'éditeur de mission
 (<code>MissionEditor/modules/Mission/AirdromeData.lua</code>) demande à DCS les fréquences de chaque radio de
 l'aérodrome (<code>DCS.getATCradiosData</code>), et DCS en rend <strong>plus que le texte de</strong>
@@ -4552,9 +4550,7 @@ temps.</p>
 <div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>run<span class="w"> </span>veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--airfield-freqs<span class="w"> </span>--capture<span class="w"> </span>--dcs-path<span class="w"> </span><span class="s2">&quot;C:/jeux/DCS World&quot;</span>
 </code></pre></div>
 <ol>
-<li><strong>Génération</strong>, hors DCS et reproductible, depuis les captures commitées : la table, et les
-   collections <code>airports-&lt;théâtre&gt;</code> du <code>presets.yaml</code> par défaut, réécrites <strong>entre leurs deux
-   balises seulement</strong>. Une seconde exécution ne change rien.</li>
+<li><strong>Génération</strong>, hors DCS et reproductible, depuis les captures commitées : la table, son rendu Lua <code>veafAirfieldFrequencies.lua</code>, et les collections <code>airports-&lt;théâtre&gt;</code> du <code>presets.yaml</code> par défaut, réécrites <strong>entre leurs deux balises seulement</strong>. Une seconde exécution ne change rien.</li>
 </ol>
 <div class="highlight"><pre><span></span><code>veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--airfield-freqs
 </code></pre></div>

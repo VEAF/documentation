@@ -84,7 +84,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#veafassets--ravitailleurs-awacs-et-porte-avions" class="md-skip">
+        <a href="#veafassets--ravitailleurs-awacs-et-jtac" class="md-skip">
           Aller au contenu
         </a>
       
@@ -4230,7 +4230,7 @@
   
 
 
-<h1 id="veafassets--ravitailleurs-awacs-et-porte-avions">veafAssets — Ravitailleurs, AWACS et porte-avions<a class="headerlink" href="#veafassets--ravitailleurs-awacs-et-porte-avions" title="Permanent link">&para;</a></h1>
+<h1 id="veafassets--ravitailleurs-awacs-et-jtac">veafAssets — Ravitailleurs, AWACS et JTAC<a class="headerlink" href="#veafassets--ravitailleurs-awacs-et-jtac" title="Permanent link">&para;</a></h1>
 <p><strong>Module ID:</strong> <code>ASSETS</code> | <strong>Fichier:</strong> <code>veafAssets.lua</code></p>
 <blockquote>
 <p><strong>Voir en jeu</strong> : étape 14 « Ravitailleurs, AWACS et escorte » de la <a href="https://github.com/VEAF/VEAF-Demo-Mission-v6#la-visite-guidée">mission de démo</a>.</p>
@@ -4334,7 +4334,7 @@
 <td>string</td>
 <td><code>null</code></td>
 <td>Non</td>
-<td>Nom d'un groupe à faire réapparaître en même temps que la ressource. ⚠️ Ce n'est <strong>pas</strong> ce qui déclare une escorte — voir <a href="#escorting-an-asset">Escorter une ressource</a></td>
+<td>Nom d'un groupe à faire réapparaître en même temps que la ressource. Un groupe listé ici qui porte une tâche <code>Escort</code> sert d'escorte quand aucun groupe ne suit la convention de nom — voir <a href="#escorting-an-asset">Escorter une ressource</a></td>
 </tr>
 <tr>
 <td><code>assets[].jtac</code></td>
@@ -4449,10 +4449,9 @@
 </blockquote>
 <hr />
 <h2 id="escorting-an-asset">Escorter une ressource<a class="headerlink" href="#escorting-an-asset" title="Permanent link">&para;</a></h2>
-<p>L'escorte d'une ressource est le groupe nommé <strong><code>&lt;nom de la ressource&gt; escort</code></strong>. Ce nom n'est pas
-décoratif : c'est ce qui permet au framework de retrouver l'escorte pour <strong>réparer sa tâche
-<code>Escort</code></strong>, que DCS invalide chaque fois que le groupe escorté est recréé — réapparition
-(<em>Respawn</em>) comme téléportation (<code>_move tanker … teleport</code>).</p>
+<p>L'escorte d'une ressource est le groupe nommé <strong><code>&lt;nom de la ressource&gt; escort</code></strong>.
+Si la mission n'a aucun groupe de ce nom, c'est le premier groupe listé dans <code>linked</code> qui porte une tâche <code>Escort</code>.
+Ce n'est pas décoratif : c'est ce qui permet au framework de retrouver l'escorte pour <strong>réparer sa tâche <code>Escort</code></strong>, que DCS invalide chaque fois que le groupe escorté est recréé — réapparition (<em>Respawn</em>) comme téléportation (<code>_move tanker … teleport</code>).</p>
 <p>Concrètement : configurez la tâche <code>Escort</code> sur <strong>n'importe quel waypoint</strong> de la route de l'escorte,
 dans l'éditeur de mission, comme d'habitude. Le reste est automatique.</p>
 <h3 id="respawn-and-escorts">Ce que fait une réapparition à une escorte<a class="headerlink" href="#respawn-and-escorts" title="Permanent link">&para;</a></h3>
@@ -4473,14 +4472,12 @@ l'autre :</p>
 carburant est remplacée, exactement comme la ressource elle-même — et une escorte abattue revient
 aussi.</p>
 <blockquote>
-<p>⚠️ <strong><code>linked</code> n'est pas ce qui fait d'un groupe une escorte.</strong> Les deux mécanismes restent déclarés
-séparément : <code>linked</code> liste des groupes quelconques à faire réapparaître en même temps que la
-ressource, alors que la convention de nom est ce qui identifie l'escorte. Une escorte n'a donc pas
-besoin d'être listée dans <code>linked</code> : elle réapparaît de toute façon avec sa protégée, et sa tâche
-est réparée. Les deux finissent par avoir le même effet sur l'escorte au moment de la réapparition,
-mais c'est bien la convention de nom — et elle seule — qui permet de réparer la tâche <code>Escort</code>.</p>
+<p>⚠️ <strong>Être listé dans <code>linked</code> ne suffit pas à faire d'un groupe une escorte.</strong>
+<code>linked</code> liste des groupes quelconques à faire réapparaître en même temps que la ressource.
+Un groupe de <code>linked</code> n'est pris pour l'escorte que s'il porte une tâche <code>Escort</code>, et seulement quand aucun groupe <code>&lt;nom de la ressource&gt; escort</code> n'existe.
+Une escorte qui suit la convention de nom n'a donc pas besoin d'être listée dans <code>linked</code> : elle réapparaît de toute façon avec sa protégée, et sa tâche est réparée.</p>
 </blockquote>
-<p><strong>Symptôme si le nom ne suit pas la convention</strong> : l'escorte décolle avec sa protégée, tient un
+<p><strong>Symptôme si l'escorte n'est pas retrouvée</strong> (ni la convention de nom, ni un groupe <code>linked</code> avec une tâche <code>Escort</code>) : l'escorte décolle avec sa protégée, tient un
 moment, puis <strong>part atterrir au bout d'une dizaine de minutes</strong>. Ce n'est pas un abandon de l'IA :
 c'est une escorte dont la tâche pointe vers un groupe qui n'existe plus, qui suit donc sa route
 jusqu'au bout puis rentre.</p>

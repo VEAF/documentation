@@ -5566,7 +5566,7 @@ Le mode d'emploi est dans <a href="../../pilot/map-controller/#notes">Laisser un
 <h2 id="global-user-configuration">Configuration globale utilisateur<a class="headerlink" href="#global-user-configuration" title="Permanent link">&para;</a></h2>
 <p>Créez <code>~/veafmct.yaml</code> (soit <code>C:\Users\VotreNom\veafmct.yaml</code> sous Windows) pour définir des valeurs par défaut persistantes applicables à <strong>tous</strong> vos projets VEAF sur cette machine :</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># ~/veafmct.yaml</span>
-<span class="nt">lang</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fr</span><span class="w">                 </span><span class="c1"># Langue des outils : &quot;en&quot; (défaut) ou &quot;fr&quot;</span>
+<span class="nt">lang</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fr</span><span class="w">                 </span><span class="c1"># Langue des outils : &quot;en&quot; ou &quot;fr&quot; (sans cette clé : la langue du système)</span>
 <span class="nt">check_updates</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">      </span><span class="c1"># Vérifier les nouvelles versions de veaf-tools au démarrage</span>
 <span class="nt">scripts_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">D:/dev/_VEAF/VEAF-Mission-Creation-Tools</span><span class="w">   </span><span class="c1"># Chemin local du dépôt (pour --dev-mode)</span>
 </code></pre></div>
@@ -5652,7 +5652,7 @@ par injection dans le <code>.miz</code>, et les <code>scripts/*.lua</code> par l
 <li>Écrit le <code>.miz</code> final</li>
 </ol>
 <p>Le build complet exécute ensuite les étapes du pipeline (presets, waypoints, groupes d'aéronefs, météo).
-La plupart ne tournent que si leur fichier de configuration est présent ; les deux étapes d'aéronefs injectent le catalogue livré quand votre fichier est absent ou vide, et les données de spawn sont toujours injectées (voir <a href="#configuring-pipeline">Configurer le pipeline de build</a>) :</p>
+Chaque étape lit son fichier dans <code>src/</code> ; s'il manque, le build y copie d'abord celui du modèle livré, sauf pour une étape coupée dans <code>pipeline:</code>. Les deux étapes d'aéronefs injectent le catalogue livré quand votre fichier est vide, et les données de spawn sont toujours injectées (voir <a href="#configuring-pipeline">Configurer le pipeline de build</a>) :</p>
 <pre class="mermaid"><code>flowchart TD
     subgraph Entrées
         YAML[mission.yaml]
@@ -5814,10 +5814,11 @@ Sans le hook, personne n'a de niveau et tout retombe sur les mots de passe.</p>
 </code></pre></div>
 <p><code>password_hashes</code> remplace les mots de passe livrés, qui sont publics.
 Dès que vous le déclarez, plus aucun mot de passe n'ouvre le palier <code>ADMIN</code> : il vient alors du niveau du pilote dans <code>veaf-pilots.txt</code>.
-<code>.\veaf-tools.exe password-hash</code> calcule le hachage d'un mot de passe.</p>
+<code>.\veaf-tools.exe mission password-hash</code> calcule le hachage d'un mot de passe.</p>
 <hr />
 <h2 id="configuring-pipeline">Configurer le pipeline de build<a class="headerlink" href="#configuring-pipeline" title="Permanent link">&para;</a></h2>
-<p>Au-delà des modules Lua exécutés dans DCS, <code>veaf-tools mission build</code> peut enchaîner des <strong>étapes de pipeline</strong> au moment du build : elles injectent des données dans le <code>.miz</code> (préréglages radio, points de cheminement, groupes d'aéronefs, variantes météo) à partir de fichiers YAML séparés placés dans <code>src/</code>. Les étapes presets, waypoints, warehouses et météo sont <strong>auto-détectées</strong> : elles s'exécutent si leur fichier de config existe.
+<p>Au-delà des modules Lua exécutés dans DCS, <code>veaf-tools mission build</code> peut enchaîner des <strong>étapes de pipeline</strong> au moment du build : elles injectent des données dans le <code>.miz</code> (préréglages radio, points de cheminement, groupes d'aéronefs, variantes météo) à partir de fichiers YAML séparés placés dans <code>src/</code>. Une étape tourne quand son fichier existe, et le build crée ce fichier : s'il manque dans <code>src/</code>, il y copie celui du modèle livré (<code>presets.yaml</code>, <code>waypoints.yaml</code>, <code>warehouses.yaml</code>, <code>versions.yaml</code>…), sauf pour une étape coupée.
+Un fichier du même nom posé à la racine du dossier de mission n'est donc jamais lu : c'est celui de <code>src/</code> qui compte.
 Les deux étapes d'aéronefs (<code>spawnable_aircrafts</code>, <code>dynamic_slot_templates</code>) injectent le catalogue livré, filtré sur l'époque de la mission, quand votre fichier est absent ou vide ; l'étape <code>spawn_data</code> tourne toujours.
 Toutes se pilotent depuis la section <code>pipeline:</code> de <code>mission.yaml</code>, et <code>&lt;étape&gt;: false</code> en coupe une.</p>
 <table>
@@ -5931,8 +5932,8 @@ avec vos coordonnées. Rien n'est ajouté et rien n'est remplacé.</p>
 <span class="w">  </span><span class="nt">waypoints</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">bullseye</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
-<p>Et il ne s'applique qu'aux missions qui injectent déjà des waypoints : une mission <strong>sans</strong>
-<code>src/waypoints.yaml</code> n'est pas touchée, et un groupe auquel aucun plan de vol ne correspond ne reçoit rien
+<p>Et il ne s'applique qu'aux missions qui injectent des waypoints : une mission dont l'étape est coupée
+(<code>waypoints: false</code>) n'est pas touchée, et un groupe auquel aucun plan de vol ne correspond ne reçoit rien
 — le bullseye accompagne un plan, il n'en crée pas.</p>
 <p>Le build vous dit combien il en a ajouté.</p>
 <h2 id="outils-de-conception">Outils de conception<a class="headerlink" href="#outils-de-conception" title="Permanent link">&para;</a></h2>
@@ -5951,188 +5952,234 @@ comme dépréciés — un script ou un message de forum écrit avant ce changeme
 <table>
 <thead>
 <tr>
+<th>Groupe</th>
 <th>Commande</th>
 <th>Ce qu'elle fait</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><code>mission</code></td>
 <td><code>prepare</code></td>
 <td>Initialise/rafraîchit un dossier de mission depuis le scaffold par défaut ; <code>--template minimal\|standard\|full\|custom</code> génère un <code>mission.yaml</code> avec le jeu de modules correspondant (<code>custom</code> = choix interactif) ; <code>--list-templates</code> pour les lister. <code>--theatre &lt;nom&gt;</code> génère aussi une mission vierge synthétique pour cette carte DCS dans <code>src/mission/</code> (sans passer par DCS pour démarrer), et met les aérodromes de cette carte (ceux qui ont un TACAN d'abord) sur la deuxième radio du <code>src/presets.yaml</code> livré, dont le plan est sinon celui du Caucase — un plan déjà modifié est laissé tel quel, et le build avertit de tout canal nommé d'après un aérodrome d'une autre carte ; <code>--list-theatres</code> pour lister les cartes supportées. Le fichier généré inclut le même préambule documenté que <code>convert-v5</code> (guide de syntaxe YAML, <code>global_log_level:</code>, <code>mission:</code>, <code>security:</code>, <code>pipeline:</code>)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>build</code></td>
 <td>Construit la mission depuis <code>src/</code> — injecte les triggers VEAF, produit un <code>.miz</code>. Valide au passage les références de <code>mission.yaml</code> vers le Mission Editor (zones de déclenchement, groupes, unités, aérodromes) et affiche un <strong>récapitulatif bien visible en fin de build</strong> pour les références absentes — <strong>sans bloquer</strong> (le <code>.miz</code> est généré quand même, pour que vous puissiez corriger dans le Mission Editor et itérer). Le <code>zone_name</code> d'une <strong>opération</strong> COMBATZONE n'est pas vérifié (ce n'est qu'un libellé, pas une trigger zone requise)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>validate</code></td>
 <td>Vérifie le dossier de mission <strong>avant</strong> le build — signale les erreurs de config et les risques runtime sans construire (sortie non nulle en cas d'erreur ; <code>--strict</code> échoue aussi sur les avertissements)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>ctld-upgrade</code></td>
 <td>Met <code>ctld-config.yaml</code> au niveau du catalogue CTLD livré avec les outils : ajoute les réglages absents à leur valeur par défaut, sans changer les vôtres ni toucher à vos listes — seule une liste que CTLD a ajoutée après la version de votre fichier, comme celles de la Fat Cow, est écrite (<a href="../build-messages/modules/#validate-ctld-catalogue-gap">détail</a>)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>extract</code></td>
 <td>Extrait un <code>.miz</code> vers un dossier source (à exécuter une fois pour initialiser votre dépôt)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>export</code></td>
 <td>Exporte un <code>.miz</code> en <strong>JSON</strong> (défaut), <strong>YAML</strong> ou <strong>Markdown</strong> (résumé lisible) : <code>export mission.miz out.json --format json</code>. L'analyse est <strong>purement Python</strong> (parser <code>luadata</code>) et <strong>n'exécute jamais de Lua</strong> — alternative sûre à l'interprétation d'un <code>.miz</code> non fiable (risque d'exécution de code). Sans fichier de sortie, écrit sur la sortie standard</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>password-hash</code></td>
 <td>Transforme un mot de passe en hash SHA-1 pour <code>security.password_hashes</code>, en saisie masquée ; seul le hash est affiché (<a href="../../CLI_REFERENCE/#password-hash">référence</a>)</td>
 </tr>
 <tr>
+<td><code>mission</code></td>
 <td><code>combat-log</code></td>
 <td>Après la mission, le récap par pilote de son journal de combat (<code>veaf-combat-log-*.jsonl</code>, module <code>COMBATLOG</code>) : armes tirées, obus, coups au but, destructions (<a href="../../CLI_REFERENCE/#combat-log">référence</a>)</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>inject-presets</code></td>
 <td>Injecte des plans de fréquences radio pour tous les cockpits humains</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>inject-weather</code></td>
 <td>Crée des variantes météo/heure depuis une config YAML</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>inject-aircraft-groups</code></td>
 <td>Injecte des templates de groupes d'aéronefs</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>extract-aircraft-groups</code></td>
 <td>Extrait les groupes d'aéronefs d'une mission</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>pull-aircraft-groups</code></td>
 <td>Liste ce que le catalogue livré a et que votre dossier n'a pas, et recopie les entrées choisies (vos entrées ne sont jamais remplacées)</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>airfield-channels</code></td>
 <td>Liste les aérodromes de la mission avec les fréquences que DCS leur donne, et écrit ceux choisis dans la collection <code>bases</code> du plan radio (<code>--apply</code>)</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>inject-waypoints</code></td>
 <td>Injecte des waypoints (bullseye, points de navigation) pour les groupes humains</td>
 </tr>
 <tr>
+<td><code>content</code></td>
 <td><code>extract-waypoints</code></td>
 <td>Extrait les waypoints d'une mission</td>
 </tr>
 <tr>
+<td><code>convert</code></td>
 <td><code>convert-v5</code></td>
 <td>Migre un dossier mission v5 vers le format v6</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>user-config</code></td>
 <td>Affiche ou modifie la configuration globale utilisateur (<code>~/veafmct.yaml</code>)</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>about</code></td>
 <td>Affiche les informations sur VEAF Mission Creation Tools.</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>ask</code></td>
 <td>Pose une question sur la documentation VEAF (assistant IA). Sans question, démarre une session interactive.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>capture-map</code></td>
 <td>Capture les aérodromes d'un théâtre depuis une mission-pont en cours (via dcs-serve) dans <théâtre>.json ; <code>--parking</code> ajoute les places de parking dans <code>parking/&lt;théâtre&gt;.json</code>.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>clear-ground-check</code></td>
 <td>Vérifie dans DCS, sans les faire apparaître, si les véhicules au sol d'une mission construite sont dans le décor, et compare au catalogue de terrain dégagé.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>forest-check</code></td>
 <td>Liste les véhicules au sol d'une mission construite qui sont dans une forêt, d'après les fichiers de la carte installée avec DCS, sans lancer le jeu.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>scenery-objects</code></td>
 <td>Liste dans DCS les objets de la carte (ponts, bâtiments) autour de points, avec l'identifiant que prend le <a href="../scripts/veafCombatZone/#scenery-targets"><code>scenery_targets</code></a> d'une zone de combat.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>farp-spot</code></td>
 <td>Cherche dans DCS, près d'un point, les places plates et dégagées d'arbres et de bâtiments où poser un FARP — la commande que donne <code>add_farp</code> quand il n'a pas pu vérifier le pad.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>terrain-sweep</code></td>
 <td>Relève dans DCS l'altitude du sol de tout un théâtre, que l'action MCP <code>terrain_elevation</code> lit ensuite sans DCS (altitude d'une cible, plancher d'une route, masquage par le relief).</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>clear-ground-sweep</code></td>
 <td>Sonde, pas à pas, le terrain dégagé autour des aérodromes et des combat zones d'un théâtre : écrit la mission d'arpentage, explique quoi faire dans DCS, balaie, puis écrit le catalogue ; reprend un balayage interrompu.</td>
 </tr>
 <tr>
+<td><code>convert</code></td>
 <td><code>convert-other</code></td>
 <td>Adopte une mission .miz tierce (non-VEAF) sur la chaîne d'outils v6.</td>
 </tr>
 <tr>
+<td><code>campaign</code></td>
 <td><code>campaign-init</code></td>
 <td>Démarre une <a href="../CAMPAIGN/">campagne multi-missions</a> : crée son état à partir de <code>campaign.yaml</code>.</td>
 </tr>
 <tr>
+<td><code>campaign</code></td>
 <td><code>campaign-validate</code></td>
 <td>Vérifie un dossier de campagne : <code>campaign.yaml</code>, et l'état de campagne par rapport à lui.</td>
 </tr>
 <tr>
+<td><code>campaign</code></td>
 <td><code>campaign-next</code></td>
 <td>Crée, ou rafraîchit, le dossier de la mission suivante d'une campagne à partir de son état.</td>
 </tr>
 <tr>
+<td><code>campaign</code></td>
 <td><code>campaign-briefing</code></td>
 <td>Écrit le briefing stratégique de la campagne (PPTX) pour la mission suivante, à partir de la campagne et de <code>briefing.yaml</code>.</td>
 </tr>
 <tr>
+<td><code>campaign</code></td>
 <td><code>campaign-apply</code></td>
 <td>Applique à une campagne le fichier d'état d'une mission jouée, puis joue le tour entre les missions.</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>doctor</code></td>
 <td>Rassemble les versions, chemins et erreurs récentes qu'un rapport de bug exige, et produit un bloc caviardé à coller dans un signalement — voir <a href="../../SUPPORT/">Obtenir de l'aide</a>.</td>
 </tr>
 <tr>
+<td><code>cockpit</code></td>
 <td><code>explore-cockpit</code></td>
 <td>Explorer un cockpit : nommez un contrôle pour le voir, ou bougez-en un pour le faire nommer.</td>
 </tr>
 <tr>
+<td><code>convert</code></td>
 <td><code>generate-config</code></td>
 <td>Génère un modèle mission.yaml documenté pour un dossier de mission.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>inject-bridge</code></td>
 <td>Injecte le dcs-bridge + un trigger de démarrage dans un .miz (mission-pont).</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>ai-setup</code></td>
 <td>Branche les assistants IA du PC (Claude Desktop, Claude Code, Codex, Antigravity, Gemini CLI, OpenCode, Cherry Studio) sur les outils VEAF — voir <a href="../AI_ASSISTANT_INSTALL/">Créer avec une IA</a>.</td>
 </tr>
 <tr>
+<td>—</td>
 <td><code>mcp</code></td>
 <td>Démarre le serveur MCP d'édition de mission assistée par LLM (stdio). Déclaré dans votre assistant IA par <code>ai-setup</code>.</td>
 </tr>
 <tr>
+<td><code>convert</code></td>
 <td><code>migrate-config</code></td>
 <td>Migre un fichier missionConfig.lua au format v6 (mission-script.lua).</td>
 </tr>
 <tr>
+<td><code>cockpit</code></td>
 <td><code>resolve-checklist</code></td>
 <td>Complète les champs techniques d'une checklist guidée écrite en langage courant.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>smoke-test</code></td>
 <td>Vérifie le comportement runtime VEAF dans la mission lancée dans DCS, par le bridge VEAF — voir <a href="../../CLI_REFERENCE/#dcs-bridge">la référence</a>.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>mission-check-prepare</code>, <code>mission-check</code></td>
 <td>Vérifie la mission lancée dans DCS (une copie portant le bridge VEAF) : libellés F10, chaque zone et mission de combat activée puis désactivée, chaque colonne vue en mouvement — voir <a href="../../CLI_REFERENCE/#mission-check">la référence</a>.</td>
 </tr>
 <tr>
+<td><code>dcs</code></td>
 <td><code>recon-prepare</code>, <code>recon-plan</code>, <code>recon-shoot</code>, <code>recon-render</code></td>
 <td>Photos de reconnaissance des objectifs prises dans DCS, marquées au feutre, pour le briefing — voir <a href="../../CLI_REFERENCE/#recon-photos">le déroulé</a>.</td>
 </tr>
 <tr>
+<td><code>cockpit</code></td>
 <td><code>verify-checklist</code></td>
 <td>Vérifie une checklist résolue dans un vrai cockpit (DCS doit tourner ici).</td>
 </tr>
@@ -6169,7 +6216,7 @@ Si vous devez exécuter une seule étape en isolation (ex : injecter la météo 
 <span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">content</span> <span class="n">inject-waypoints</span> <span class="n">ma-mission</span><span class="p">.</span><span class="n">miz</span> <span class="p">-</span><span class="n">-waypoints</span><span class="o">-file</span> <span class="n">src</span><span class="p">/</span><span class="n">waypoints</span><span class="p">.</span><span class="n">yaml</span>
 
 <span class="c"># Créer des variantes météo/heure uniquement</span>
-<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">content</span> <span class="n">inject-weather</span> <span class="n">ma-mission</span><span class="p">.</span><span class="n">miz</span> <span class="p">-</span><span class="n">-config</span><span class="o">-file</span> <span class="n">versions</span><span class="p">.</span><span class="n">yaml</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">content</span> <span class="n">inject-weather</span> <span class="n">ma-mission</span><span class="p">.</span><span class="n">miz</span> <span class="p">-</span><span class="n">-config</span><span class="o">-file</span> <span class="n">src</span><span class="p">/</span><span class="n">versions</span><span class="p">.</span><span class="n">yaml</span>
 </code></pre></div>
 
 </details>

@@ -3315,10 +3315,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#to-measure" class="md-nav__link">
+  <a href="#multi-runway" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is left to measure
+        What DCS returns wrong
       
     </span>
   </a>
@@ -4000,10 +4000,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#to-measure" class="md-nav__link">
+  <a href="#multi-runway" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What is left to measure
+        What DCS returns wrong
       
     </span>
   </a>
@@ -4128,16 +4128,21 @@ They are captured with the frequencies, one map after the other (see <a href="..
 <li><strong>Taxiways</strong>: no scripting function returns them. The install keeps them in <code>Mods/terrains/&lt;Map&gt;/AirfieldsTaxiways/*.rn4</code>, a binary road-network format VMCT does not read.</li>
 <li>Traffic patterns, VFR entry points, regulated areas: DCS does not know them.</li>
 </ul>
-<h3 id="to-measure">What is left to measure<a class="headerlink" href="#to-measure" title="Permanent link">&para;</a></h3>
-<p>The API schema shipped in VMCT says that at a field with several runways, element k of <code>getRunways()</code> carries its own position and course, but the length, width and name of runway ceil(k / 2).
-The capture therefore keeps everything DCS returns, plus the perimeter DCS computes for each runway (<code>Disposition.getRunwayPerimetr</code>).
-The generator guards against it this way:</p>
+<h3 id="multi-runway">What DCS returns wrong<a class="headerlink" href="#multi-runway" title="Permanent link">&para;</a></h3>
+<p>At a field with several runways, <code>Airbase:getRunways()</code> mixes the runways up.
+Each element does have its own course.
+But element k carries the name, length and width of runway ceil(k / 2), and its position sometimes falls on its runway's axis, far from its centre.
+Measured on the captures of ten theatres, among others at Ramat David, Ben Gurion, Cologne and Abu Dhabi (trap <code>getrunways-mixup</code> in <code>veaf_libs/data/known-limitations.yaml</code>).</p>
+<p>The generator corrects it this way:</p>
 <ul>
-<li>a runway name that matches neither direction of the runway is replaced by the number its course gives;</li>
-<li>when the perimeter exists, the length and width are measured on it;</li>
-<li>an ILS is attached to a runway only when its axis and its localizer fall on that runway's axis.</li>
+<li>runway k takes the name of element 2k − 1, else a parallel runway's, else the number its course gives;</li>
+<li>a name that matches neither direction of the runway is replaced by the number its course gives;</li>
+<li>the length is measured between the two runway spawn points (<code>Term_Type</code> 16) DCS puts at each end, on the axis; when the element's position is off, the centre is moved between those two points;</li>
+<li>the width stays the one DCS gives;</li>
+<li>an ILS is attached to a runway only when its axis is within 5° of the runway's and its localizer within 200 m of the centreline.</li>
 </ul>
-<p>The first runway capture must confirm these rules on a field with several runways (Ben Gurion, Nellis, Ramat David).</p>
+<p>The capture also keeps the perimeter DCS computes for each runway (<code>Disposition.getRunwayPerimetr</code>), when the function exists.
+When that perimeter is there, the length and width are measured on it; none of the current captures holds one.</p>
 <h2 id="generate">Producing the website's files<a class="headerlink" href="#generate" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="n">poetry</span> <span class="n">run</span> <span class="n">veaf-build</span> <span class="n">airfield-diagrams</span> <span class="p">-</span><span class="n">-output</span> <span class="n">build</span><span class="p">\</span><span class="n">airfield-diagrams</span>
 </code></pre></div>
@@ -4154,17 +4159,17 @@ With the runways, it starts at the threshold of the runway it serves.</p>
 <span class="w">  </span><span class="nt">&quot;airfields&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">22</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Batumi&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.6096</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.60024</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;elevation&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;runways&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;ends&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;number&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;13&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;number&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;31&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}],</span><span class="w"> </span><span class="nt">&quot;length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2400</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="p">}],</span>
+<span class="w">      </span><span class="nt">&quot;runways&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;ends&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;number&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;13&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.61571</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.59096</span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;number&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;31&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lat&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.60348</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;lon&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">41.60951</span><span class="p">}],</span><span class="w"> </span><span class="nt">&quot;length&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2070</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">60</span><span class="p">}],</span>
 <span class="w">      </span><span class="nt">&quot;parking&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="mf">41.60705</span><span class="p">,</span><span class="w"> </span><span class="mf">41.60932</span><span class="p">,</span><span class="w"> </span><span class="mi">104</span><span class="p">]],</span>
 <span class="w">      </span><span class="nt">&quot;freqs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;uhf&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">260.0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;vhf&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">131.0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;fm&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">40.4</span><span class="p">},</span>
 <span class="w">      </span><span class="nt">&quot;tacan&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;16X&quot;</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">&quot;ils&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;freq&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">110.3</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;callsign&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ILU&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;course&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">131.4</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;runway&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;13&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;threshold&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">41.6136</span><span class="p">,</span><span class="w"> </span><span class="mf">41.5917</span><span class="p">]}]</span>
+<span class="w">      </span><span class="nt">&quot;ils&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">&quot;freq&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">110.3</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;callsign&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ILU&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;course&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">131.4</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;runway&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;13&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;threshold&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">41.61571</span><span class="p">,</span><span class="w"> </span><span class="mf">41.59096</span><span class="p">]}]</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">]</span>
 <span class="p">}</span>
 </code></pre></div>
 <ul>
-<li><code>runways</code> exists only for a theatre whose runways are captured; an empty list means "captured, no runway".</li>
+<li><code>runways</code> exists only for a theatre whose runways are captured (one file per theatre in <code>veaf_build/dcs_data/airbase_dumps/runways/</code>); an empty list means "captured, no runway".</li>
 <li>A parking stand's third number is DCS's <code>Term_Type</code>: 40 helipad, 68 hardened shelter, 72 medium open stand (airplanes only), 100 tight stand for a small fighter, 104 large open stand (reference: <code>veaf_libs/dcs_parking.py</code>). The spawn points on the runway (16) are not stands and are not written.</li>
 <li><code>freqs</code>, <code>tacan</code> and <code>ils</code> are missing when the airfield has none.</li>
 </ul>

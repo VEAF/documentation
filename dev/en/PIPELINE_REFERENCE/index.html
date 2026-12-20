@@ -5057,12 +5057,12 @@
 </tr>
 <tr>
 <td><code>waypoints</code></td>
-<td><code>src/waypoints.yaml</code> or <code>waypoints.yaml</code></td>
+<td><code>src/waypoints.yaml</code></td>
 <td>Injects waypoint templates into human-piloted aircraft groups</td>
 </tr>
 <tr>
 <td><code>warehouses</code></td>
-<td><code>src/warehouses.yaml</code> or <code>warehouses.yaml</code></td>
+<td><code>src/warehouses.yaml</code></td>
 <td>Wires the warehouses for Dynamic Slots</td>
 </tr>
 <tr>
@@ -5072,7 +5072,7 @@
 </tr>
 <tr>
 <td><code>weather</code></td>
-<td><code>src/versions.yaml</code> or <code>versions.yaml</code></td>
+<td><code>src/versions.yaml</code></td>
 <td>Creates multiple mission variants with different weather and time</td>
 </tr>
 </tbody>
@@ -5083,6 +5083,9 @@ The section numbers below follow the reading order, not the build order.</p>
 When its file is missing from the mission folder, the build first copies the shipped file (<code>published/src/defaults/mission-folder/</code>) there, with a warning, and the step runs on that copy.
 To skip a step, set it to <code>false</code> in <code>mission.yaml</code>: its file is then not copied.
 <code>spawn_data</code> also embeds the framework spawn database: <code>src/spawn-groups.yaml</code> only extends it.</p>
+<p>Put your files in <code>src/</code>.
+A <code>waypoints.yaml</code>, <code>warehouses.yaml</code> or <code>versions.yaml</code> at the root of the mission folder is read only when <code>src/</code> has none.
+But the build copies the shipped file into <code>src/</code> as soon as it is missing there, so the root file is ignored.</p>
 <hr />
 <h2 id="controlling-the-pipeline-missionyaml">Controlling the Pipeline (<code>mission.yaml</code>)<a class="headerlink" href="#controlling-the-pipeline-missionyaml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">pipeline</span><span class="p">:</span>
@@ -5147,7 +5150,7 @@ To skip a step, set it to <code>false</code> in <code>mission.yaml</code>: its f
 <td>bool | object</td>
 <td>on</td>
 <td>No</td>
-<td><code>true</code>/unset = runs (<code>src/warehouses.yaml</code> or <code>warehouses.yaml</code>; shipped file copied when missing), <code>false</code> = always skip, object = custom options</td>
+<td><code>true</code>/unset = runs (<code>src/warehouses.yaml</code>; shipped file copied when missing), <code>false</code> = always skip, object = custom options</td>
 </tr>
 <tr>
 <td><code>weather</code></td>
@@ -5394,18 +5397,17 @@ When no frequency of the preset is in the aircraft's range, the group keeps its 
 <span class="w">      </span><span class="nt">MiG-19P</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none</span><span class="w">   </span><span class="c1"># DCS rejects standard frequencies — fix pending</span>
 </code></pre></div>
 <p>Once the presets are corrected, remove the <code>none</code> line to re-enable injection.</p>
-<p>Specs cover 100 player-flyable aircraft and are sourced from <a href="https://github.com/Quaggles/dcs-lua-datamine">dcs-lua-datamine</a>. If an aircraft is not in the database the check is silently skipped.</p>
+<p>Specs cover the player-flyable aircraft of the <a href="../mission-maker/dcs-radio-specs/">reference table</a> and are sourced from <a href="https://github.com/Quaggles/dcs-lua-datamine">dcs-lua-datamine</a>.
+If an aircraft is not in the database the check is silently skipped.</p>
 <blockquote>
 <p><strong>See also</strong>: <a href="../mission-maker/dcs-radio-specs/"><code>doc/mission-maker/dcs-radio-specs.md</code></a> — full reference table of valid frequency ranges and list of critical aircraft.<br />
-To regenerate after a DCS update: <code>poetry run update-radio-specs</code></p>
+To regenerate after a DCS update: <code>poetry run veaf-build update-dcs-data --radio</code></p>
 </blockquote>
 <hr />
 <h2 id="pipeline-step-2-waypoints">Step 2 — Waypoints (<code>waypoints.yaml</code>)<a class="headerlink" href="#pipeline-step-2-waypoints" title="Permanent link">&para;</a></h2>
 <p>Injects waypoint templates into human-piloted aircraft groups. Only groups with at least one Client/Player unit are modified.</p>
 <h3 id="default-file-location_1">Default file location<a class="headerlink" href="#default-file-location_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>&lt;mission-folder&gt;/src/waypoints.yaml
-
-Also accepted: waypoints.yaml  (mission root)
 </code></pre></div>
 <h3 id="schema">Schema<a class="headerlink" href="#schema" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># ── Waypoint definitions ───────────────────────────────────────────────────</span>
@@ -5558,12 +5560,14 @@ mission's <code>warehouses</code>: it enables <code>dynamicSpawn</code> on the s
 fuel / munitions and aircraft stock, and links each offered aircraft type to its
 template group via <code>linkDynTempl</code>.</p>
 <h3 id="default-file-location_2">Default file location<a class="headerlink" href="#default-file-location_2" title="Permanent link">&para;</a></h3>
-<p><code>src/warehouses.yaml</code> (auto-enabled when present; disable with <code>pipeline: { warehouses: false }</code>).</p>
+<p><code>src/warehouses.yaml</code>.
+When it is missing, the build copies the shipped file there; disable the step with <code>pipeline: { warehouses: false }</code>.</p>
 <h3 id="schema_2">Schema<a class="headerlink" href="#schema_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nt">&lt;coalition&gt;</span><span class="p">:</span><span class="w">                 </span><span class="c1"># blue | red | neutral. An undeclared coalition is left untouched.</span>
 <span class="w">  </span><span class="nt">defaults</span><span class="p">:</span><span class="w">                  </span><span class="c1"># applied to every selected airport</span>
 <span class="w">    </span><span class="nt">fuel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unlimited</span><span class="w">          </span><span class="c1"># optional -&gt; unlimitedFuel</span>
 <span class="w">    </span><span class="nt">weapons</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unlimited</span><span class="w">       </span><span class="c1"># optional -&gt; unlimitedMunitions</span>
+<span class="w">    </span><span class="nt">hot_start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">         </span><span class="c1"># optional -&gt; allowHotStart = false (default: true, engines-running starts allowed)</span>
 <span class="w">    </span><span class="nt">aircrafts</span><span class="p">:</span><span class="w">               </span><span class="c1"># aircraft types offered as dynamic slots</span>
 <span class="w">      </span><span class="nt">&lt;DCS type&gt;</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> amount</span><span class="p">:</span><span class="w"> </span><span class="nv">unlimited | &lt;int&gt;</span><span class="p p-Indicator">,</span><span class="nt"> template</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;&lt;group</span><span class="nv"> </span><span class="s">name&gt;&quot;</span><span class="w"> </span><span class="p p-Indicator">}</span>
 <span class="w">  </span><span class="nt">airports</span><span class="p">:</span><span class="w">                  </span><span class="c1"># optional. Absent -&gt; ALL airports of this coalition get `defaults`.</span>
@@ -5701,8 +5705,6 @@ the stock.</p>
 <p>Creates multiple <code>.miz</code> variants from a single base mission, each with a different time and/or weather configuration.</p>
 <h3 id="default-file-location_3">Default file location<a class="headerlink" href="#default-file-location_3" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>&lt;mission-folder&gt;/src/versions.yaml
-
-Also accepted: versions.yaml  (mission root)
 </code></pre></div>
 <h3 id="schema_4">Schema<a class="headerlink" href="#schema_4" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># ── Geographic position for solar calculations (optional) ─────────────────</span>

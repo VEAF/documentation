@@ -4044,7 +4044,8 @@
 <p><strong>Module ID:</strong> <code>AIRBASES</code> | <strong>File:</strong> <code>veafAirbases.lua</code></p>
 <hr />
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>Provides airbase data (position, elevation, runway headings) and their ATC frequencies (<code>getAtcFrequencies</code>).
+<p>Provides airbase data (name, category, runways and their headings) and their ATC frequencies.
+<code>getAtcFrequencies</code> returns the tower frequencies and TACAN DCS gives an airfield; <code>getMissionChannel</code> returns the channel the mission's radio plan (<code>presets.yaml</code>) assigns it.
 This module does not configure DCS's ATC: it reads what DCS and the mission's radio plan say about it.
 Feeds data to <code>veafNamedPoints</code> and the "WEATHER AND ATC" F10 radio menu of <a href="../veafWeather/">veafWeather</a>.</p>
 <hr />
@@ -4053,7 +4054,9 @@ Feeds data to <code>veafNamedPoints</code> and the "WEATHER AND ATC" F10 radio m
 </code></pre></div>
 <hr />
 <h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
-<p>Airbase data (runways and headings) is read automatically from the DCS environment during <code>veafAirbases.initialize()</code>. You can then query an airbase for its runway in service based on wind:</p>
+<p>Airbase data (runways and headings) is read automatically from the DCS environment during <code>veafAirbases.initialize()</code>.
+The lookup functions call <code>initialize()</code> themselves on first use, and so do <code>veafWeather</code>, <code>veafNamedPoints</code> and <code>veafTransportMission</code>: the explicit call only matters for a script that uses none of them.
+You can then query an airbase for its runway in service based on wind:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veafAirbases</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 
 <span class="kd">local</span><span class="w"> </span><span class="nv">airbase</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">veafAirbases</span><span class="p">.</span><span class="nf">getAirbaseByName</span><span class="p">(</span><span class="s2">&quot;Senaki-Kolkhi&quot;</span><span class="p">)</span>
@@ -4067,7 +4070,8 @@ Feeds data to <code>veafNamedPoints</code> and the "WEATHER AND ATC" F10 radio m
 <hr />
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Most DCS airbases are detected automatically at initialization</li>
+<li>Every airbase DCS returns is registered at initialization: airfields, FARPs and carrier ships; only airfields have runways and ATC frequencies</li>
+<li>A runway DCS lists but that is closed is never announced (today: Minakh, in Syria)</li>
 <li>The runway in service is computed from the wind direction (<code>getRunwayInService</code> / <code>getRunwayInServiceString</code>)</li>
 <li>Get an airbase by name (<code>getAirbaseByName</code>) or the nearest to a unit (<code>getNearestAirbase</code>)</li>
 </ul>

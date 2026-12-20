@@ -5590,10 +5590,10 @@ vocabulaire.</p>
   le <code>mission.yaml</code> source (voir plus bas), en plus du pipeline CLI/config habituel.</li>
 </ul>
 <h2 id="lancer-le-serveur-localement">Lancer le serveur localement<a class="headerlink" href="#lancer-le-serveur-localement" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>poetry<span class="w"> </span>install
-poetry<span class="w"> </span>run<span class="w"> </span>veaf-mission-mcp<span class="w">   </span><span class="c1"># en dev</span>
-<span class="c1"># ou, depuis le binaire livré (ce que `veaf-tools ai-setup` déclare dans les clients IA) :</span>
-veaf-tools<span class="w"> </span>mcp
+<div class="highlight"><pre><span></span><code><span class="n">poetry</span> <span class="n">install</span>
+<span class="n">poetry</span> <span class="n">run</span> <span class="n">veaf-mission-mcp</span>   <span class="c"># en dev</span>
+<span class="c"># ou, depuis le binaire livré (ce que `veaf-tools ai-setup` déclare dans les clients IA) :</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mcp</span>
 </code></pre></div>
 <p>Démarre un serveur MCP sur <code>stdio</code> (transport par défaut du SDK <code>mcp</code>). Aucune configuration :
 chaque action reçoit le chemin du <code>.miz</code> à éditer en paramètre. La sous-commande <code>veaf-tools mcp</code>
@@ -6246,8 +6246,9 @@ ou un <code>.miz</code> (transitoire).</p>
 <li><strong>Un AWACS a son datalink allumé.</strong> Avec <code>task: "AWACS"</code>, le premier point reçoit en tête l'action
   <code>EPLRS</code> activée, avec le <code>groupId</code> du groupe, comme l'éditeur de mission le fait pour tout nouvel avion.
   Sans elle, l'AWACS n'envoie aucun contact au datalink des F-16C et F/A-18C (mesuré sur DCS 2.9.33,
-  lot FEAT-AWACS-EPLRS-IN-EDITOR). Les composites qui posent un AWACS (le groupe aéronaval) suivent la
-  même règle. Pour l'éteindre, une action <code>eplrs</code> à <code>value: false</code> avec <code>edit_route</code>.</li>
+  lot FEAT-AWACS-EPLRS-IN-EDITOR).
+  Les composites passent par le même code (<code>insert_air_group_into_content</code>), mais aucun ne pose d'AWACS : le groupe aéronaval n'a qu'un ravitailleur S-3B et un hélicoptère de sauvetage.
+  Pour l'éteindre, une action <code>eplrs</code> à <code>value: false</code> avec <code>edit_route</code>.</li>
 </ul>
 <h3 id="remove_group-lot-fix-mcp-authoring-gaps-ticket-02"><code>remove_group</code> (lot FIX-MCP-AUTHORING-GAPS, ticket 02)<a class="headerlink" href="#remove_group-lot-fix-mcp-authoring-gaps-ticket-02" title="Permanent link">&para;</a></h3>
 <p>Écriture. <strong>Retire un groupe</strong> de la mission — la seule édition au niveau groupe qui manquait au
@@ -6998,8 +6999,8 @@ Le camp ennemi est l'opposé de celui qui porte le plus de slots joueurs (bleu p
 <li>Un éditeur de triggers SI/ALORS générique (conditions/actions DCS arbitraires) — la vague 2
   se limite aux triggers de démarrage chargement-de-script / exécution-Lua.</li>
 <li>Un validateur de schéma par module pour <code>set_mission_module</code> (la vague 4 reste générique).</li>
-<li>Composites CAS (pur runtime, pas d'écriture) et génération end-to-end
-  depuis un prompt (l'objectif NL-MISSION-GEN au-delà de ce lot).</li>
+<li>Composites CAS (pur runtime, pas d'écriture).
+  La génération d'une mission entière depuis un prompt, elle, est venue après ce lot : ce sont les prompts de mission (<code>describe_mission_prompt</code>, <a href="#mcp-prompts">prompts MCP</a>).</li>
 </ul>
 <p>Voir <code>.backlog/archive/FEAT-MCP-MISSION-EDITOR.md</code> pour le détail.</p>
 

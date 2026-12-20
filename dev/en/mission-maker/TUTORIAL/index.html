@@ -4276,12 +4276,12 @@ Paste that block as it is: it is the first thing anyone would ask you for.
 </div>
 <hr />
 <h2 id="step-1-prepare">Step 1 — Create the mission folder<a class="headerlink" href="#step-1-prepare" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">prepare</span> <span class="p">-</span><span class="n">-template</span> <span class="n">standard</span> <span class="p">-</span><span class="n">-theatre</span> <span class="n">Caucasus</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">prepare</span> <span class="p">-</span><span class="n">-template</span> <span class="n">standard</span> <span class="p">-</span><span class="n">-theatre</span> <span class="n">Caucasus</span>
 </code></pre></div>
 <p><strong>What should happen</strong>: twelve files are laid down, plus <code>ctld-config.yaml</code>, and the message ends
 with</p>
 <blockquote>
-<p>Mission folder ready: … Next: place/extract your .miz into src/mission, then <code>veaf-tools validate</code>
+<p>Mission folder ready at: … Next: place/extract your .miz into src/mission, then <code>veaf-tools validate</code>
 and <code>veaf-tools build</code>.</p>
 </blockquote>
 <p><code>--theatre Caucasus</code> lays down a blank Caucasus mission in <code>src/mission</code>: you can build right away,
@@ -4392,7 +4392,7 @@ the file, not inside <code>modules:</code>. Put it back before you deploy on a s
 <a href="../scripts/veafSecurity/">veafSecurity</a></p>
 <hr />
 <h2 id="step-3-validate">Step 3 — Check before building<a class="headerlink" href="#step-3-validate" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">validate</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">validate</span>
 </code></pre></div>
 <p><strong>What should happen</strong>: three warnings, zero errors.</p>
 <blockquote>
@@ -4404,11 +4404,10 @@ Validation: 0 errors, 3 warnings.</p>
 <p>That is expected: the mission is empty. The warnings describe exactly what you are about to add.</p>
 <hr />
 <h2 id="step-4-build">Step 4 — Build<a class="headerlink" href="#step-4-build" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">build</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
 </code></pre></div>
 <p><strong>What should happen</strong>: the build announces the generation of <code>veaf-config.lua</code>, <strong>the list of
-modules it read</strong>, the trigger injection, then the pipeline steps. It ends with "Processing
-complete!".</p>
+modules it read</strong>, the trigger injection, then the pipeline steps. It ends with "Work done!".</p>
 <blockquote>
 <p>Active VEAF modules (24): AIRBASES, CACHE, CARRIER, CASMISSION, COMBATLOG, COMMANDS, CSAR, CTLD, EVENTS, GRASS, GROUNDAI, INTERPRETER, MARKERS, MOVE, NAMEDPOINTS, RADIO, REMOTE, SECURITY, SHORTCUTS, SPAWN, TIME, TRANSPORTMISSION, UNITS, WEATHER</p>
 </blockquote>
@@ -4436,6 +4435,10 @@ was not read. Modules that carry a list show how many entries they hold — you 
 </tbody>
 </table>
 <p>Not a duplicate: the weather step found its configuration file.</p>
+<p>A third file also appears at the root: <code>presets-validation-report.md</code>.
+The build reports it with "Validation report written to … (… issues found)".
+The report lists the channels of the shipped radio plan that some aircraft cannot receive, and that the build removed from their radios.
+For this tutorial, there is nothing to do.</p>
 <p>→ <a href="../concepts/build/">card: the build</a> · <a href="../concepts/weather-variants/">card: weather variants</a></p>
 <div class="admonition warning">
 <p class="admonition-title">Run <code>veaf-tools.exe</code> from the mission folder</p>
@@ -4462,9 +4465,9 @@ open <code>My-First-Flight.miz</code>, at the root of your mission folder, and a
 <li>skill <strong>Client</strong>.</li>
 </ul>
 <p>Save it (same name, same place), then back to the console:</p>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">extract</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
-<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">validate</span>
-<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">build</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">extract</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">validate</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
 </code></pre></div>
 <p><code>extract</code> replaces the blank <code>src/mission</code> with your real mission; <code>build</code> rebuilds it with the VEAF
 scripts. This is the loop you will live in: <strong>editor → <code>extract</code> → <code>build</code></strong>. It is repeatable as
@@ -4570,9 +4573,9 @@ to <code>modules:</code>, at zero spaces it becomes a top-level block nothing re
 shipped block is indented the way it is: the subtraction comes out right.</p>
 </div>
 <p>Then the usual loop:</p>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">extract</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
-<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">validate</span>
-<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">build</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">extract</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">validate</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
 </code></pre></div>
 <p><code>validate</code> will tell you if <code>CZ-Alpha</code> does not exist in the mission — exactly the kind of mistake
 it is there to catch.</p>
@@ -4588,7 +4591,7 @@ it is there to catch.</p>
 an indentation mistake, almost always. If <code>COMBATZONE</code> does not appear at all, the block is not
 inside <code>modules:</code>.</p>
 <p><strong>In game</strong>: the zone is <strong>empty</strong> at start-up, on purpose. Go to
-<strong>F10 "Other" → COMBAT ZONES → Alpha Zone → Activate zone</strong>.</p>
+<strong>F10 "Other" → VEAF → COMBAT ZONES → Alpha Zone → Activate zone</strong>.</p>
 <p><strong>What you should see</strong>: the message "VeafCombatZone Alpha Zone has been activated.", then your
 armour appearing, then the zone report.</p>
 <div class="admonition danger">
@@ -4636,13 +4639,20 @@ Putting it back by hand before every deployment means forgetting it one day; a <
 A profile only holds what changes: here, the one difference between your test version and the server's.
 Without a profile the base configuration applies, and it now has security on.</p>
 <p>To fly and test, build <strong>with</strong> the profile:</p>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">build</span> <span class="p">-</span><span class="n">-profile</span> <span class="n">TEST</span> <span class="n">Mon-Premier-Vol</span><span class="p">.</span><span class="n">miz</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="p">-</span><span class="n">-profile</span> <span class="n">TEST</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
 </code></pre></div>
-<p>That is the new shape of the <strong>editor → <code>extract</code> → <code>build</code></strong> loop: only the <code>build</code> changes.</p>
-<p>For the server, build <strong>without</strong> a profile, into a separate file:</p>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">build</span> <span class="n">Mon-Premier-Vol-serveur</span><span class="p">.</span><span class="n">miz</span>
+<p>The build adds the profile's name to the file name: it writes <code>My-First-Flight_TEST.miz</code>, next to <code>My-First-Flight.miz</code>.
+That is the file you fly from now on, and the one you reopen in the editor.
+The <strong>editor → <code>extract</code> → <code>build</code></strong> loop becomes:</p>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">extract</span> <span class="n">My-First-Flight_TEST</span><span class="p">.</span><span class="n">miz</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">validate</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="p">-</span><span class="n">-profile</span> <span class="n">TEST</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
 </code></pre></div>
-<p>The file to reopen in the editor is still <code>Mon-Premier-Vol.miz</code>. <code>Mon-Premier-Vol-serveur.miz</code> is a product, like the variants in <code>missions/</code>: it goes to the server, you do not edit it.</p>
+<p>For the server, build <strong>without</strong> a profile:</p>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
+</code></pre></div>
+<p><code>My-First-Flight.miz</code> then becomes the server version.
+It is a product, like the variants in <code>missions/</code>: it goes to the server, you no longer edit it.</p>
 <p><strong>How to tell</strong>: the build with a profile says so in its first lines,</p>
 <blockquote>
 <p>Building with profile: TEST</p>
@@ -4650,8 +4660,9 @@ Without a profile the base configuration applies, and it now has security on.</p
 <p>and the build without one prints nothing of the sort.</p>
 <div class="admonition warning">
 <p class="admonition-title">A misspelt profile does not stop the build</p>
-<p><code>--profile TSET</code> prints "Profile 'TSET' not found in mission.yaml — using base config", then builds <strong>without</strong> a profile: security on, and marker commands that no longer do anything offline.
-If <code>-shilka</code> stops working after this step, read the build output before looking anywhere else.
+<p><code>--profile TSET</code> prints "Profile 'TSET' not found in mission.yaml — using base config", then builds <strong>without</strong> a profile into <code>My-First-Flight_TSET.miz</code>: security on, and marker commands that do nothing offline.
+Your <code>My-First-Flight_TEST.miz</code> is not updated.
+If your changes do not show up in game, read the build output before looking anywhere else.
 Case, on the other hand, does not matter: <code>--profile test</code> finds <code>TEST</code>.</p>
 </div>
 <p>On the server, security lets through the pilots listed in the server's <code>veaf-pilots.txt</code> file, according to their level; everybody else has to give a password.
@@ -4674,8 +4685,8 @@ Work done!
 It touches neither <code>mission.yaml</code>, nor <code>src/</code>, nor your <code>.miz</code> files.</p>
 <p><strong>Then rebuild.</strong> The VEAF scripts travel <em>inside</em> the <code>.miz</code>: the build copies them in.
 A mission built before the update therefore keeps the old scripts until you rebuild it:</p>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">build</span> <span class="p">-</span><span class="n">-profile</span> <span class="n">TEST</span> <span class="n">Mon-Premier-Vol</span><span class="p">.</span><span class="n">miz</span>
-<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">build</span> <span class="n">Mon-Premier-Vol-serveur</span><span class="p">.</span><span class="n">miz</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="p">-</span><span class="n">-profile</span> <span class="n">TEST</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="n">My-First-Flight</span><span class="p">.</span><span class="n">miz</span>
 </code></pre></div>
 <p><strong>How to tell</strong>: <code>.\veaf-tools.exe about</code> prints the new version, and the build writes it on its first line.</p>
 <p>To stay on one specific version, for the length of an event for instance: <a href="../GUIDE/#updates">updating</a>.</p>

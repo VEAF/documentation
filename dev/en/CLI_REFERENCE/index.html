@@ -5351,7 +5351,7 @@ below its table.</p>
 <li><strong><code>--lang fr</code> / <code>--lang en</code></strong> is a global option and goes before the command:
   <code>.\veaf-tools.exe --lang en mission build</code>. It changes the language of the messages <em>and</em> of the help.</li>
 <li><strong>A boolean flag declared without an explicit name has an automatic negative form.</strong> <code>--dev-mode</code> is cancelled by <code>--no-dev-mode</code>, <code>--verbose</code> by <code>--no-verbose</code>; the tables below list only the positive spelling.
-  Flags declared with an explicit name, such as <code>--strict</code>, <code>--force</code> or <code>--dry-run</code>, have none: <code>--no-strict</code> is refused.</li>
+  Flags declared with an explicit name, such as <code>--strict</code>, <code>--dry-run</code> or <code>convert v5</code>'s <code>--force</code>, have none: <code>--no-strict</code> is refused (<code>mission prepare</code>'s <code>--force</code> does have its <code>--no-force</code>).</li>
 <li><strong>A command invoked without a required option opens the interactive wizard</strong> instead of failing,
   pre-filled with what you already typed. <code>--tui</code> forces it, and so does a bare invocation.</li>
 </ul>
@@ -5653,7 +5653,7 @@ documentation check refuses an option that does not appear here. That is what <c
 </code></pre></div>
 <p><em>Flat alias: <code>veaf-tools extract</code></em></p>
 <h3 id="combat-log"><code>veaf-tools mission combat-log</code><a class="headerlink" href="#combat-log" title="Permanent link">&para;</a></h3>
-<p>The recap per pilot of the combat log a mission wrote (module <code>COMBATLOG</code>, file <code>veaf-combat-log-&lt;date&gt;-&lt;time&gt;.jsonl</code> in the server's Saved Games folder): weapons fired, gun rounds, hits, kills with their time, ⚠ on friendly fire.
+<p>The recap per pilot of the combat log a mission wrote (module <code>COMBATLOG</code>, file <code>veaf-combat-log-&lt;date&gt;-&lt;time&gt;.jsonl</code> in the server's Saved Games folder, or <code>veaf-combat-log-&lt;mission date&gt;-&lt;n&gt;.jsonl</code> on a server that removes <code>os</code> from the scripts, as the VEAF servers do): weapons fired, gun rounds, hits, kills with their time, ⚠ on friendly fire.
 An unreadable line (a file cut short by a crash) is skipped and counted.</p>
 <table>
 <thead>
@@ -6914,13 +6914,13 @@ No argument, no option.</p>
 <tr>
 <td><code>--players</code></td>
 <td><code>str</code></td>
-<td>—</td>
+<td><em>(none)</em></td>
 <td>How many players are expected tonight: a count (<code>6</code>) or a range (<code>5-7</code>). Sizes the mission's air opposition (<a href="../mission-maker/scripts/veafQraManager/#opposition-level"><code>opposition:</code> block</a>), beating <code>campaign.yaml</code>'s <code>players</code>.</td>
 </tr>
 <tr>
 <td><code>--result</code></td>
 <td><code>str</code></td>
-<td>—</td>
+<td><em>(none)</em></td>
 <td>Chained missions (<code>sectors</code> in <code>campaign.yaml</code>): the <code>persistent.result</code> file the server wrote when the mission was won. It is recorded in <code>campaign-registry.yaml</code>, then the next sector is built (see <a href="../mission-maker/PERSISTENT_CAMPAIGN/#chain">chained missions</a>). A defeat is played again.</td>
 </tr>
 <tr>
@@ -8086,6 +8086,24 @@ Sweep a theatre when it is not published, or to replace a downloaded grid.</p>
 <table>
 <thead>
 <tr>
+<th>Name</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MISSION</code></td>
+<td><code>Path</code></td>
+<td>no</td>
+<td>The built <code>.miz</code> or its mission folder: its wind is checked against the briefing, without DCS, before the in-game checks.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
 <th>Options</th>
 <th>Type</th>
 <th>Default</th>
@@ -8093,12 +8111,6 @@ Sweep a theatre when it is not published, or to replace a downloaded grid.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>MISSION</code></td>
-<td><code>path</code></td>
-<td><em>(none)</em></td>
-<td>The built <code>.miz</code> or its mission folder: its wind is checked against the briefing, without DCS, before the in-game checks.</td>
-</tr>
 <tr>
 <td><code>--only</code></td>
 <td><code>str</code></td>

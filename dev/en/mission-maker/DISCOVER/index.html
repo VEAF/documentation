@@ -4211,9 +4211,10 @@ block chooses which are loaded, and in what order.</p>
 <p>→ <a href="../concepts/custom-scripts/">card: custom scripts</a></p>
 <h3 id="5-what-the-pipeline-injects">5. What the pipeline injects<a class="headerlink" href="#5-what-the-pipeline-injects" title="Permanent link">&para;</a></h3>
 <p>Each file under <code>src/</code> feeds one pipeline step.
-Most steps only run if their file is there.
-Three are exceptions: without <code>spawnables.yaml</code> or <code>dynamic-slot-templates.yaml</code>, the build injects the catalogue shipped with the tools, filtered to the mission's era; and the <code>_spawn</code> data is always injected, <code>spawn-groups.yaml</code> only adding yours to it.
-Each step can be turned off with <code>&lt;step&gt;: false</code> under <code>pipeline:</code> in <code>mission.yaml</code>.</p>
+When a file is missing, the build first copies the shipped one into <code>src/</code>: every step therefore runs, unless you turn it off.
+A step is turned off with <code>&lt;step&gt;: false</code> under <code>pipeline:</code> in <code>mission.yaml</code>.
+The two aircraft steps inject the catalogue shipped with the tools, filtered to the mission's era, when your file is empty.
+The <code>_spawn</code> data is always injected: <code>spawn-groups.yaml</code> only adds yours to it.</p>
 <table>
 <thead>
 <tr>
@@ -4270,7 +4271,7 @@ it are emptied at start-up and put back on activation. But a group is only captu
 starts with the zone's name</strong> — a well-placed but badly named group is ignored.</p>
 <p>→ <a href="../concepts/combat-zones/">card: combat zones</a></p>
 <p><strong>The pipeline fires by itself.</strong> A freshly created folder already contains a <code>versions.yaml</code> with a
-"noon" variant, so your first build produces <em>two</em> files, <code>My-Mission.miz</code> and
+"noon" variant, so your first build produces <em>two</em> <code>.miz</code> files, <code>My-Mission.miz</code> and
 <code>missions/My-Mission_noon.miz</code>. Not a bug — the weather step found its file.</p>
 <p>→ <a href="../concepts/weather-variants/">card: weather variants</a></p>
 <hr />

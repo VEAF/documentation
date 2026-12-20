@@ -4689,8 +4689,8 @@ _spawn group, name [GROUPE_D_HELICOPTERES], task orbit, alt 800
 </tr>
 </tbody>
 </table>
-<p><code>alt</code> est la hauteur au-dessus du sol (pieds, 500 par défaut), <code>speed</code> la vitesse (nœuds, 80 par
-défaut). <code>dest</code> est un point nommé ou des coordonnées, comme pour un convoi. <code>capradius</code> est la portée
+<p><code>alt</code> est la hauteur au-dessus du sol (pieds, 500 par défaut), <code>speed</code> la vitesse (nœuds ; 40 m/s par
+défaut, soit environ 78 nœuds). <code>dest</code> est un point nommé ou des coordonnées, comme pour un convoi. <code>capradius</code> est la portée
 d'engagement d'un hélicoptère armé (mètres, 3 000 par défaut).</p>
 <p><strong>Armé ou non, c'est l'alias qui le dit</strong>, pas le type : DCS range le Mi-8 à la fois parmi les
 hélicoptères d'attaque et de transport.</p>
@@ -4738,10 +4738,10 @@ qu'il n'y a plus rien à engager, elle reprend sa route et repasse en riposte se
 Un avion qui s'éloigne à plus de 40 km de la patrouille n'est pas engagé du tout : elle reste sur sa zone au lieu de le poursuivre.
 Face à plusieurs cibles, chaque avion de la patrouille reçoit la sienne, les plus prioritaires d'abord ; face à une seule, tous vont dessus.</p>
 <p>Pour retirer une patrouille, posez un marqueur <code>_destroy, radius &lt;mètres&gt;</code> sur elle (voir <a href="#destroy">Détruire des unités</a>) ; tout ce qui se trouve dans le cercle disparaît avec elle, au sol comme en vol.</p>
-<p>Une patrouille faite à partir d'un template de groupe dont le premier point de route ne porte aucune
+<p>Une patrouille faite à partir d'un template de groupe dont le premier waypoint ne porte aucune
 consigne vole sans les réglages voulus par l'auteur du template (radar, ECM, règles d'engagement). Le cas
 est signalé dans le journal DCS, avec le nom du template en cause.</p>
-<p>Les tâches d'engagement de ce premier point de route ne sont pas reprises : l'éditeur de mission en ajoute une (<code>EngageTargets</code>, cibles aériennes, sans limite de distance) à tout vol en tâche CAP, et elle laissait la patrouille poursuivre une cible bien au-delà de sa zone.
+<p>Les tâches d'engagement de ce premier waypoint ne sont pas reprises : l'éditeur de mission en ajoute une (<code>EngageTargets</code>, cibles aériennes, sans limite de distance) à tout vol en tâche CAP, et elle laissait la patrouille poursuivre une cible bien au-delà de sa zone.
 La patrouille n'engage que ce que le watchdog lui désigne.</p>
 <h3 id="awacs">Faire apparaître un AWACS<a class="headerlink" href="#awacs" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn awacs, type E-3A, alt 30000, hdg 90, dist 30, freq 251, escort f15-fox3
@@ -4777,7 +4777,7 @@ Un avion ennemi n'est jamais escorté, et un hélicoptère ne peut pas l'être.
 <code>name</code> cherche un template <code>veafSpawn-</code> du camp, comme pour <code>-cap</code> ; sans <code>name</code>, n'importe quel template convient.</p>
 <p>L'escorte apparaît à 3 km derrière l'avion escorté, à son altitude.
 Elle reçoit la tâche DCS <code>Escort</code> : elle le suit, et engage les aéronefs ennemis jusqu'à 60 km de lui.
-Ses règles d'engagement sont mises à « tir sur les cibles désignées » après les réglages du template, pour qu'un template prévu pour tenir son feu ne donne pas une escorte qui ne défend rien.</p>
+Ses règles d'engagement sont mises à « tir sur les cibles désignées » (<code>OPEN_FIRE</code>) après les réglages du template, pour qu'un template prévu pour tenir son feu ne donne pas une escorte qui ne défend rien.</p>
 <p><strong>Pour escorter son propre avion, le menu F10 suffit</strong> : <em>F10 → Autres → VEAF → APPARITION → +Escorte-moi (fox3)</em> ou <em>(fox2)</em> (le <code>+</code> marque une commande protégée).
 La commande demande le même niveau que <code>-escort</code> (pilote connu).
 Un refus dit pourquoi : aucun template d'escorte pour votre camp, ou une escorte qui n'a pas pu apparaître ; le journal DCS le note aussi.
@@ -4820,7 +4820,7 @@ Une mission peut changer les entrées proposées en remplaçant <code>veafSpawn.
 <li><strong>Une étape part de l'endroit où le convoi se trouve</strong>, pas de son point d'apparition — il a roulé entre-temps.</li>
 </ul>
 <h4 id="convoy-radio-commands">Les quatre commandes radio<a class="headerlink" href="#convoy-radio-commands" title="Permanent link">&para;</a></h4>
-<p>Le menu F10 propose quatre commandes, qui font quatre choses différentes. Les deux freins en particulier ne sont pas interchangeables :</p>
+<p>Quatre commandes du menu <em>F10 → Autres → VEAF → APPARITION</em> pilotent le convoi le plus proche de vous, et font quatre choses différentes. Les deux freins en particulier ne sont pas interchangeables :</p>
 <table>
 <thead>
 <tr>
@@ -4831,22 +4831,22 @@ Une mission peut changer les entrées proposées en remplaçant <code>veafSpawn.
 </thead>
 <tbody>
 <tr>
-<td><strong>Envoyer au point suivant</strong></td>
+<td><strong>Envoyer le convoi le plus proche au point suivant</strong></td>
 <td>passe à l'étape suivante immédiatement, sans attendre l'arrivée</td>
 <td>pour accélérer une mission qui traîne</td>
 </tr>
 <tr>
-<td><strong>Faire attendre les ordres (au point suivant)</strong></td>
+<td><strong>Faire attendre les ordres au convoi le plus proche (au point suivant)</strong></td>
 <td>laisse le convoi <strong>terminer son étape</strong>, puis il se gare au point d'arrivée et attend</td>
 <td>pour cadencer une mission : le convoi s'arrête à un endroit choisi</td>
 </tr>
 <tr>
-<td><strong>Arrêter sur place</strong></td>
+<td><strong>Arrêter le convoi le plus proche sur place</strong></td>
 <td>le convoi s'immobilise <strong>là où il est</strong>, au milieu de la route s'il le faut</td>
 <td>pour rattraper une mission qui part de travers</td>
 </tr>
 <tr>
-<td><strong>Faire repartir (après un arrêt)</strong></td>
+<td><strong>Faire repartir le convoi le plus proche (après un arrêt)</strong></td>
 <td>reprend l'étape en cours, là où elle avait été interrompue</td>
 <td>après un arrêt sur place</td>
 </tr>
@@ -4863,7 +4863,7 @@ _spawn smoke, color green, shells 5
 <div class="highlight"><pre><span></span><code>_spawn flare
 _spawn flare, power 500, shells 5, heading 90, distance 2
 </code></pre></div>
-<p>Commande ouverte à tous. Chaque salve tire 5 à 10 fusées dans le rayon <code>radius</code>, à <code>alt</code> mètres au-dessus du sol (défaut 1000), et une salve part environ toutes les 45 secondes.</p>
+<p>Commande ouverte à tous. Chaque salve tire 5 à 10 fusées dans le rayon <code>radius</code> (50 m par défaut), à <code>alt</code> mètres au-dessus du sol (défaut 1000), et une salve part environ toutes les 45 secondes.</p>
 <ul>
 <li><code>power</code> — puissance de chaque fusée, en milliers (défaut <code>100</code>, soit 100 000 pour DCS) ; restez entre <code>100</code> et <code>1000</code></li>
 <li><code>shells</code> — nombre de salves</li>

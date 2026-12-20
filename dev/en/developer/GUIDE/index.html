@@ -5806,8 +5806,10 @@ Luacheck is enforced by the <code>Luacheck</code> CI job.</p>
 </tbody>
 </table>
 <p>The <code>Release</code> workflow is not a PR check: it is triggered by pushing a <code>published-v*</code> tag, and builds and publishes to GitHub.</p>
-<p>All CI jobs must be green before a PR can be merged. Exception: <code>dcs-mock-coverage</code> is
-<code>continue-on-error</code> — informative, it does not block the merge.</p>
+<p>All CI jobs must be green before a PR can be merged.
+Three more checks run on the pull requests that touch their files, without being required by the branch protection: <code>dcs-data-consistency</code> (workflow <code>DCS Data Consistency</code>), <code>Goldens match the Python reference</code> (<code>Go CI</code>) and <code>Worker unit tests</code> (<code>Chatbot Worker</code>).
+GitHub does not block on them: a red one is still fixed before merging.
+The one exception: <code>dcs-mock-coverage</code> is <code>continue-on-error</code>, informative, it does not block the merge.</p>
 <p>On <code>develop</code> these checks are <strong>required</strong> by a branch protection rule: that is what makes
 auto-merge possible, since it then really waits for green. A required check whose workflow never
 starts stays "Expected" for ever and blocks the PR. That is why <code>Python Quality</code>, <code>Docs Check</code> and

@@ -2772,7 +2772,7 @@
   <a href="#waypoint-follows-group" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Le premier point de passage suit le groupe
+        Le premier waypoint suit le groupe
       
     </span>
   </a>
@@ -2882,6 +2882,17 @@
     <span class="md-ellipsis">
       
         Constantes du module
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spawn-radius-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rayon de dispersion : les trois niveaux
       
     </span>
   </a>
@@ -4635,7 +4646,7 @@
   <a href="#waypoint-follows-group" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Le premier point de passage suit le groupe
+        Le premier waypoint suit le groupe
       
     </span>
   </a>
@@ -4745,6 +4756,17 @@
     <span class="md-ellipsis">
       
         Constantes du module
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spawn-radius-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rayon de dispersion : les trois niveaux
       
     </span>
   </a>
@@ -4991,14 +5013,14 @@ Chaque zone est créée puis enregistrée avec <code>veafCombatZone.AddZone(zone
 <tr>
 <td><code>combat_zone_menu_name</code></td>
 <td>string</td>
-<td><em>(défaut)</em></td>
-<td>Libellé du sous-menu des opérations de zone</td>
+<td>—</td>
+<td>Renseigné, les zones se rangent dans un sous-menu de ce nom ; absent, elles sont directement sous le menu de premier niveau</td>
 </tr>
 <tr>
 <td><code>operation_menu_name</code></td>
 <td>string</td>
-<td><em>(défaut)</em></td>
-<td>Libellé du sous-menu des opérations</td>
+<td>—</td>
+<td>Renseigné, les opérations se rangent dans un sous-menu de ce nom ; absent, elles sont directement sous le menu de premier niveau</td>
 </tr>
 </tbody>
 </table>
@@ -5524,7 +5546,7 @@ sera donc détruit au démarrage de la mission avec les autres.</p>
 </tr>
 <tr>
 <td><code>#command="cmd"</code></td>
-<td><code>#command="-spawn sa-11"</code></td>
+<td><code>#command="-sa11"</code></td>
 <td>Exécute une commande VEAF au lieu de faire apparaître ce groupe ; l'unité sert de déclencheur et est détruite</td>
 </tr>
 <tr>
@@ -5563,9 +5585,9 @@ sera donc détruit au démarrage de la mission avec les autres.</p>
 <p class="admonition-title">Ce comportement change les missions existantes</p>
 <p>De mars 2023 à la 6.15.14, le défaut de 50 m était <strong>inatteignable</strong> : la constante existait, le code censé l'appliquer ne s'exécutait jamais, et tous les groupes d'une zone de combat apparaissaient exactement sur leur position enregistrée. Une mission construite pendant ces trois ans verra donc ses groupes bouger d'une cinquantaine de mètres. Si un placement était volontairement précis, écrivez <code>#spawnradius=0</code>.</p>
 </div>
-<h4 id="waypoint-follows-group">Le premier point de passage suit le groupe<a class="headerlink" href="#waypoint-follows-group" title="Permanent link">&para;</a></h4>
-<p>Un groupe dispersé n'apparaît plus sur son premier point de passage, et c'est de là que le groupe part. Le premier point est donc <strong>déplacé avec lui</strong>, de la même distance et dans la même direction.</p>
-<p><strong>Le reste du tracé ne bouge pas.</strong> Vous avez posé vos points de passage sur des routes, des ponts, des cols ; les décaler de cinquante mètres au hasard les mettrait à côté, et le tracé serait différent à chaque activation. Un groupe part donc de l'endroit où il apparaît et rejoint la route que vous avez dessinée.</p>
+<h4 id="waypoint-follows-group">Le premier waypoint suit le groupe<a class="headerlink" href="#waypoint-follows-group" title="Permanent link">&para;</a></h4>
+<p>Un groupe dispersé n'apparaît plus sur son premier waypoint, et c'est de là que le groupe part. Le premier waypoint est donc <strong>déplacé avec lui</strong>, de la même distance et dans la même direction.</p>
+<p><strong>Le reste du tracé ne bouge pas.</strong> Vous avez posé vos waypoints sur des routes, des ponts, des cols ; les décaler de cinquante mètres au hasard les mettrait à côté, et le tracé serait différent à chaque activation. Un groupe part donc de l'endroit où il apparaît et rejoint la route que vous avez dessinée.</p>
 <p>Avant la 6.15.20, le premier point restait à la position d'éditeur : un convoi dispersé revenait d'abord le chercher, en parcourant un tronçon que personne n'avait dessinée. Visible surtout depuis la 6.15.15, qui a rendu la dispersion de 50 m effective.</p>
 <h4 id="group-straddling-the-edge">Un groupe à cheval sur le bord de la zone<a class="headerlink" href="#group-straddling-the-edge" title="Permanent link">&para;</a></h4>
 <p>Un groupe est pris en charge par la zone dès qu'<strong>une seule</strong> de ses unités se trouve dans le cercle : il est alors détruit et recréé en entier, les unités restées dehors comprises. C'est voulu, et ça évite d'avoir à cadrer une zone au mètre près autour d'un convoi.</p>
@@ -5613,7 +5635,7 @@ sera donc détruit au démarrage de la mission avec les autres.</p>
 </thead>
 <tbody>
 <tr>
-<td>a une route à parcourir (plus d'un point de passage)</td>
+<td>a une route à parcourir (plus d'un waypoint)</td>
 <td><strong>AUTO</strong></td>
 <td>pour qu'il parte : en ROUGE il ne bougerait jamais</td>
 </tr>
@@ -5633,7 +5655,7 @@ CZ-Alpha-SA6-AMBUSH #alarm=0      ← discrète volontairement
 Une valeur illisible (<code>#alarm=x</code>) est signalée dans le log et ignorée : le groupe garde l'état par défaut de sa nature (AUTO pour un groupe mobile, ROUGE pour un statique).</p>
 <div class="admonition note">
 <p class="admonition-title">Uniquement pour les groupes de mission</p>
-<p>Le tag s'applique aux groupes que la zone fait apparaître elle-même. Sur une unité <code>#command=</code>, passez l'état d'alerte dans la commande (<code>-spawn ..., alarm 2</code>), l'apparition étant gérée par l'interpréteur de marqueurs VEAF.</p>
+<p>Le tag s'applique aux groupes que la zone fait apparaître elle-même. Sur une unité <code>#command=</code>, passez l'état d'alerte dans la commande (<code>_spawn group, name sa6, alarm 2</code>), l'apparition étant gérée par l'interpréteur de marqueurs VEAF.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Historique du comportement</p>
@@ -5669,14 +5691,16 @@ CZ-Alpha-MANPAD-4 #spawnchance=50
 <p>Chaque position a 50 % de chances d'apparaître, indépendamment des autres — statistiquement, environ deux seront actives à chaque déclenchement de la zone. « Environ » est le mot juste : il arrivera qu'aucune n'apparaisse, et qu'elles apparaissent toutes les quatre. Si vous voulez <strong>exactement deux</strong> à chaque fois, c'est <code>#spawncount</code> qu'il faut, comme ci-dessus.</p>
 <h3 id="command"><code>#command</code> — apparition via la syntaxe de marqueur VEAF<a class="headerlink" href="#command" title="Permanent link">&para;</a></h3>
 <p>Le tag <code>#command</code> transforme une unité en déclencheur à usage unique. À l'activation de la zone, VEAF exécute la commande à la position de l'unité et détruit l'unité. C'est l'équivalent du dépôt d'un marqueur de carte à cet endroit.</p>
-<div class="highlight"><pre><span></span><code>CZ-Alpha-SPAWN-SA11 #command=&quot;-spawn sa-11, side red&quot;
-CZ-Alpha-CONVOY-TRIGGER #command=&quot;-convoy from ZONE-DEPOT to ZONE-FRONT&quot;
+<div class="highlight"><pre><span></span><code>CZ-Alpha-SPAWN-SA11 #command=&quot;-sa11&quot;
+CZ-Alpha-CONVOY-TRIGGER #command=&quot;-convoy, dest FRONT&quot;
 </code></pre></div>
-<p>Cela permet de monter des apparitions complexes (batterie SA-11, convois avec routes IA) sans aucun code Lua.</p>
+<p>Cela permet de monter des apparitions complexes (batterie SA-11, convois avec routes IA) sans aucun code Lua.
+<code>-convoy</code> exige <code>dest</code> : le nom d'un <a href="../veafNamedPoints/">point nommé</a> vers lequel le convoi roule (ici <code>FRONT</code>).
+La liste des alias est dans la <a href="../../../ALIASES/">référence des alias</a>.</p>
 <p>L'unité déclencheur est un membre de la zone comme un autre : son nom doit donc lui aussi
 <a href="#zone-membership">commencer par le nom de la zone</a>. Une unité nommée <code>SPAWN-SA11</code> posée dans
 <code>CZ-Alpha</code> n'est jamais lue, et sa commande n'est jamais exécutée.</p>
-<p><strong>Les commandes retardées sont rattachées à leur zone.</strong> Une commande peut porter un délai, de trois façons — <code>-samsr!30</code> (délai d'alias), l'option <code>delay</code> d'un <code>-spawn</code>, ou une répétition. Dans ces cas, la commande rend la main <strong>avant</strong> d'avoir fait apparaître quoi que ce soit. Ce qui apparaît ensuite appartient bien à la zone : désactiver la zone détruit ces groupes comme les autres.</p>
+<p><strong>Les commandes retardées sont rattachées à leur zone.</strong> Une commande peut porter un délai, de trois façons — <code>-samsr!30</code> (délai d'alias), l'option <code>delay</code> d'un <code>_spawn</code>, ou une répétition. Dans ces cas, la commande rend la main <strong>avant</strong> d'avoir fait apparaître quoi que ce soit. Ce qui apparaît ensuite appartient bien à la zone : désactiver la zone détruit ces groupes comme les autres.</p>
 <p>Avant la 6.15.9, ce n'était pas le cas : la zone lisait la liste de ce qu'elle avait créé trop tôt, donc un groupe retardé n'était enregistré nulle part et <strong>survivait à la désactivation de sa zone</strong>.</p>
 <blockquote>
 <p>Si la zone est désactivée pendant que le délai court, le groupe qui apparaît ensuite est détruit immédiatement — rien ne pouvant annuler une apparition déjà planifiée, c'est le résultat que la désactivation aurait produit.</p>
@@ -5768,13 +5792,9 @@ restent dans les deux cas.</p>
 <td><code>0</code></td>
 <td>Idem pour les objets statiques (m)</td>
 </tr>
-<tr>
-<td id="spawn-radius-levels">## Rayon de dispersion : les trois niveaux</td>
-<td></td>
-<td></td>
-</tr>
 </tbody>
 </table>
+<h2 id="spawn-radius-levels">Rayon de dispersion : les trois niveaux<a class="headerlink" href="#spawn-radius-levels" title="Permanent link">&para;</a></h2>
 <p>À l'activation d'une zone, un groupe qui ne dit rien est dispersé autour de sa position. C'est
 souhaitable pour un convoi, mais pas pour une batterie posée dans les emplacements bétonnés que la
 carte fournit : quelques dizaines de mètres suffisent à poser un lanceur sur le merlon plutôt
@@ -5819,8 +5839,6 @@ aujourd'hui immobiles.</p>
 <span class="w">      </span><span class="nt">default_spawn_radius</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span><span class="w">         </span><span class="c1"># ici, tout est placé au mètre : ne rien bouger</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">zone_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CMBT_TIYAS</span><span class="w">           </span><span class="c1"># celle-ci garde les 50 m</span>
 </code></pre></div>
-<hr />
-<hr />
 <hr />
 <h2 id="définir-une-zone">Définir une zone<a class="headerlink" href="#définir-une-zone" title="Permanent link">&para;</a></h2>
 <p>Dans le cas le plus courant, les éléments sont créés automatiquement, à l'initialisation de la zone, à partir des groupes placés dans la trigger zone DCS (<a href="#zone-membership">la règle du préfixe</a>) :</p>

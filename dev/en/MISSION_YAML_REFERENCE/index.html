@@ -3939,7 +3939,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#modulesradiouser_menus--f10-radio-menus-in-yaml" class="md-nav__link">
+  <a href="#radio-user-menus" class="md-nav__link">
     <span class="md-ellipsis">
       
         modules.RADIO.user_menus — F10 radio menus in YAML
@@ -3961,7 +3961,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#modulesqra-cap_missions-combat_missions" class="md-nav__link">
+  <a href="#qra-and-combat-missions" class="md-nav__link">
     <span class="md-ellipsis">
       
         modules.QRA, cap_missions:, combat_missions:
@@ -4658,7 +4658,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#modulesradiouser_menus--f10-radio-menus-in-yaml" class="md-nav__link">
+  <a href="#radio-user-menus" class="md-nav__link">
     <span class="md-ellipsis">
       
         modules.RADIO.user_menus — F10 radio menus in YAML
@@ -4680,7 +4680,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#modulesqra-cap_missions-combat_missions" class="md-nav__link">
+  <a href="#qra-and-combat-missions" class="md-nav__link">
     <span class="md-ellipsis">
       
         modules.QRA, cap_missions:, combat_missions:
@@ -5538,7 +5538,7 @@ password silently never works.</p>
 <td>string</td>
 <td>—</td>
 <td>—</td>
-<td>The full Lua target, <code>veafXxx.Field</code>. A key that does not start with <code>veaf</code> is <strong>refused at generation time</strong>: this section is a migration path for VEAF settings, not a hatch for writing anywhere in the runtime</td>
+<td>The full Lua target, <code>veafXxx.Field</code>. A key that does not start with <code>veaf</code> is <strong>refused at generation time</strong>: this section is a migration path for VEAF settings, not a way to write anywhere in the runtime</td>
 </tr>
 <tr>
 <td><em>(value)</em></td>
@@ -5939,6 +5939,8 @@ generated <code>mission-script.lua</code>, under "Settings NOT migrated".</p>
 </table>
 <blockquote>
 <p>An unknown identifier in <code>modules:</code> is a <strong>blocking error</strong>: the build stops with a message naming the offending key.</p>
+<p>Two retired identifiers are the exception: <code>AIEN</code> (retired in 6.44.0) and <code>HERCULES</code> (retired in 6.18.0).
+A line that still carries one does not stop the build: <code>validate</code> and the build ignore it with a warning, and you can delete it.</p>
 <p><strong><code>MIST</code> — opt-in, and injected only when something needs it.</strong> MiST used to be injected into every
 mission, because the VEAF scripts called it everywhere. They no longer call it at all, so it is now
 <strong>off by default</strong> and the 336 KB it weighs stay out of your <code>.miz</code>. Before packaging, the build
@@ -6108,7 +6110,7 @@ another script). A bare <code>MIST:</code> line inherited from an older <code>mi
 </table>
 <p>Keys specific to a module are described on its page. Two examples often looked for here: <code>WEATHER.welcomeBrief</code> turns off the welcome message on taking a slot (<a href="../mission-maker/scripts/veafWeather/#welcome-brief">Welcome brief on taking a slot</a>); a combat zone's <code>radio_menu_coalition</code> chooses which side is offered its F10 menu (<a href="../mission-maker/scripts/veafCombatZone/#f10-menu-audience">Who is offered the F10 menu?</a>).</p>
 <hr />
-<h3 id="modulesradiouser_menus--f10-radio-menus-in-yaml"><code>modules.RADIO.user_menus</code> — F10 radio menus in YAML<a class="headerlink" href="#modulesradiouser_menus--f10-radio-menus-in-yaml" title="Permanent link">&para;</a></h3>
+<h3 id="radio-user-menus"><code>modules.RADIO.user_menus</code> — F10 radio menus in YAML<a class="headerlink" href="#radio-user-menus" title="Permanent link">&para;</a></h3>
 <p>Since ADR 0011, a mission maker can declare a custom F10 radio menu (in particular for the Mission Master) <strong>entirely in YAML</strong>, with no Lua, under <code>modules.RADIO.user_menus</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">modules</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">RADIO</span><span class="p">:</span>
@@ -6147,7 +6149,7 @@ another script). A bare <code>MIST:</code> line inherited from an older <code>mi
 </tbody>
 </table>
 <hr />
-<h3 id="modulesqra-cap_missions-combat_missions"><code>modules.QRA</code>, <code>cap_missions:</code>, <code>combat_missions:</code><a class="headerlink" href="#modulesqra-cap_missions-combat_missions" title="Permanent link">&para;</a></h3>
+<h3 id="qra-and-combat-missions"><code>modules.QRA</code>, <code>cap_missions:</code>, <code>combat_missions:</code><a class="headerlink" href="#qra-and-combat-missions" title="Permanent link">&para;</a></h3>
 <p>QRA definitions live under <code>modules.QRA</code> (<code>silence_all</code> + <code>definitions:</code>). The <code>cap_missions:</code> / <code>combat_missions:</code> sections remain top-level; they belong to the <code>COMBATMISSION</code> module. All require the corresponding modules enabled under <code>modules:</code>.</p>
 <p>See the respective module pages for full schema:
 - <a href="../mission-maker/scripts/veafQraManager/#configuration-missionyaml"><code>modules.QRA</code></a> — Quick Reaction Alert definitions
@@ -6286,7 +6288,9 @@ adopted mission reproduces the upstream staging without you having to notice it.
 <span class="w">    </span><span class="nt">kneeboards</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">   </span><span class="c1"># default true — when false, no kneeboard PNG (KNEEBOARD/&lt;type&gt;/IMAGES/presets[-&lt;coalition&gt;].png) is generated</span>
 </code></pre></div>
 <p>The <code>dynamic_slot_templates</code> step's shipped catalogue injects only the templates of the sides holding at least one base that offers dynamic slots (a base whose warehouse says <code>dynamicSpawn</code>, or a side <code>warehouses.yaml</code> declares): the others would serve nobody.
-Your own file is injected as written; when the source warehouses cannot be read, nothing is left out. A side that captures a base in game needs its templates from the start:</p>
+When the build cannot read the mission's warehouses, it leaves nothing out.
+Your own file is injected as written.
+A side that captures a base in game needs its templates from the start:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">pipeline</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">dynamic_slot_templates</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">all_sides</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">     </span><span class="c1"># default false — keeps both sides&#39; templates</span>
@@ -6581,15 +6585,15 @@ exactly one of them.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="#modulesqra-cap_missions-combat_missions"><code>modules.QRA</code></a></td>
+<td><a href="#qra-and-combat-missions"><code>modules.QRA</code></a></td>
 <td>QRA definitions</td>
 </tr>
 <tr>
-<td><a href="#modulesqra-cap_missions-combat_missions"><code>cap_missions:</code></a></td>
+<td><a href="#qra-and-combat-missions"><code>cap_missions:</code></a></td>
 <td>CAP mission definitions</td>
 </tr>
 <tr>
-<td><a href="#modulesqra-cap_missions-combat_missions"><code>combat_missions:</code></a></td>
+<td><a href="#qra-and-combat-missions"><code>combat_missions:</code></a></td>
 <td>Combat mission definitions</td>
 </tr>
 <tr>
@@ -6655,7 +6659,7 @@ exactly one of them.</p>
 <td><a href="../mission-maker/scripts/veafRadio/">veafRadio</a></td>
 </tr>
 <tr>
-<td><a href="#modulesradiouser_menus--f10-radio-menus-in-yaml"><code>modules.RADIO.user_menus</code></a></td>
+<td><a href="#radio-user-menus"><code>modules.RADIO.user_menus</code></a></td>
 <td>F10 radio menus declared in YAML</td>
 </tr>
 <tr>

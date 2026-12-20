@@ -5057,12 +5057,12 @@
 </tr>
 <tr>
 <td><code>waypoints</code></td>
-<td><code>src/waypoints.yaml</code> ou <code>waypoints.yaml</code></td>
+<td><code>src/waypoints.yaml</code></td>
 <td>Injecte des templates de waypoints dans les groupes d'avions pilotés par des humains</td>
 </tr>
 <tr>
 <td><code>warehouses</code></td>
-<td><code>src/warehouses.yaml</code> ou <code>warehouses.yaml</code></td>
+<td><code>src/warehouses.yaml</code></td>
 <td>Configure les warehouses pour les slots dynamiques (Dynamic Slots)</td>
 </tr>
 <tr>
@@ -5072,7 +5072,7 @@
 </tr>
 <tr>
 <td><code>weather</code></td>
-<td><code>src/versions.yaml</code> ou <code>versions.yaml</code></td>
+<td><code>src/versions.yaml</code></td>
 <td>Crée plusieurs variantes de mission avec différentes météos et heures</td>
 </tr>
 </tbody>
@@ -5083,6 +5083,9 @@ Les numéros des sections plus bas suivent l'ordre de lecture, pas celui du buil
 Si son fichier manque dans le dossier de mission, le build y copie d'abord le fichier livré (<code>published/src/defaults/mission-folder/</code>), avec un avertissement, puis l'étape tourne sur cette copie.
 Pour ne pas exécuter une étape, mettez-la à <code>false</code> dans <code>mission.yaml</code> : son fichier n'est alors pas copié.
 <code>spawn_data</code> embarque en plus la base de spawn du framework : le fichier <code>src/spawn-groups.yaml</code> ne sert qu'à l'étendre.</p>
+<p>Mettez vos fichiers dans <code>src/</code>.
+Un <code>waypoints.yaml</code>, <code>warehouses.yaml</code> ou <code>versions.yaml</code> posé à la racine du dossier mission n'est lu que si <code>src/</code> n'en a pas.
+Or le build copie le fichier livré dans <code>src/</code> dès qu'il y manque : le fichier de la racine est donc ignoré.</p>
 <hr />
 <h2 id="contrôle-du-pipeline-missionyaml">Contrôle du pipeline (<code>mission.yaml</code>)<a class="headerlink" href="#contrôle-du-pipeline-missionyaml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">pipeline</span><span class="p">:</span>
@@ -5147,7 +5150,7 @@ Pour ne pas exécuter une étape, mettez-la à <code>false</code> dans <code>mis
 <td>bool | objet</td>
 <td>actif</td>
 <td>Non</td>
-<td><code>true</code>/non défini = exécutée (<code>src/warehouses.yaml</code> ou <code>warehouses.yaml</code> ; fichier livré copié s'il manque), <code>false</code> = toujours ignorer, objet = options personnalisées</td>
+<td><code>true</code>/non défini = exécutée (<code>src/warehouses.yaml</code> ; fichier livré copié s'il manque), <code>false</code> = toujours ignorer, objet = options personnalisées</td>
 </tr>
 <tr>
 <td><code>weather</code></td>
@@ -5395,18 +5398,17 @@ Si aucune fréquence du préréglage n'est dans la plage de l'appareil, le group
 <span class="w">      </span><span class="nt">MiG-19P</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none</span><span class="w">   </span><span class="c1"># DCS rejetera les fréquences standard — à corriger</span>
 </code></pre></div>
 <p>Une fois les presets corrigés, supprimez la ligne <code>none</code> pour réactiver l'injection.</p>
-<p>Les specs couvrent 100 aéronefs pilotables et sont issues de <a href="https://github.com/Quaggles/dcs-lua-datamine">dcs-lua-datamine</a>. Si un aéronef n'est pas dans la base, la vérification est silencieusement ignorée.</p>
+<p>Les specs couvrent les aéronefs pilotables de la <a href="../mission-maker/dcs-radio-specs/">table de référence</a> et sont issues de <a href="https://github.com/Quaggles/dcs-lua-datamine">dcs-lua-datamine</a>.
+Si un aéronef n'est pas dans la base, la vérification est ignorée sans message.</p>
 <blockquote>
 <p><strong>Voir aussi</strong> : <a href="../mission-maker/dcs-radio-specs/"><code>doc/mission-maker/dcs-radio-specs.md</code></a> — table de référence complète des plages de fréquences valides et liste des appareils critiques.<br />
-Pour régénérer après une mise à jour DCS : <code>poetry run update-radio-specs</code></p>
+Pour régénérer après une mise à jour DCS : <code>poetry run veaf-build update-dcs-data --radio</code></p>
 </blockquote>
 <hr />
 <h2 id="pipeline-step-2-waypoints">Étape 2 — Points de cheminement (<code>waypoints.yaml</code>)<a class="headerlink" href="#pipeline-step-2-waypoints" title="Permanent link">&para;</a></h2>
 <p>Injecte des templates de waypoints dans les groupes d'aéronefs pilotés par des humains. Seuls les groupes avec au moins une unité Client/Player sont modifiés.</p>
 <h3 id="emplacement-par-défaut_1">Emplacement par défaut<a class="headerlink" href="#emplacement-par-défaut_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>&lt;dossier-mission&gt;/src/waypoints.yaml
-
-Aussi accepté : waypoints.yaml  (racine du dossier mission)
 </code></pre></div>
 <h3 id="schéma">Schéma<a class="headerlink" href="#schéma" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># ── Définitions de waypoints ───────────────────────────────────────────────</span>
@@ -5559,12 +5561,14 @@ des aéronefs (pour que les groupes <code>dynSpawnTemplate</code> existent déj�
 carburant / munitions et le stock d'aéronefs, et lie chaque type d'aéronef proposé
 à son groupe-modèle via <code>linkDynTempl</code>.</p>
 <h3 id="emplacement-par-défaut_2">Emplacement par défaut<a class="headerlink" href="#emplacement-par-défaut_2" title="Permanent link">&para;</a></h3>
-<p><code>src/warehouses.yaml</code> (auto-activé si présent ; désactiver avec <code>pipeline: { warehouses: false }</code>).</p>
+<p><code>src/warehouses.yaml</code>.
+S'il manque, le build y copie le fichier livré ; désactivez l'étape avec <code>pipeline: { warehouses: false }</code>.</p>
 <h3 id="schéma_2">Schéma<a class="headerlink" href="#schéma_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nt">&lt;coalition&gt;</span><span class="p">:</span><span class="w">                 </span><span class="c1"># blue | red | neutral. Une coalition non déclarée est laissée intacte.</span>
 <span class="w">  </span><span class="nt">defaults</span><span class="p">:</span><span class="w">                  </span><span class="c1"># appliqué à chaque aérodrome sélectionné</span>
 <span class="w">    </span><span class="nt">fuel</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unlimited</span><span class="w">          </span><span class="c1"># optionnel -&gt; unlimitedFuel</span>
 <span class="w">    </span><span class="nt">weapons</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unlimited</span><span class="w">       </span><span class="c1"># optionnel -&gt; unlimitedMunitions</span>
+<span class="w">    </span><span class="nt">hot_start</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">         </span><span class="c1"># optionnel -&gt; allowHotStart = false (défaut : true, départ moteurs tournants permis)</span>
 <span class="w">    </span><span class="nt">aircrafts</span><span class="p">:</span><span class="w">               </span><span class="c1"># types d&#39;aéronefs proposés en slot dynamique</span>
 <span class="w">      </span><span class="nt">&lt;type DCS&gt;</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> amount</span><span class="p">:</span><span class="w"> </span><span class="nv">unlimited | &lt;entier&gt;</span><span class="p p-Indicator">,</span><span class="nt"> template</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;&lt;nom</span><span class="nv"> </span><span class="s">de</span><span class="nv"> </span><span class="s">groupe&gt;&quot;</span><span class="w"> </span><span class="p p-Indicator">}</span>
 <span class="w">  </span><span class="nt">airports</span><span class="p">:</span><span class="w">                  </span><span class="c1"># optionnel. Absent -&gt; TOUS les aérodromes de la coalition reçoivent `defaults`.</span>
@@ -5703,8 +5707,6 @@ la solution est de choisir un autre aérodrome, pas de modifier le stock.</p>
 <p>Crée plusieurs variantes <code>.miz</code> à partir d'une mission de base, chacune avec une configuration de temps et/ou de météo différente.</p>
 <h3 id="emplacement-par-défaut_3">Emplacement par défaut<a class="headerlink" href="#emplacement-par-défaut_3" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>&lt;dossier-mission&gt;/src/versions.yaml
-
-Aussi accepté : versions.yaml  (racine du dossier mission)
 </code></pre></div>
 <h3 id="schéma_4">Schéma<a class="headerlink" href="#schéma_4" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># ── Position géographique pour les calculs solaires (facultatif) ──────────</span>

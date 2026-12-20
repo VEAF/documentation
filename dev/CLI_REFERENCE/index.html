@@ -5352,7 +5352,7 @@ commande indique son alias plat sous son tableau.</p>
 <li><strong><code>--lang fr</code> / <code>--lang en</code></strong> est une option globale, à placer avant la commande :
   <code>.\veaf-tools.exe --lang en mission build</code>. Elle change la langue des messages <em>et</em> de l'aide.</li>
 <li><strong>Un drapeau booléen déclaré sans nom explicite a sa forme négative automatique.</strong> <code>--dev-mode</code> s'annule avec <code>--no-dev-mode</code>, <code>--verbose</code> avec <code>--no-verbose</code> ; les tableaux ci-dessous ne listent que la forme positive.
-  Les drapeaux déclarés avec un nom explicite, comme <code>--strict</code>, <code>--force</code> ou <code>--dry-run</code>, n'en ont pas : <code>--no-strict</code> est refusé.</li>
+  Les drapeaux déclarés avec un nom explicite, comme <code>--strict</code>, <code>--dry-run</code> ou le <code>--force</code> de <code>convert v5</code>, n'en ont pas : <code>--no-strict</code> est refusé (le <code>--force</code> de <code>mission prepare</code>, lui, a son <code>--no-force</code>).</li>
 <li><strong>Une commande appelée sans une option obligatoire ouvre l'assistant interactif</strong> au lieu
   d'échouer, pré-rempli avec ce que vous avez déjà tapé. <code>--tui</code> le force, une invocation nue
   aussi.</li>
@@ -5655,7 +5655,7 @@ manqué à <code>capture-map --parking</code>, livrée sans une ligne de documen
 </code></pre></div>
 <p><em>Alias plat : <code>veaf-tools extract</code></em></p>
 <h3 id="combat-log"><code>veaf-tools mission combat-log</code><a class="headerlink" href="#combat-log" title="Permanent link">&para;</a></h3>
-<p>Le récap par pilote du journal de combat qu'une mission a écrit (module <code>COMBATLOG</code>, fichier <code>veaf-combat-log-&lt;date&gt;-&lt;heure&gt;.jsonl</code> dans le dossier Saved Games du serveur) : armes tirées, obus de canon, coups au but, destructions avec leur heure, ⚠ sur un tir fratricide.
+<p>Le récap par pilote du journal de combat qu'une mission a écrit (module <code>COMBATLOG</code>, fichier <code>veaf-combat-log-&lt;date&gt;-&lt;heure&gt;.jsonl</code> dans le dossier Saved Games du serveur, ou <code>veaf-combat-log-&lt;date de la mission&gt;-&lt;n&gt;.jsonl</code> sur un serveur qui retire <code>os</code> aux scripts, comme ceux de la VEAF) : armes tirées, obus de canon, coups au but, destructions avec leur heure, ⚠ sur un tir fratricide.
 Une ligne illisible (un fichier coupé par un plantage) est ignorée et comptée.</p>
 <table>
 <thead>
@@ -6916,13 +6916,13 @@ Ni argument, ni option.</p>
 <tr>
 <td><code>--players</code></td>
 <td><code>str</code></td>
-<td>—</td>
+<td><em>(aucun)</em></td>
 <td>Combien de joueurs sont attendus ce soir : un nombre (<code>6</code>) ou une fourchette (<code>5-7</code>). Dimensionne l'opposition aérienne de la mission (<a href="../mission-maker/scripts/veafQraManager/#opposition-level">bloc <code>opposition:</code></a>), et prime sur le <code>players</code> de <code>campaign.yaml</code>.</td>
 </tr>
 <tr>
 <td><code>--result</code></td>
 <td><code>str</code></td>
-<td>—</td>
+<td><em>(aucun)</em></td>
 <td>Missions enchaînées (<code>sectors</code> dans <code>campaign.yaml</code>) : le fichier <code>persistent.result</code> écrit par le serveur quand la mission a été gagnée. Il est inscrit dans <code>campaign-registry.yaml</code>, puis le secteur suivant est construit (voir <a href="../mission-maker/PERSISTENT_CAMPAIGN/#chain">missions enchaînées</a>). Une défaite est rejouée.</td>
 </tr>
 <tr>
@@ -7942,7 +7942,7 @@ Relevez un théâtre quand il n'est pas publié, ou pour remplacer une grille t�
 <h3 id="dcs-bridge">Parler à une mission lancée dans DCS : le bridge VEAF<a class="headerlink" href="#dcs-bridge" title="Permanent link">&para;</a></h3>
 <p><code>smoke-test</code>, <code>mission-check</code>, <code>recon-plan</code> et <code>recon-shoot</code> parlent à la mission que <strong>vous</strong> avez lancée dans DCS, sur cet ordinateur, par un seul chemin : le <strong>bridge VEAF</strong>. C'est le script <code>dcs-bridge.lua</code>, embarqué dans la mission, qui se connecte à <code>dcs-serve</code>, le petit serveur local par lequel passent les commandes.</p>
 <ul>
-<li><strong>La mission doit porter le bridge.</strong> <code>recon-prepare</code> et <code>mission-check-prepare</code> l'embarquent dans la copie qu'elles écrivent ; pour <code>smoke-test</code>, bâtissez la mission avec la section <code>dcs_bridge</code> du <code>mission.yaml</code> activée, ou passez-la par <a href="#inject-bridge"><code>inject-bridge</code></a>.</li>
+<li><strong>La mission doit porter le bridge.</strong> <code>recon-prepare</code> et <code>mission-check-prepare</code> l'embarquent dans la copie qu'elles écrivent ; pour <code>smoke-test</code>, construisez la mission avec la section <code>dcs_bridge</code> du <code>mission.yaml</code> activée, ou passez-la par <a href="#inject-bridge"><code>inject-bridge</code></a>.</li>
 <li><strong><code>dcs-serve</code> est démarré pour vous.</strong> S'il ne répond pas, la commande le lance comme <a href="#clear-ground-sweep"><code>clear-ground-sweep</code></a> : trouvé à côté de <code>veaf-tools.exe</code>, dans le <code>PATH</code>, ou via <code>--dcs-serve</code>, avec une clé générée et une écoute limitée à cet ordinateur, et arrêté à la fin.</li>
 <li><strong>Une manip à faire une fois sur votre DCS</strong> : autoriser les scripts de mission à communiquer, en modifiant <code>Scripts\MissionScripting.lua</code> de l'installation DCS. C'est la même que pour <code>clear-ground-sweep</code> et la capture des aérodromes ; elle est décrite pas à pas dans <a href="../developer/capture-airbases/">Récupérer les aérodromes d'une carte</a>, étape 0, et se refait après chaque mise à jour de DCS.</li>
 <li><strong>Le bridge se reconnecte à son rythme</strong> : jusqu'à une minute de temps de mission quand <code>dcs-serve</code> démarre après la mission. La commande attend (<code>--wait</code>, 180 s par défaut) et dit ce qu'elle attend. La mission doit tourner <strong>hors pause</strong> : en pause, le bridge ne répond pas.</li>
@@ -7991,7 +7991,7 @@ Relevez un théâtre quand il n'est pas publié, ou pour remplacer une grille t�
 </tbody>
 </table>
 <h3 id="smoke-test"><code>veaf-tools dcs smoke-test</code><a class="headerlink" href="#smoke-test" title="Permanent link">&para;</a></h3>
-<p>Vérifie le comportement runtime VEAF dans la mission lancée dans DCS, par le <a href="#dcs-bridge">bridge VEAF</a> : la mission doit être bâtie avec <code>dcs_bridge</code>. Une ligne par vérification ; code de sortie 1 si l'une échoue.</p>
+<p>Vérifie le comportement runtime VEAF dans la mission lancée dans DCS, par le <a href="#dcs-bridge">bridge VEAF</a> : la mission doit être construite avec <code>dcs_bridge</code>. Une ligne par vérification ; code de sortie 1 si l'une échoue.</p>
 <table>
 <thead>
 <tr>
@@ -8028,7 +8028,7 @@ Relevez un théâtre quand il n'est pas publié, ou pour remplacer une grille t�
 <p><em>Alias plat : <code>veaf-tools smoke-test</code></em></p>
 <p><strong>Voir aussi</strong> : <a href="../developer/smoke-harness/">developer/smoke-harness.md</a></p>
 <h3 id="mission-check-prepare"><code>veaf-tools dcs mission-check-prepare</code><a class="headerlink" href="#mission-check-prepare" title="Permanent link">&para;</a></h3>
-<p>Écrit la copie de test sur laquelle tourne <code>mission-check</code> : la mission bâtie, le <a href="#dcs-bridge">bridge VEAF</a> embarqué, rien d'autre de changé. La mission d'origine n'est pas touchée.</p>
+<p>Écrit la copie de test sur laquelle tourne <code>mission-check</code> : la mission construite, le <a href="#dcs-bridge">bridge VEAF</a> embarqué, rien d'autre de changé. La mission d'origine n'est pas touchée.</p>
 <table>
 <thead>
 <tr>
@@ -8041,7 +8041,7 @@ Relevez un théâtre quand il n'est pas publié, ou pour remplacer une grille t�
 <tr>
 <td><code>MISSION</code></td>
 <td><code>Path</code></td>
-<td>La mission bâtie (.miz) ; elle n'est pas modifiée.</td>
+<td>La mission construite (.miz) ; elle n'est pas modifiée.</td>
 </tr>
 </tbody>
 </table>
@@ -8092,6 +8092,24 @@ Relevez un théâtre quand il n'est pas publié, ou pour remplacer une grille t�
 <table>
 <thead>
 <tr>
+<th>Nom</th>
+<th>Type</th>
+<th>Obligatoire</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MISSION</code></td>
+<td><code>Path</code></td>
+<td>non</td>
+<td>Le <code>.miz</code> construit ou son dossier de mission : son vent est vérifié contre le briefing, sans DCS, avant les vérifications en jeu.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
 <th>Options</th>
 <th>Type</th>
 <th>Défaut</th>
@@ -8099,12 +8117,6 @@ Relevez un théâtre quand il n'est pas publié, ou pour remplacer une grille t�
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>MISSION</code></td>
-<td><code>chemin</code></td>
-<td><em>(aucun)</em></td>
-<td>Le <code>.miz</code> construit ou son dossier de mission : son vent est vérifié contre le briefing, sans DCS, avant les vérifications en jeu.</td>
-</tr>
 <tr>
 <td><code>--only</code></td>
 <td><code>str</code></td>

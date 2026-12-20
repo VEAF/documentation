@@ -2607,6 +2607,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#marker-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A mission's marker policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execute-as" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A command typed outside the F10 map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#missionyaml-configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4021,6 +4043,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#marker-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A mission's marker policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execute-as" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A command typed outside the F10 map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#missionyaml-configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4144,7 +4188,7 @@ The security check comes after that: a marker reading "RDV here" therefore trigg
 </tr>
 <tr>
 <td>70</td>
-<td><code>veafRadio</code>, <code>veafOpposition</code> (<code>_opposition</code>)</td>
+<td><code>veafRadio</code>, <code>veafOpposition</code> (<code>_opposition</code>), <code>veafCampaignEconomy</code> (<code>_task</code>, persistent campaign)</td>
 </tr>
 <tr>
 <td>80</td>
@@ -4159,6 +4203,17 @@ any module sees the text.</p>
 <p><code>veafInterpreter</code> runs, at mission start, the commands the mission maker wrote into <strong>unit names</strong>.
 That path <strong>bypasses the security check</strong> deliberately: those commands come from the mission's
 author, not from a player. It is pinned by a test, so that changing it has to be deliberate.</p>
+<hr />
+<h2 id="marker-policy">A mission's marker policy<a class="headerlink" href="#marker-policy" title="Permanent link">&para;</a></h2>
+<p>A mission can restrict markers beyond their module's tier, with <code>veafCommands.markerPolicy</code>.
+It is a function that receives the marker text and answers <code>nil</code> (nothing to add), <code>"ADMIN"</code> (administrators only) or <code>"disabled"</code> (turned off in this mission).
+The persistent campaign uses it to reserve or turn off what would be cheating there.
+Only a player's marker goes through that policy; the commands of <code>veafInterpreter</code> do not.
+A refused marker is reported to its author.</p>
+<h2 id="execute-as">A command typed outside the F10 map<a class="headerlink" href="#execute-as" title="Permanent link">&para;</a></h2>
+<p><code>veafCommands.executeAs(pos, text, side, level, author)</code> runs a marker command that comes from elsewhere than the F10 map, the website's map for instance.
+It goes through the same handlers, the same marker policy and the same tier checks as a marker a player places; <code>level</code> stands for the author's.
+It returns whether the command ran, and otherwise why: <code>policy</code>, <code>level</code>, <code>unknown</code>, <code>not_run</code>, <code>refused</code> or <code>error</code>.</p>
 <hr />
 <h2 id="missionyaml-configuration"><code>mission.yaml</code> configuration<a class="headerlink" href="#missionyaml-configuration" title="Permanent link">&para;</a></h2>
 <p>None. The module is infrastructure: it always loads.</p>

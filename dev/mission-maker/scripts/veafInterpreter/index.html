@@ -4298,8 +4298,8 @@
 <li>Une seconde après le démarrage de la mission, l'interpréteur parcourt toutes les unités de la base de données de la mission.</li>
 <li>Pour chaque unité portant une balise valide, il exécute la commande à la position de cette unité, puis <strong>détruit l'unité</strong> (et son groupe) <strong>si la commande a réussi</strong> — une commande refusée laisse son unité hôte en place.</li>
 </ol>
-<p>La position de l'unité devient la position de la commande — parfait pour des configurations de JTAC, des points de passage de convois, ou des emplacements de batteries SAM que vous voulez positionner visuellement dans l'éditeur.</p>
-<p>Si l'unité hôte appartient à un groupe doté de <strong>points de passage</strong>, ces points de passage sont transmis aux groupes générés. Les convois et patrouilles générés ainsi suivront la route que vous avez tracée dans l'éditeur.</p>
+<p>La position de l'unité devient la position de la commande — parfait pour des configurations de JTAC, des waypoints de convois, ou des emplacements de batteries SAM que vous voulez positionner visuellement dans l'éditeur.</p>
+<p>Si l'unité hôte appartient à un groupe doté de <strong>waypoints</strong>, ces waypoints sont transmis aux groupes générés. Les convois et patrouilles générés ainsi suivront la route que vous avez tracée dans l'éditeur.</p>
 <h3 id="hiding-the-trigger">Faire disparaître l'unité déclencheuse<a class="headerlink" href="#hiding-the-trigger" title="Permanent link">&para;</a></h3>
 <p>L'unité qui porte la balise n'est là que pour marquer un endroit. Deux façons de l'empêcher de polluer votre mission, et les deux fonctionnent :</p>
 <ul>
@@ -4327,7 +4327,7 @@
 <div class="highlight"><pre><span></span><code>-sa11, side red
 -jtac, laser 1688
 -convoy, dest ZONE-B
--arty, side red
+-arty, country RUSSIA
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Une clé inconnue interrompt la commande</p>
@@ -4350,8 +4350,8 @@ vos clés dans la <a href="../../../ALIASES/">référence des alias</a>.</p>
 <p>Une batterie SA-11 complète apparaît à la position de l'unité dans l'éditeur. L'alias inclut déjà son intégration Skynet et son espacement ; <code>side</code> choisit la coalition.</p>
 <h3 id="convoi-suivant-une-route-tracée-dans-léditeur">Convoi suivant une route tracée dans l'éditeur<a class="headerlink" href="#convoi-suivant-une-route-tracée-dans-léditeur" title="Permanent link">&para;</a></h3>
 <ol>
-<li>Dans l'éditeur DCS, créez un groupe terrestre et tracez des <strong>points de passage</strong> de A vers B.</li>
-<li>Nommez le groupe (ou une unité du groupe) :
+<li>Dans l'éditeur DCS, créez un groupe terrestre et tracez des <strong>waypoints</strong> de A vers B.</li>
+<li>Nommez une unité du groupe (l'interpréteur lit les noms d'unités, pas le nom du groupe) :
    <div class="highlight"><pre><span></span><code>#veafInterpreter[&quot;-convoy, dest ZONE-B, size 8, defense 1, patrol&quot;]
 </code></pre></div></li>
 <li>Au démarrage de la mission, l'interpréteur crée un convoi à la position du groupe, suivant la route tracée. Le groupe d'origine est détruit.</li>
@@ -4363,8 +4363,10 @@ vos clés dans la <a href="../../../ALIASES/">référence des alias</a>.</p>
 #veafInterpreter[&quot;-sa6, side red&quot;]  SOUTH-01
 </code></pre></div>
 <h3 id="artillerie-en-position-défensive">Artillerie en position défensive<a class="headerlink" href="#artillerie-en-position-défensive" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>#veafInterpreter[&quot;-arty, side red, spacing 2&quot;]
+<div class="highlight"><pre><span></span><code>#veafInterpreter[&quot;-arty, country RUSSIA, spacing 2&quot;]
 </code></pre></div>
+<p>L'alias <code>-arty</code> fixe le pays <code>USA</code> : <code>side red</code> ne change pas son camp, c'est le pays qui le décide.
+Écrivez un pays du camp voulu, ici <code>country RUSSIA</code>.</p>
 <hr />
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>L'interpréteur ne nécessite aucune configuration par mission. Le seul réglage est le délai de démarrage :</p>

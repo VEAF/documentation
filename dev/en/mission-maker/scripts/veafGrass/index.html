@@ -4169,15 +4169,14 @@
 <p>Configures unprepared grass airstrips for use in DCS missions. Provides positioning data, radio frequencies, and landing aids for rough-field landing zones that are not standard DCS airbases.</p>
 <hr />
 <h2 id="enable">Enable<a class="headerlink" href="#enable" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="nv">veafGrass</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
-</code></pre></div>
+<p>Nothing to call: the module is on by default, and VEAF calls <code>veafGrass.initialize()</code> when the mission loads.</p>
 <p><code>veafGrass.initialize()</code> schedules <code>veafGrass.buildFarpsUnits</code> a few seconds after mission start (to let the other modules load) and registers a birth event handler. There is <strong>no builder class</strong>: everything is driven by the names you give to objects in the DCS Mission Editor.</p>
 <hr />
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <p>At startup the module scans every unit in the mission and acts based on its name:</p>
 <ul>
 <li>Static objects whose <strong>name contains <code>GRASS_RUNWAY</code></strong> (case-insensitive) are used as the origin of a grass strip.</li>
-<li>FARP-type units (<code>FARP</code>, <code>FARP_SINGLE_01</code>, <code>Invisible FARP</code>, <code>FARP_T</code>, <code>SINGLE_HELIPAD</code>) whose <strong>unit name starts with <code>FARP</code> (FARP followed by a space)</strong> receive FARP scenery.</li>
+<li>FARP-type units (<code>FARP</code>, <code>FARP_SINGLE_01</code>, <code>Invisible FARP</code>, <code>FARP_T</code>, <code>SINGLE_HELIPAD</code>) whose <strong>unit name starts with <code>FARP</code> (FARP followed by a space, any case)</strong> receive FARP scenery.</li>
 </ul>
 <hr />
 <h2 id="grass-runways">Grass Runways<a class="headerlink" href="#grass-runways" title="Permanent link">&para;</a></h2>
@@ -4185,7 +4184,7 @@
 <ol>
 <li>Place a static object in the DCS Mission Editor at the right-hand end of the future strip, pointing down the runway axis.</li>
 <li>Name it so that its name <strong>contains <code>GRASS_RUNWAY</code></strong> (for example <code>GRASS_RUNWAY_WHISKEY</code>).</li>
-<li>Call <code>veafGrass.initialize()</code> at the module level.</li>
+<li>Start the mission: the module builds the runway a few seconds after mission start.</li>
 </ol>
 <p>At startup, <code>veafGrass.buildGrassRunway(grassRunwayUnit, hiddenOnMFD)</code> builds the strip scenery (rows of plots on each side, a tower) from that object's position and heading.</p>
 <hr />
@@ -4194,11 +4193,11 @@
 <ol>
 <li>Place a FARP-type unit (<code>FARP</code>, <code>FARP_SINGLE_01</code>, <code>Invisible FARP</code>, <code>FARP_T</code> or <code>SINGLE_HELIPAD</code>).</li>
 <li>Name the <strong>unit</strong> so that it starts with <code>FARP</code> (for example <code>FARP Whiskey</code>).</li>
-<li>Call <code>veafGrass.initialize()</code>.</li>
+<li>Start the mission: the module dresses the FARP a few seconds after mission start.</li>
 </ol>
 <p>At startup, <code>veafGrass.buildFarpsUnits(hiddenOnMFD)</code> adds FARP scenery around each recognised unit (via <code>veafGrass.buildFarpUnits</code>).</p>
 <h3 id="farp-layout">Where the props are placed<a class="headerlink" href="#farp-layout" title="Permanent link">&para;</a></h3>
-<p>The props (tents, depots, escort) are placed at a fixed distance from the FARP, along its heading. Since 6.15.11, <strong>if that spot is already taken by a unit or a static object, the module walks around the FARP until it finds clear ground</strong> — keeping the distance and changing the bearing, so the escort stays near the FARP it serves.</p>
+<p>The props (tents, depots, escort) are placed at a fixed distance from the FARP, along its heading. Since 6.15.11, <strong>if that spot is already taken by a unit or a static object, the module walks around the FARP until it finds clear ground</strong> — first changing the bearing at the same distance, then moving out to twice that distance, so the escort stays near the FARP it serves.</p>
 <p>This is the common case rather than an edge one: you place a static FARP in the mission (that is what unlocks spawning on it once the zone is captured), then run <code>-farp</code> on top of it. Before, the escort came down on its pads — close enough that a helicopter landing there met a truck.</p>
 <p>Four things worth knowing:</p>
 <ul>

@@ -4071,7 +4071,7 @@ then runs the optional steps whose file it finds.</p>
 current directory — on purpose. <code>cmd.exe</code> accepts both forms, so <code>.\</code> works everywhere. See
 <a href="../../GUIDE/#powershell-vs-cmd">PowerShell or Command Prompt?</a>.</p>
 </blockquote>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">build</span> <span class="n">My-Mission</span><span class="p">.</span><span class="n">miz</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">build</span> <span class="n">My-Mission</span><span class="p">.</span><span class="n">miz</span>
 </code></pre></div>
 <ol>
 <li>reads <code>src/mission/</code> (the exploded DCS mission);</li>
@@ -4139,12 +4139,13 @@ Three are exceptions:</p>
 <li><code>spawn_data</code> always runs, with or without <code>src/spawn-groups.yaml</code>: the VEAF spawn database must ship with the mission.</li>
 </ul>
 <p>The radio presets come after the two aircraft catalogues: they must find the slots those created.</p>
-<p>To switch one off:</p>
+<p>Deleting the file does not switch the step off: when it is missing, the build copies the one shipped in <code>published/</code> back into <code>src/</code>.
+To switch one off, set it to <code>false</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">pipeline</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">weather</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <h2 id="validate">Checking before building<a class="headerlink" href="#validate" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">validate</span>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">validate</span>
 </code></pre></div>
 <p>It rereads the configuration and the mission together, and reports what will not line up — a combat
 zone whose trigger zone does not exist, radio presets with no player aircraft to apply them to. It
@@ -4159,16 +4160,16 @@ exits non-zero on an error; <code>--strict</code> also makes it exit on a plain 
 </thead>
 <tbody>
 <tr>
-<td><code>build My-Mission.miz</code></td>
+<td><code>mission build My-Mission.miz</code></td>
 <td><code>My-Mission.miz</code></td>
 </tr>
 <tr>
-<td><code>build My-Mission</code> (no <code>.miz</code>)</td>
+<td><code>mission build My-Mission</code> (no <code>.miz</code>)</td>
 <td><code>My-Mission_YYYYMMDD.miz</code> — today's date is appended</td>
 </tr>
 <tr>
-<td><code>build</code> (nothing)</td>
-<td><code>mission.name</code> from <code>mission.yaml</code>, followed by the date, for example <code>My-Mission_YYYYMMDD.miz</code>; <code>mission.date_suffix: false</code> drops the date</td>
+<td><code>mission build</code> (nothing)</td>
+<td><code>mission.name</code> from <code>mission.yaml</code>, followed by the date, for example <code>My-Mission_YYYYMMDD.miz</code>; <code>mission.date_suffix: false</code> drops the date; with no <code>mission.name</code>, <code>mission.miz</code> in the current folder</td>
 </tr>
 </tbody>
 </table>
@@ -4176,7 +4177,8 @@ exits non-zero on an error; <code>--strict</code> also makes it exit on a plain 
 <p><strong>A freshly created folder produces <em>two</em> files.</strong> <code>src/versions.yaml</code> ships with a "noon" variant,
 so the weather step runs and additionally writes <code>missions/My-Mission_noon.miz</code>. The file at the root
 is the base mission; the one under <code>missions/</code> is the variant. See
-<a href="../weather-variants/">weather variants</a>.</p>
+<a href="../weather-variants/">weather variants</a>.
+Deleting <code>src/versions.yaml</code> changes nothing, since the build copies it back; write <code>weather: false</code> under <code>pipeline:</code>.</p>
 <h2 id="more">Going further<a class="headerlink" href="#more" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../../PIPELINE_REFERENCE/">Pipeline reference</a> — every step in detail</li>

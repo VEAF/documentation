@@ -2607,6 +2607,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#marker-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La politique de marqueurs d'une mission
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execute-as" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Une commande tapée hors de la carte F10
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#configuration-missionyaml" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4021,6 +4043,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#marker-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La politique de marqueurs d'une mission
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#execute-as" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Une commande tapée hors de la carte F10
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#configuration-missionyaml" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4148,7 +4192,7 @@ Le contrôle de sécurité ne vient qu'ensuite : un marqueur « RDV ici » ne d�
 </tr>
 <tr>
 <td>70</td>
-<td><code>veafRadio</code>, <code>veafOpposition</code> (<code>_opposition</code>)</td>
+<td><code>veafRadio</code>, <code>veafOpposition</code> (<code>_opposition</code>), <code>veafCampaignEconomy</code> (<code>_task</code>, campagne persistante)</td>
 </tr>
 <tr>
 <td>80</td>
@@ -4164,6 +4208,17 @@ avant que les modules ne voient le texte.</p>
 créateur de la mission. Ce chemin <strong>contourne le contrôle de sécurité</strong> volontairement : ces
 commandes viennent de l'auteur de la mission, pas d'un joueur. Un test verrouille ce comportement, pour
 qu'un changement soit délibéré.</p>
+<hr />
+<h2 id="marker-policy">La politique de marqueurs d'une mission<a class="headerlink" href="#marker-policy" title="Permanent link">&para;</a></h2>
+<p>Une mission peut restreindre des marqueurs au-delà du palier de leur module, avec <code>veafCommands.markerPolicy</code>.
+C'est une fonction qui reçoit le texte du marqueur et répond <code>nil</code> (rien à ajouter), <code>"ADMIN"</code> (réservé aux administrateurs) ou <code>"disabled"</code> (coupé dans cette mission).
+La campagne persistante s'en sert pour réserver ou couper ce qui y serait de la triche.
+Seul le marqueur d'un joueur est soumis à cette politique ; les commandes de <code>veafInterpreter</code> ne le sont pas.
+Un marqueur refusé est signalé à son auteur.</p>
+<h2 id="execute-as">Une commande tapée hors de la carte F10<a class="headerlink" href="#execute-as" title="Permanent link">&para;</a></h2>
+<p><code>veafCommands.executeAs(pos, texte, camp, niveau, auteur)</code> exécute une commande marqueur venue d'ailleurs que la carte F10, par exemple la carte du site web.
+Elle passe par les mêmes gestionnaires, la même politique de marqueurs et les mêmes contrôles de palier qu'un marqueur posé par un joueur ; <code>niveau</code> tient lieu de celui de l'auteur.
+Elle rend si la commande a tourné, et sinon pourquoi : <code>policy</code>, <code>level</code>, <code>unknown</code>, <code>not_run</code>, <code>refused</code> ou <code>error</code>.</p>
 <hr />
 <h2 id="configuration-missionyaml">Configuration <code>mission.yaml</code><a class="headerlink" href="#configuration-missionyaml" title="Permanent link">&para;</a></h2>
 <p>Aucune. Le module est de l'infrastructure : il se charge toujours.</p>

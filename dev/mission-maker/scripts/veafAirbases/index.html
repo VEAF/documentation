@@ -4044,7 +4044,8 @@
 <p><strong>Module ID:</strong> <code>AIRBASES</code> | <strong>Fichier:</strong> <code>veafAirbases.lua</code></p>
 <hr />
 <h2 id="objectif">Objectif<a class="headerlink" href="#objectif" title="Permanent link">&para;</a></h2>
-<p>Fournit des données de bases aériennes (position, altitude, caps de piste) et leurs fréquences ATC (<code>getAtcFrequencies</code>).
+<p>Fournit les données des bases aériennes (nom, catégorie, pistes et leurs caps) et leurs fréquences ATC.
+<code>getAtcFrequencies</code> rend les fréquences de tour et le TACAN que DCS donne à un aérodrome ; <code>getMissionChannel</code> rend le canal que le plan radio de la mission (<code>presets.yaml</code>) lui attribue.
 Ce module ne configure pas l'ATC de DCS : il lit ce que DCS et le plan radio de la mission en disent.
 Alimente <code>veafNamedPoints</code> et le menu radio F10 « MÉTÉO ET ATC » de <a href="../veafWeather/">veafWeather</a>.</p>
 <hr />
@@ -4053,7 +4054,9 @@ Alimente <code>veafNamedPoints</code> et le menu radio F10 « MÉTÉO ET ATC » 
 </code></pre></div>
 <hr />
 <h2 id="utilisation">Utilisation<a class="headerlink" href="#utilisation" title="Permanent link">&para;</a></h2>
-<p>Les données de base aérienne (pistes et orientations) sont lues automatiquement depuis l'environnement DCS lors de <code>veafAirbases.initialize()</code>. On peut ensuite interroger une base pour connaître la piste en service selon le vent :</p>
+<p>Les données de base aérienne (pistes et orientations) sont lues automatiquement depuis l'environnement DCS lors de <code>veafAirbases.initialize()</code>.
+Les fonctions de lecture appellent elles-mêmes <code>initialize()</code> au premier usage, et <code>veafWeather</code>, <code>veafNamedPoints</code> et <code>veafTransportMission</code> le font aussi : l'appel explicite n'est utile que pour un script qui n'utilise aucun de ces modules.
+On peut ensuite interroger une base pour connaître la piste en service selon le vent :</p>
 <div class="highlight"><pre><span></span><code><span class="nv">veafAirbases</span><span class="p">.</span><span class="nf">initialize</span><span class="p">()</span>
 
 <span class="kd">local</span><span class="w"> </span><span class="nv">airbase</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">veafAirbases</span><span class="p">.</span><span class="nf">getAirbaseByName</span><span class="p">(</span><span class="s2">&quot;Senaki-Kolkhi&quot;</span><span class="p">)</span>
@@ -4067,7 +4070,8 @@ Alimente <code>veafNamedPoints</code> et le menu radio F10 « MÉTÉO ET ATC » 
 <hr />
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>La plupart des bases DCS sont détectées automatiquement à l'initialisation</li>
+<li>Toutes les bases que DCS renvoie sont enregistrées à l'initialisation : aérodromes, FARP et navires porteurs ; seuls les aérodromes ont des pistes et des fréquences ATC</li>
+<li>Une piste que DCS liste mais qui est fermée n'est jamais annoncée (aujourd'hui : Minakh, en Syrie)</li>
 <li>La piste en service est calculée à partir de la direction du vent (<code>getRunwayInService</code> / <code>getRunwayInServiceString</code>)</li>
 <li>Récupérez une base par son nom (<code>getAirbaseByName</code>) ou la plus proche d'une unité (<code>getNearestAirbase</code>)</li>
 </ul>
