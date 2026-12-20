@@ -4318,7 +4318,7 @@ veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--radio
 veaf-build<span class="w"> </span>update-dcs-data<span class="w"> </span>--airdromes<span class="w">    </span><span class="c1"># reference database + committed runtime dumps</span>
 </code></pre></div>
 <p><code>--radio</code>, <code>--parking</code>, <code>--airfield-freqs</code>, <code>--cockpit-controls</code>, <code>--cities</code> and <code>--payloads</code> are excluded
-from the no-flag / <code>--all</code> run: radio has manual overlays, parking comes from in-game captures, and the others read a local DCS
+from the no-flag / <code>--all</code> run: radio is regenerated only on request, parking comes from in-game captures, and the others read a local DCS
 install (<code>--dcs-path</code>).</p>
 <p>The datamine is cloned at a <strong>pinned</strong> ref
 (<code>veaf_build.dcs_data.datamine.DATAMINE_REF</code>), so generation is reproducible:
@@ -4335,7 +4335,7 @@ bump <code>DATAMINE_REF</code>, re-run the command, and commit the diff.</p>
 <li><strong><code>dcs-radio-specs.yaml</code></strong> is <strong>generated</strong>, then corrected by <code>dcs-radio-specs-overrides.yaml</code>, hand-maintained beside it: bands the datamine ignores, airframes it does not know, <code>dcs_rejects_on_load</code> flags (aircraft whose mission DCS refuses to load with an out-of-range preset).
   The generator applies these corrections on every run: a correction goes in that file, never in <code>dcs-radio-specs.yaml</code>.</li>
 <li><strong><code>dcs-radio-specs.md</code> / <code>.en.md</code></strong> are hand-written; the generator rewrites only their marked blocks (<code>&lt;!-- BEGIN generated: … --&gt;</code>), each in its own language.</li>
-<li><code>--all</code> still <strong>skips</strong> radio, and both <code>--radio</code> and <code>--all</code> still print a warning written before the corrections existed: it wrongly says the overlays must be re-applied by hand.</li>
+<li><code>--all</code> still <strong>skips</strong> radio: only <code>--radio</code> regenerates it, and nothing is left to re-apply by hand.</li>
 </ul>
 <p><code>update-radio-specs</code> remains as a compatibility alias for <code>--radio</code>.</p>
 <h2 id="the-country-table">The country table<a class="headerlink" href="#the-country-table" title="Permanent link">&para;</a></h2>
