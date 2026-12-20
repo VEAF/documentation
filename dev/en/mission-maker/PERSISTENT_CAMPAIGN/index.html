@@ -2177,6 +2177,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#directed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the campaign places and aims at
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#chain" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4659,6 +4670,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#directed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the campaign places and aims at
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#chain" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5451,6 +5473,11 @@ It is lost when you hold no zone left, or when an objective to spare is touched.
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">intercept_raids</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">                          </span><span class="c1"># one bomber raid shot down</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">destroy_battery</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Kutaisi</span><span class="w">                    </span><span class="c1"># the zone&#39;s long-range battery</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">spare</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Poti</span><span class="w">                                 </span><span class="c1"># cause no loss in this zone</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">capture</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> zones</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Zugdidi</span><span class="p p-Indicator">],</span><span class="nt"> hold_minutes</span><span class="p">:</span><span class="w"> </span><span class="nv">30</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">              </span><span class="c1"># the zone held 30 minutes in a row</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">destroy_group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Hermon radar</span><span class="w">                                  </span><span class="c1"># a group declared under groups:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">defend_site</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> zone</span><span class="p">:</span><span class="w"> </span><span class="nv">Camp</span><span class="p p-Indicator">,</span><span class="nt"> hold_minutes</span><span class="p">:</span><span class="w"> </span><span class="nv">60</span><span class="p p-Indicator">,</span><span class="nt"> max_losses</span><span class="p">:</span><span class="w"> </span><span class="nv">1</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w"> </span><span class="c1"># a civilian site</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">escort_convoy</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> convoy</span><span class="p">:</span><span class="w"> </span><span class="nv">UN 1</span><span class="p p-Indicator">,</span><span class="nt"> arrive</span><span class="p">:</span><span class="w"> </span><span class="nv">3</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">                   </span><span class="c1"># a humanitarian convoy</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">deny_area</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> area</span><span class="p">:</span><span class="w"> </span><span class="nv">Golan</span><span class="p p-Indicator">,</span><span class="nt"> hold_minutes</span><span class="p">:</span><span class="w"> </span><span class="nv">45</span><span class="p p-Indicator">,</span><span class="nt"> max_entries</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="nt"> ceiling</span><span class="p">:</span><span class="w"> </span><span class="nv">300</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w"> </span><span class="c1"># a no-go area</span>
 </code></pre></div>
 <table>
 <thead>
@@ -5491,17 +5518,98 @@ It is lost when you hold no zone left, or when an objective to spare is touched.
 <td>No unit and no building of the zone is lost</td>
 <td>The failure is final and loses the mission</td>
 </tr>
+<tr>
+<td><code>capture</code> with <code>hold_minutes</code></td>
+<td>The players hold the zones named that long in a row; a zone lost starts the count again</td>
+<td>Yes, once the time is reached</td>
+</tr>
+<tr>
+<td><code>destroy_group</code></td>
+<td>Every unit of the <a href="#directed">declared group</a> is destroyed</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>defend_site</code></td>
+<td>The civilian site (<code>kind: civilian</code>) is held <code>hold_minutes</code> in a row, with at most <code>max_losses</code> buildings destroyed (0 by default)</td>
+<td>Yes; the site taken, or one building too many destroyed, and the objective is failed</td>
+</tr>
+<tr>
+<td><code>escort_convoy</code></td>
+<td>The <a href="#directed">humanitarian convoy</a> arrives with at least <code>arrive</code> vehicles (1 by default)</td>
+<td>Yes; the convoy destroyed, too damaged to arrive with enough vehicles, or late, and the objective is failed</td>
+</tr>
+<tr>
+<td><code>deny_area</code></td>
+<td>The <a href="#directed">no-go area</a> took no more than <code>max_entries</code> enemy entries (0 by default) for <code>hold_minutes</code></td>
+<td>Yes; one entry too many, and the objective is failed</td>
+</tr>
 </tbody>
 </table>
 <p><code>campaign validate</code> refuses an objective the mission cannot measure.
 A <code>destroy</code> without <code>kind: factory</code> or <code>depot</code> is refused: the mission does not measure the destruction of a garrison.
 A <code>destroy_battery</code> on a zone without <code>long_range_sam: true</code> is refused too, and so is one on a zone that lists its own <code>garrison</code>: that list draws no battery, so the objective could never be met.
-The <code>intercept_convoys</code>, <code>intercept_raids</code>, <code>destroy_battery</code> and <code>spare</code> objectives exist in a persistent campaign only.</p>
+The <code>intercept_convoys</code>, <code>intercept_raids</code>, <code>destroy_battery</code> and <code>spare</code> objectives exist in a persistent campaign only, as do <code>capture</code> with <code>hold_minutes</code>, <code>destroy_group</code>, <code>defend_site</code>, <code>escort_convoy</code> and <code>deny_area</code>.
+An objective that names a group, a convoy, an area or a civilian site the campaign does not declare is refused.
+A <code>defend_site</code> on a site the players do not hold at the start is refused, and so is an <code>escort_convoy</code> that wants more vehicles than the convoy brings: either would be failed from the start.
+A failed objective loses the mission, as a <code>spare</code> hit does.</p>
 <p>A met objective is announced to the players by a radio message.
-The <em>Campaign</em> radio menu, <em>Situation</em> entry, lists the objectives: <code>[x]</code> met, <code>[ ]</code> to do, <code>[!]</code> failed, with the count of convoys and raids.
+The <em>Campaign</em> radio menu, <em>Situation</em> entry, lists the objectives: <code>[x]</code> met, <code>[ ]</code> to do, <code>[!]</code> failed, with the count of convoys and raids, the time already held, the buildings a site lost and the entries into a no-go area.
 The state of the objectives is written into the <a href="#save">save</a>: a server restart does not reset them.
 The mission briefing lists the objectives.</p>
 <p>Known limits: the objective is not drawn on the F10 map yet, and a precise bridge or building cannot be an objective (its DCS id is only found in game).</p>
+<h2 id="directed">What the campaign places and aims at<a class="headerlink" href="#directed" title="Permanent link">&para;</a></h2>
+<p>Four blocks of <code>campaign.yaml</code>, next to <code>zones:</code>, serve the named objectives.
+They exist in a persistent campaign only.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">groups</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">Hermon radar</span><span class="p p-Indicator">,</span><span class="nt"> lat</span><span class="p">:</span><span class="w"> </span><span class="nv">33.41</span><span class="p p-Indicator">,</span><span class="nt"> lon</span><span class="p">:</span><span class="w"> </span><span class="nv">35.86</span><span class="p p-Indicator">,</span><span class="nt"> heading</span><span class="p">:</span><span class="w"> </span><span class="nv">90</span><span class="p p-Indicator">,</span><span class="nt"> units</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">55G6 EWR</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Ural-375</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">Ramat David aircraft</span><span class="p p-Indicator">,</span><span class="nt"> lat</span><span class="p">:</span><span class="w"> </span><span class="nv">32.66</span><span class="p p-Indicator">,</span><span class="nt"> lon</span><span class="p">:</span><span class="w"> </span><span class="nv">35.18</span><span class="p p-Indicator">,</span><span class="nt"> static</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">,</span><span class="nt"> units</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">MiG-21Bis</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">MiG-21Bis</span><span class="p p-Indicator">]</span><span class="w"> </span><span class="p p-Indicator">}</span>
+
+<span class="nt">humanitarian_convoys</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">UN 1</span><span class="p p-Indicator">,</span><span class="nt"> from</span><span class="p">:</span><span class="w"> </span><span class="nv">Haifa</span><span class="p p-Indicator">,</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">Camp</span><span class="p p-Indicator">,</span><span class="nt"> at_minutes</span><span class="p">:</span><span class="w"> </span><span class="nv">20</span><span class="p p-Indicator">,</span><span class="nt"> vehicles</span><span class="p">:</span><span class="w"> </span><span class="nv">4</span><span class="p p-Indicator">,</span><span class="nt"> deadline_minutes</span><span class="p">:</span><span class="w"> </span><span class="nv">60</span><span class="w"> </span><span class="p p-Indicator">}</span>
+
+<span class="nt">areas</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> name</span><span class="p">:</span><span class="w"> </span><span class="nv">Golan</span><span class="p p-Indicator">,</span><span class="nt"> lat</span><span class="p">:</span><span class="w"> </span><span class="nv">33.00</span><span class="p p-Indicator">,</span><span class="nt"> lon</span><span class="p">:</span><span class="w"> </span><span class="nv">35.75</span><span class="p p-Indicator">,</span><span class="nt"> radius_km</span><span class="p">:</span><span class="w"> </span><span class="nv">15</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Corridor</span>
+<span class="w">    </span><span class="nt">points</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[[</span><span class="nv">32.9</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">35.5</span><span class="p p-Indicator">],</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">33.1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">35.5</span><span class="p p-Indicator">],</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">33.1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">35.7</span><span class="p p-Indicator">]]</span>
+
+<span class="nt">directed_attacks</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> target</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> zone</span><span class="p">:</span><span class="w"> </span><span class="nv">Camp</span><span class="w"> </span><span class="p p-Indicator">},</span><span class="nt"> by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">convoy</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">strike</span><span class="p p-Indicator">],</span><span class="nt"> at_minutes</span><span class="p">:</span><span class="w"> </span><span class="nv">30</span><span class="p p-Indicator">,</span><span class="nt"> every_minutes</span><span class="p">:</span><span class="w"> </span><span class="nv">60</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> target</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> convoy</span><span class="p">:</span><span class="w"> </span><span class="nv">UN 1</span><span class="w"> </span><span class="p p-Indicator">},</span><span class="nt"> by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">strike</span><span class="p p-Indicator">],</span><span class="nt"> at_minutes</span><span class="p">:</span><span class="w"> </span><span class="nv">10</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> target</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> area</span><span class="p">:</span><span class="w"> </span><span class="nv">Golan</span><span class="w"> </span><span class="p p-Indicator">},</span><span class="nt"> by</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">strike</span><span class="p p-Indicator">],</span><span class="nt"> at_minutes</span><span class="p">:</span><span class="w"> </span><span class="nv">45</span><span class="w"> </span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<p><strong><code>groups:</code></strong> places a named group: a radar site, a command post, aircraft on the ground, ships in a port.
+Its units line up 40 m apart, across its heading, around its position.
+A group of vehicles spawns as a DCS group; a group of aircraft, helicopters or ships must say <code>static: true</code>, and becomes statics.
+Its side is red by default (<code>side: blue</code> otherwise).
+What is destroyed stays destroyed from one restart to the next: a vehicle does not come back, a static comes back as a wreck.
+It is the target of the <code>destroy_group</code> objective.</p>
+<p><strong><code>humanitarian_convoys:</code></strong> sends a convoy of the players' side from a zone to another, <code>at_minutes</code> after the mission starts.
+<code>vehicles</code> gives a number of trucks (6 by default) or the list of their types.
+The convoy drives at <code>supply_speed</code>, its axis is drawn on the map and its departure announced.
+It flies the flag of the UN peacekeepers (<code>UN Peacekeepers</code>, or the country <code>country:</code> gives) when the mission puts that country in the players' coalition; otherwise the flag of the coalition's first country, and <code>dcs.log</code> says so.
+It arrives as soon as one of its vehicles enters its destination zone.
+It is late after <code>deadline_minutes</code> on the road, or, without <code>deadline_minutes</code>, half as long again as its road needs.
+It is not an AI convoy: <code>convoy_timeout</code> does not withdraw it, and a server restart puts it back on the road where it was, with the vehicles it had left.
+It is the target of the <code>escort_convoy</code> objective.</p>
+<p><strong><code>areas:</code></strong> declares a no-go area: a circle (<code>lat</code>, <code>lon</code>, <code>radius_km</code>) or a polygon (<code>points</code>, three corners at least).
+The <code>deny_area</code> objective counts each entry of an enemy group into it: on the ground if <code>ground</code> is true (the default), in the air under <code>ceiling</code> metres above the ground if it is given.
+An entry is a group seen outside the area, then inside: a group that stays in the area enters once, a group that leaves and comes back enters a second time.
+A group seen inside at its first look does not count: the garrison of a zone that overlaps the area, a zone waking up, the first look after a restart.
+Each entry is announced to the players with its MGRS position, and a campaign convoy that enters is detected as by a low pass: its vehicles go on the web map.</p>
+<p><strong><code>directed_attacks:</code></strong> sends the AI at a target the campaign chooses, rather than the one the AI would have picked: a zone, a humanitarian convoy or a no-go area.
+<code>by</code> gives the means, one or more of <code>convoy</code> (the assault convoy, from the side's nearest zone), <code>strike</code> (a CAS strike) and <code>raid</code> (bombers, on a zone only).
+A humanitarian convoy is attacked with <code>strike</code> only, and a no-go area not with <code>raid</code>.
+The attack leaves <code>at_minutes</code> after the mission starts, or after the targeted convoy leaves, then every <code>every_minutes</code> if given.
+<code>players_only</code> (true by default) holds it while no player is on the server.
+A strike on a convoy or a no-go area searches within <code>directed.strike_radius</code> (10 km) of the point aimed at, or within the area's radius.</p>
+<p>These attacks follow the same rule as every automatic sortie of the AI: they do not drain the stocks.
+Each is paid from the side's stock, and refused if it would take the stock under its reserve (<code>resources.reserve</code>).
+They spend no more than <code>resources.auto_share</code> % (25 %) of the side's stock per hour.
+Two attacks lost in a row against a target make the side leave it aside for <code>route_failure_seconds</code> (one hour).
+An attack does not leave again while the previous one is on its way.
+An attack on a zone the attacking side already holds does not leave.
+Two attacks declared on the same target never leave together: the second waits until the first one's sortie is over.
+A refused attack is looked at again <code>directed.retry_seconds</code> (300 s) later, and <code>dcs.log</code> says why.</p>
 <h2 id="chain">Chained missions<a class="headerlink" href="#chain" title="Permanent link">&para;</a></h2>
 <p>A persistent campaign can be played as <strong>several persistent missions, one after the other</strong>.
 Each mission is a sector of the theatre: it has its own zones and objectives, and ends when all its objectives are met.
@@ -6584,6 +6692,10 @@ A convoy on the road does not survive a mission restart, and neither does its de
 <td><code>depot</code></td>
 <td>a <strong>depot</strong>: a few buildings; it speeds the <a href="#network">supply network</a> up and keeps a store of it while its buildings stand</td>
 </tr>
+<tr>
+<td><code>civilian</code></td>
+<td>a <strong>civilian site</strong>, a refugee camp or a hospital: a few buildings that make nothing and are never rebuilt; the target of the <code>defend_site</code> objective</td>
+</tr>
 </tbody>
 </table>
 <div class="highlight"><pre><span></span><code><span class="nt">zones</span><span class="p">:</span>
@@ -6601,6 +6713,8 @@ While one of its buildings stands it is a depot: it keeps its store, shortens th
 It is a depot again only after <code>network.depot_rebuild_seconds</code> (2,700 s), all its buildings rebuilt at once for the side holding the zone: time enough to destroy its garrison and take it.
 No delivery rebuilds a depot's building.
 To take a depot: destroy its buildings first, or it repairs its garrison itself; then its garrison, before the rebuild.</p>
+<p>A civilian site has its buildings, drawn the same way: <code>civilian.buildings</code> (4) among <code>civilian.types</code> (<code>FARP Tent</code>, <code>Small house 1A</code>, <code>Container white</code>, <code>Small house 2C</code>); the map says "civilian site 3/4".
+It makes nothing, and a destroyed building is never rebuilt.</p>
 <h2 id="resources">The AI's resources<a class="headerlink" href="#resources" title="Permanent link">&para;</a></h2>
 <p>Each side has <strong>one stock of resource points</strong> (<code>resources.start</code>, 1,000), saved with the campaign, and <strong>everything the AI puts into play on the ground is paid from it</strong> at the price of its units: the garrison of a captured zone, a reinforcement by the <a href="#network">network</a>, an assault convoy.
 What flies (a supply helicopter, a CAP, a strike, the Hunter, a <a href="#bombers">bomber raid</a>) is paid from a second stock, the <a href="#air-stock">air stock</a>, which the airbases make.
@@ -7450,6 +7564,16 @@ The block is read like <code>dynamic.air</code>: <code>campaign validate</code> 
 <td><code>enabled</code> (true), <code>seconds</code> (3600), <code>min_distance</code> (80000), <code>escort</code> (false), <code>package_delay</code> (30)</td>
 </tr>
 <tr>
+<td><code>civilian</code></td>
+<td>see <a href="#zone-kinds">the civilian sites</a></td>
+<td><code>buildings</code> (4), <code>types</code></td>
+</tr>
+<tr>
+<td><code>directed</code></td>
+<td>see <a href="#directed">what the campaign aims at</a></td>
+<td><code>retry_seconds</code> (300), <code>strike_radius</code> (10000)</td>
+</tr>
+<tr>
 <td><code>debug</code></td>
 <td>see <a href="#debug-log">the debugging log</a></td>
 <td><code>true</code> while testing</td>
@@ -7480,7 +7604,13 @@ The block is read like <code>dynamic.air</code>: <code>campaign validate</code> 
 <h2 id="to-verify">Still to check in game<a class="headerlink" href="#to-verify" title="Permanent link">&para;</a></h2>
 <p>These are written and tested outside DCS, not yet measured in game:</p>
 <ul>
-<li>an AI helicopter landing in a zone (DCS's known traps on a scripted landing are in <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/agents/dcs-runtime-traps.md">the DCS runtime traps</a>);</li>
+<li>a humanitarian convoy under the UN peacekeepers' flag (<code>UN Peacekeepers</code>, country 82), when the mission puts that country in the players' coalition;</li>
+<li>
+<p>the destruction of a static of a declared group (aircraft on the ground, ships), recognised by its name;</p>
+</li>
+<li>
+<p>an AI helicopter landing in a zone (DCS's known traps on a scripted landing are in <a href="https://github.com/VEAF/VEAF-Mission-Creation-Tools/blob/develop/docs/agents/dcs-runtime-traps.md">the DCS runtime traps</a>);</p>
+</li>
 <li>the CAS and SEAD strikes and their return;</li>
 <li>the spy team walking to its zone;</li>
 <li>a garrison disappearing and reappearing as a player passes;</li>
