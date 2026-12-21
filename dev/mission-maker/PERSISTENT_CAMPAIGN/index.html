@@ -5463,8 +5463,9 @@ Le lanceur coûte au camp comme toute unité de défense antiaérienne de la gar
 <h2 id="objectives">Les objectifs de la mission<a class="headerlink" href="#objectives" title="Permanent link">&para;</a></h2>
 <p>Une mission persistante peut avoir des objectifs, en plus de ses zones.
 Sans objectif, elle se gagne quand l'ennemi ne tient plus aucune zone.
-Avec des objectifs, elle se gagne quand <strong>tous</strong> les objectifs sont atteints.
-Elle se perd quand vous ne tenez plus aucune zone, ou quand un objectif à épargner est touché.</p>
+Avec des objectifs, elle se termine quand chaque objectif est atteint ou manqué : elle est gagnée si aucun n'est manqué, ou si au moins un objectif autre qu'un <code>spare</code> est atteint ; sinon elle est perdue. Un <code>spare</code> intact est une contrainte : il ne suffit pas à gagner une campagne dont tous les autres objectifs sont manqués.
+Un objectif manqué reste manqué, mais la campagne continue : une soirée calme ne doit pas mettre fin à une campagne prévue pour durer des semaines.
+Elle se perd aussi quand vous ne tenez plus aucune zone.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">campaign</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">objectives</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">destroy</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> zone</span><span class="p">:</span><span class="w"> </span><span class="nv">Tkibuli</span><span class="p p-Indicator">,</span><span class="nt"> kind</span><span class="p">:</span><span class="w"> </span><span class="nv">factory</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># tous les bâtiments de l&#39;usine</span>
@@ -5516,7 +5517,7 @@ Elle se perd quand vous ne tenez plus aucune zone, ou quand un objectif à épar
 <tr>
 <td><code>spare</code></td>
 <td>Aucune unité ni aucun bâtiment de la zone n'est perdu</td>
-<td>L'échec est définitif et fait perdre la mission</td>
+<td>L'échec est définitif</td>
 </tr>
 <tr>
 <td><code>capture</code> avec <code>hold_minutes</code></td>
@@ -5551,8 +5552,8 @@ Un <code>destroy_battery</code> sur une zone sans <code>long_range_sam: true</co
 Les objectifs <code>intercept_convoys</code>, <code>intercept_raids</code>, <code>destroy_battery</code> et <code>spare</code> n'existent que dans une campagne persistante, comme <code>capture</code> avec <code>hold_minutes</code>, <code>destroy_group</code>, <code>defend_site</code>, <code>escort_convoy</code> et <code>deny_area</code>.
 Un objectif qui nomme un groupe, un convoi, une zone interdite ou un site civil que la campagne ne déclare pas est refusé.
 Un <code>defend_site</code> sur un site que les joueurs ne tiennent pas au départ est refusé, de même qu'un <code>escort_convoy</code> qui attend plus de véhicules que le convoi n'en emmène : l'un et l'autre seraient manqués dès le départ.
-Un objectif manqué fait perdre la mission, comme un <code>spare</code> touché.</p>
-<p>Un objectif atteint est annoncé aux joueurs par un message radio.
+Un objectif manqué ne fait pas perdre la mission : il est compté manqué, et la campagne continue.</p>
+<p>Un objectif atteint ou manqué est annoncé aux joueurs par un message radio.
 Le menu radio <em>Campagne</em>, rubrique <em>Situation</em>, liste les objectifs : <code>[x]</code> atteint, <code>[ ]</code> à faire, <code>[!]</code> manqué, avec le compte des convois et des raids, le temps déjà tenu, les bâtiments perdus d'un site et les entrées dans une zone interdite.
 L'état des objectifs est écrit dans la <a href="#save">sauvegarde</a> : un redémarrage du serveur ne les remet pas à zéro.
 Le briefing de la mission liste les objectifs.</p>
@@ -5601,6 +5602,7 @@ Chaque entrée est annoncée aux joueurs avec sa position MGRS, et un convoi de 
 Un convoi humanitaire ne se vise qu'avec <code>strike</code>, et une zone interdite pas avec <code>raid</code>.
 L'attaque part <code>at_minutes</code> après le début de la mission, ou après le départ du convoi visé, puis toutes les <code>every_minutes</code> si c'est donné.
 <code>players_only</code> (vrai par défaut) la retient tant qu'aucun joueur n'est sur le serveur.
+Une attaque s'arrête quand chaque objectif qui porte sur sa cible est réglé, atteint ou manqué : un site défendu n'est plus harcelé, et l'ennemi ne paie plus pour rien. Un <code>spare</code> encore intact et un <code>capture</code> sans <code>hold_minutes</code> ne sont jamais réglés. Une cible qu'aucun objectif ne vise est attaquée jusqu'au bout. <code>stop_when_settled: false</code> fait continuer l'attaque.
 Une frappe sur un convoi ou une zone interdite cherche dans un rayon de <code>directed.strike_radius</code> (10 km) autour du point visé, ou dans le rayon de la zone.</p>
 <p>Ces attaques obéissent à la même règle que toutes les sorties automatiques de l'IA : elles ne vident pas les stocks.
 Chacune est payée sur le stock du camp, et refusée si elle ferait passer le stock sous sa réserve (<code>resources.reserve</code>).
@@ -5612,7 +5614,7 @@ Deux attaques déclarées sur la même cible ne partent jamais ensemble : la sec
 Une attaque refusée est revue <code>directed.retry_seconds</code> (300 s) plus tard, et <code>dcs.log</code> dit pourquoi.</p>
 <h2 id="chain">Des missions enchaînées<a class="headerlink" href="#chain" title="Permanent link">&para;</a></h2>
 <p>Une campagne persistante peut se jouer en <strong>plusieurs missions persistantes qui se suivent</strong>.
-Chaque mission est un secteur du théâtre : elle a ses zones et ses objectifs, et elle se termine quand tous ses objectifs sont atteints.
+Chaque mission est un secteur du théâtre : elle a ses zones et ses objectifs, et elle se termine quand chacun de ses objectifs est atteint ou manqué.
 Vous déclarez tout le théâtre une seule fois dans <code>campaign.yaml</code>, puis vous le découpez en <code>sectors</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">campaign</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">persistent</span>
@@ -7012,6 +7014,8 @@ La campagne ne rend aucun entrepôt limité ni illimité : c'est le choix de l'�
 <code>warehouse.enabled: false</code> retire le menu et la remise des stocks.</p>
 <h2 id="bombers">Les bombardiers stratégiques<a class="headerlink" href="#bombers" title="Permanent link">&para;</a></h2>
 <p>Toutes les <code>bombers.seconds</code> (3 600 s), l'ennemi envoie un <strong>raid combiné</strong> sur la zone des joueurs qui a le plus à frapper : une usine ou un dépôt qui a encore un bâtiment debout d'abord (celui qui en a le plus), sinon la zone qui a le plus d'unités, parmi celles qu'un de ses aérodromes peut atteindre.
+Un site civil (<code>kind: civilian</code>) n'est jamais la cible de ce raid ; une <a href="#directed">attaque dirigée</a> peut le viser exprès.
+Un raid qui ne peut pas partir à son heure, faute de stock air au-dessus de la réserve, est réexaminé <code>bombers.retry_seconds</code> (300 s) plus tard, et non une heure plus tard : le stock touche son plafond entre deux CAP, rarement pile à l'heure du raid. Le prix et la réserve ne changent pas, et un seul raid est en vol à la fois.
 Tout <strong>décolle de la piste</strong> de l'aérodrome ennemi le plus proche de la cible qui en est au moins à <code>bombers.min_distance</code> (80 km), pour laisser aux joueurs le temps d'intercepter, comme tous les avions de la campagne.
 Le bombardier apparaît le premier, les autres vols 30 s l'un après l'autre (escorte, SEAD, BARCAP) ; DCS fait attendre chacun que la piste soit libre : le 08/12/2026, un B-1B a décollé 106 s après son apparition, et chaque vol suivant environ 65 s après le précédent.
 Depuis un parking, ils roulaient plusieurs minutes avant de décoller.</p>
@@ -7562,7 +7566,7 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <tr>
 <td><code>bombers</code></td>
 <td>voir <a href="#bombers">les bombardiers</a></td>
-<td><code>enabled</code> (true), <code>seconds</code> (3600), <code>min_distance</code> (80000), <code>escort</code> (false), <code>package_delay</code> (30)</td>
+<td><code>enabled</code> (true), <code>seconds</code> (3600), <code>retry_seconds</code> (300), <code>min_distance</code> (80000), <code>escort</code> (false), <code>package_delay</code> (30)</td>
 </tr>
 <tr>
 <td><code>civilian</code></td>

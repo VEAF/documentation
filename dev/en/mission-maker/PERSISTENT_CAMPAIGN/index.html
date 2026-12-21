@@ -5463,8 +5463,9 @@ The launcher costs the side like any air defence unit of the garrison.</p>
 <h2 id="objectives">The mission's objectives<a class="headerlink" href="#objectives" title="Permanent link">&para;</a></h2>
 <p>A persistent mission can have objectives besides its zones.
 With none, it is won when the enemy holds no zone left.
-With objectives, it is won when <strong>all</strong> of them are met.
-It is lost when you hold no zone left, or when an objective to spare is touched.</p>
+With objectives, it ends once every objective is met or failed: it is won when none failed, or when at least one objective other than a <code>spare</code> is met; otherwise it is lost. A <code>spare</code> untouched is a constraint: it does not win a campaign whose other objectives all failed.
+A failed objective stays failed, but the campaign goes on: one quiet evening must not end a campaign meant to last weeks.
+It is also lost when you hold no zone left.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">campaign</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">objectives</span><span class="p">:</span>
 <span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">destroy</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> zone</span><span class="p">:</span><span class="w"> </span><span class="nv">Tkibuli</span><span class="p p-Indicator">,</span><span class="nt"> kind</span><span class="p">:</span><span class="w"> </span><span class="nv">factory</span><span class="w"> </span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># every building of the factory</span>
@@ -5516,7 +5517,7 @@ It is lost when you hold no zone left, or when an objective to spare is touched.
 <tr>
 <td><code>spare</code></td>
 <td>No unit and no building of the zone is lost</td>
-<td>The failure is final and loses the mission</td>
+<td>The failure is final</td>
 </tr>
 <tr>
 <td><code>capture</code> with <code>hold_minutes</code></td>
@@ -5551,8 +5552,8 @@ A <code>destroy_battery</code> on a zone without <code>long_range_sam: true</cod
 The <code>intercept_convoys</code>, <code>intercept_raids</code>, <code>destroy_battery</code> and <code>spare</code> objectives exist in a persistent campaign only, as do <code>capture</code> with <code>hold_minutes</code>, <code>destroy_group</code>, <code>defend_site</code>, <code>escort_convoy</code> and <code>deny_area</code>.
 An objective that names a group, a convoy, an area or a civilian site the campaign does not declare is refused.
 A <code>defend_site</code> on a site the players do not hold at the start is refused, and so is an <code>escort_convoy</code> that wants more vehicles than the convoy brings: either would be failed from the start.
-A failed objective loses the mission, as a <code>spare</code> hit does.</p>
-<p>A met objective is announced to the players by a radio message.
+A failed objective does not lose the mission: it is counted failed, and the campaign goes on.</p>
+<p>A met or failed objective is announced to the players by a radio message.
 The <em>Campaign</em> radio menu, <em>Situation</em> entry, lists the objectives: <code>[x]</code> met, <code>[ ]</code> to do, <code>[!]</code> failed, with the count of convoys and raids, the time already held, the buildings a site lost and the entries into a no-go area.
 The state of the objectives is written into the <a href="#save">save</a>: a server restart does not reset them.
 The mission briefing lists the objectives.</p>
@@ -5601,6 +5602,7 @@ Each entry is announced to the players with its MGRS position, and a campaign co
 A humanitarian convoy is attacked with <code>strike</code> only, and a no-go area not with <code>raid</code>.
 The attack leaves <code>at_minutes</code> after the mission starts, or after the targeted convoy leaves, then every <code>every_minutes</code> if given.
 <code>players_only</code> (true by default) holds it while no player is on the server.
+An attack stops once every objective on its target is settled, met or failed: a site defended is no longer harassed, and the enemy no longer pays for nothing. A <code>spare</code> still untouched and a <code>capture</code> without <code>hold_minutes</code> never settle. A target no objective names is attacked to the end. <code>stop_when_settled: false</code> keeps the attack going.
 A strike on a convoy or a no-go area searches within <code>directed.strike_radius</code> (10 km) of the point aimed at, or within the area's radius.</p>
 <p>These attacks follow the same rule as every automatic sortie of the AI: they do not drain the stocks.
 Each is paid from the side's stock, and refused if it would take the stock under its reserve (<code>resources.reserve</code>).
@@ -5612,7 +5614,7 @@ Two attacks declared on the same target never leave together: the second waits u
 A refused attack is looked at again <code>directed.retry_seconds</code> (300 s) later, and <code>dcs.log</code> says why.</p>
 <h2 id="chain">Chained missions<a class="headerlink" href="#chain" title="Permanent link">&para;</a></h2>
 <p>A persistent campaign can be played as <strong>several persistent missions, one after the other</strong>.
-Each mission is a sector of the theatre: it has its own zones and objectives, and ends when all its objectives are met.
+Each mission is a sector of the theatre: it has its own zones and objectives, and ends once each of its objectives is met or failed.
 You declare the whole theatre once in <code>campaign.yaml</code>, then cut it into <code>sectors</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">campaign</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">persistent</span>
@@ -7012,6 +7014,8 @@ The campaign makes no warehouse limited or unlimited: that is the Mission Editor
 <code>warehouse.enabled: false</code> removes the menu and the restoring of the stocks.</p>
 <h2 id="bombers">Strategic bombers<a class="headerlink" href="#bombers" title="Permanent link">&para;</a></h2>
 <p>Every <code>bombers.seconds</code> (3,600 s), the enemy sends a <strong>combined raid</strong> at the players' zone with the most to hit: a factory or depot with a building still standing first (the one with the most), else the zone with the most units, among those one of its airfields can reach.
+A civilian site (<code>kind: civilian</code>) is never this raid's target; a <a href="#directed">directed attack</a> may aim at one on purpose.
+A raid that cannot leave on time, its air stock short above the reserve, is looked at again <code>bombers.retry_seconds</code> (300 s) later, not an hour later: the stock touches its ceiling between two CAP, seldom right at the raid's time. The price and the reserve do not change, and only one raid flies at a time.
 Everything <strong>takes off from the runway</strong> of the enemy airfield nearest the target that is at least <code>bombers.min_distance</code> (80 km) from it, to leave the players time to intercept, like every campaign aircraft.
 The bomber spawns first, the other flights 30 s after one another (escort, SEAD, BARCAP); DCS holds each until the runway is clear: on 2026-12-08, a B-1B took off 106 s after it spawned, and each following flight about 65 s after the one before.
 From a parking stand, they taxied for minutes before taking off.</p>
@@ -7562,7 +7566,7 @@ The block is read like <code>dynamic.air</code>: <code>campaign validate</code> 
 <tr>
 <td><code>bombers</code></td>
 <td>see <a href="#bombers">the bombers</a></td>
-<td><code>enabled</code> (true), <code>seconds</code> (3600), <code>min_distance</code> (80000), <code>escort</code> (false), <code>package_delay</code> (30)</td>
+<td><code>enabled</code> (true), <code>seconds</code> (3600), <code>retry_seconds</code> (300), <code>min_distance</code> (80000), <code>escort</code> (false), <code>package_delay</code> (30)</td>
 </tr>
 <tr>
 <td><code>civilian</code></td>
