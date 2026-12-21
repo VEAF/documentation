@@ -5326,6 +5326,7 @@ Ce que la campagne doit tenir se déclare dans <code>campaign.yaml</code>, en zo
 <li>aucun AWACS ni ravitailleur dans <code>dynamic.support.assets</code>, pas de <code>dynamic.economy.tanker</code>, ou l'un d'eux qui n'est aucun groupe de la mission template : les joueurs volent sans, et la boutique n'a pas de ravitailleur ;</li>
 <li>aucun ravitailleur à perche (KC-135, KC-10A) ou aucun à panier (KC-135MPRS, KC-130, KC-130J, S-3B, IL-78M, KC-10A) parmi <code>dynamic.support.assets</code> : les F-16 et A-10, ou les F/A-18 et AV-8B, ne peuvent pas ravitailler ;</li>
 <li>un canal du <code>src/presets.yaml</code> du template nommé d'après un aérodrome d'un autre théâtre : écrivez le plan de fréquences de la campagne pour son théâtre ;</li>
+<li>un AWACS ou un ravitailleur dont l'indicatif n'est pas celui que dit son nom (« AWACS Magic » qui répond « Overlord 1-1 ») : donnez-lui le bon indicatif dans le Mission Editor ;</li>
 <li>plus de <a href="#long-range-sams">SAM longue ou moyenne portée</a> que permis, ou trop proches, est une erreur.</li>
 </ul>
 <h3 id="waypoints">Un waypoint par zone<a class="headerlink" href="#waypoints" title="Permanent link">&para;</a></h3>
@@ -5346,7 +5347,7 @@ Un <code>waypoints.yaml</code> modifié à la main est laissé tel quel, comme p
 <tbody>
 <tr>
 <td>VHF, la radio des aérodromes</td>
-<td>1 <strong>Home Base</strong>, que chaque pilote règle sur le terrain d'où il a décollé ; puis les aérodromes du camp des joueurs, avec les fréquences que DCS leur donne sur ce théâtre ; puis les vols VEAF, sur leur fréquence VHF : un vol branché sur l'UHF d'un ravitailleur se parle encore sur la VHF</td>
+<td>1 <strong>Home Base</strong>, que chaque pilote règle sur le terrain d'où il a décollé ; puis les aérodromes du camp des joueurs, avec les fréquences que DCS leur donne sur ce théâtre ; puis ses bases arrière, les aérodromes que le template lui donne hors des zones de la campagne ; puis les vols VEAF, sur leur fréquence VHF : un vol branché sur l'UHF d'un ravitailleur se parle encore sur la VHF</td>
 </tr>
 <tr>
 <td>UHF</td>
@@ -5356,6 +5357,7 @@ Un <code>waypoints.yaml</code> modifié à la main est laissé tel quel, comme p
 </table>
 <p>Un canal a besoin d'une fréquence pour que le build le garde sur la radio et la planchette : Home Base porte une fréquence d'attente qu'aucun aérodrome de DCS n'utilise (VHF 118,025, UHF 230,025), que le pilote remplace.
 L'AWACS et les ravitailleurs doivent donc être dans le template avant le premier <code>campaign next</code>.
+Une radio garde 20 canaux : quand une liste est plus longue, ce sont ses derniers vols VEAF qui sautent, jamais un aérodrome ni un soutien, et <code>campaign next</code> nomme chaque canal laissé de côté.
 Sur un serveur tenu par DCSServerBot, la mission envoie aussi ces canaux nommés à la radio du site VEAF : voir <a href="../concepts/radio-presets/#website">Sur le site VEAF</a>.</p>
 <h3 id="theatre-dossier">Le dossier de théâtre et la planchette<a class="headerlink" href="#theatre-dossier" title="Permanent link">&para;</a></h3>
 <p>Une campagne persistante n'a pas de mission du jour : à la place du <a href="../CAMPAIGN/#briefing-deck">briefing de campagne</a> et du <a href="../CAMPAIGN/#mission-briefing">briefing de mission</a>, <code>campaign next</code> et <code>campaign briefing</code> écrivent dans <code>missions\mission-01\</code> le <strong>dossier de théâtre</strong>, <code>&lt;opération&gt;_dossier-de-theatre.pptx</code>, avec ses deux cartes (<code>carte-du-reseau.png</code>, <code>carte-des-defenses.png</code>).
