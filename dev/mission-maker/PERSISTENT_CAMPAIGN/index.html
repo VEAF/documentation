@@ -2389,6 +2389,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#friendly-assaults" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Les assauts amis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Les événements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4927,6 +4949,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#friendly-assaults" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Les assauts amis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Les événements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#shop" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6310,7 +6354,7 @@ Sa garnison arrive groupe par groupe, environ <code>wake_units_per_beat</code> (
 <h2 id="front">Un front qui bouge tout seul<a class="headerlink" href="#front" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Contre-attaques</strong> : toutes les <code>attack_seconds</code> (900 s), un camp listé dans <code>attacks</code> (le rouge par défaut) envoie un convoi d'assaut contre la zone ennemie la plus faible qui le borde.
-  Seuls ces camps envoient aussi d'eux-mêmes des convois vers une zone neutre ; le camp des joueurs achète les siens (F10 → Autres → VEAF → Campagne → Assauts), et aucun convoi automatique ne part vers une zone qu'un convoi du même camp vise déjà.</li>
+  Seuls ces camps envoient aussi d'eux-mêmes des convois vers une zone neutre ; le camp des joueurs achète les siens (F10 → Autres → VEAF → Campagne → Assauts), sauf s'il est listé lui aussi (voir <a href="#friendly-assaults">Les assauts amis</a>), et aucun convoi automatique ne part vers une zone qu'un convoi du même camp vise déjà.</li>
 <li><strong>Autant de convois que de joueurs pour les arrêter</strong> : un camp a sur la route un convoi d'assaut par tranche de <code>players_per_convoy</code> (4) joueurs adverses armés pour en arrêter un, arrondi au-dessus, au moins 1, au plus <code>max_convoys</code> (3) ; les assauts vers une zone neutre comptent aussi, et attendent qu'une place se libère.
   Compte un joueur dans un slot, en vol ou au sol, qui emporte des bombes, des roquettes ou des missiles air-sol (Maverick, Hellfire, APKWS…) ; un chasseur armé pour l'air-air seulement, ou un avion SEAD qui n'emporte que des missiles antiradar, ne compte pas, et le canon non plus.
   Un convoi déjà sur la route y reste quand des joueurs partent : le compte ne décide que du départ d'un nouveau convoi. Le 20/11/2026, à trois joueurs, le rouge gardait trois convois sur la route toute la soirée.</li>
@@ -6392,6 +6436,42 @@ L'ennemi des joueurs garde sa CAP quoi que dise la liste : elle se règle sur le
   Après <code>route_failures</code> (2) échecs de suite sur une zone, le camp n'y envoie plus de CAP pendant <code>route_failure_seconds</code> (3 600 s), et prend sa zone du front suivante s'il en a une.
   Une CAP qui a abattu un avion efface le compte ; une CAP rentrée sans perte ne compte pas.</li>
 </ul>
+<h2 id="friendly-assaults">Les assauts amis<a class="headerlink" href="#friendly-assaults" title="Permanent link">&para;</a></h2>
+<p>Ajoutez le camp des joueurs à <code>attacks</code> pour que ses convois d'assaut partent d'eux-mêmes : les joueurs ont alors des convois à protéger, sans passer par la boutique.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">dynamic</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">attacks</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">red</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">blue</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<ul>
+<li><strong>Quand et où</strong> : comme les contre-attaques de l'ennemi, toutes les <code>attack_seconds</code> (900 s), contre la zone ennemie la plus faible qui nous borde, et vers une zone neutre voisine.
+  Face à une IA sans joueur, un seul de nos convois d'assaut roule à la fois ; un convoi acheté compte aussi.</li>
+<li><strong>Les joueurs sont prévenus</strong> : un message au départ, une <a href="#tasks">tâche</a> « Escorter le convoi d'assaut » dont le marqueur suit le convoi, un rappel à chaque pilote qui prend un slot, puis un message à <code>intel_close_km</code> (15 km) de la cible.</li>
+<li><strong>Qui paie</strong> : le stock sol du camp, pas les crédits des joueurs.</li>
+</ul>
+<p>Les mêmes garde-fous que pour la CAP amie protègent ce stock :</p>
+<ul>
+<li><strong>Un budget par heure</strong> : au plus <code>resources.auto_share</code> (25 %) du stock sol, compté à part du stock air.</li>
+<li><strong>La réserve</strong> : aucun convoi ne part si le stock sol passait sous <code>resources.reserve</code> (100).</li>
+<li><strong>Le recul après un échec</strong> : après <code>route_failures</code> (2) convois perdus de suite vers une zone, le camp n'y envoie plus rien pendant <code>route_failure_seconds</code> (3 600 s).</li>
+</ul>
+<p><code>dcs.log</code> dit chaque départ, et une fois chaque refus : <code>blue sends no assault on [Senaki]: …</code>.
+Les assauts achetés ne sont pas limités par ces règles.</p>
+<h2 id="events">Les événements<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
+<p>Deux événements surviennent d'eux-mêmes, seulement quand au moins un joueur du camp est en vol :</p>
+<ul>
+<li><strong>Un convoi demande du soutien</strong> : un de nos convois, d'assaut ou de ravitaillement, qui tire ou se fait tirer dessus appelle les joueurs, une seule fois par convoi.
+  Une <a href="#tasks">tâche</a> « Soutenir le convoi attaqué » apparaît.
+  Elle rapporte 200 crédits si le convoi arrive, ou si plus rien n'est tiré pendant <code>retire_quiet_seconds</code> (300 s).
+  Elle coûte <code>events.support_penalty</code> (150) crédits au camp si le convoi est détruit ; le solde ne descend jamais sous zéro.
+  Si plus aucun joueur ne vole quand le convoi est détruit, ou si le convoi est retiré avant d'arriver, la tâche est retirée sans rien rapporter ni coûter.</li>
+<li><strong>Un drone JTAC rejoint une attaque</strong> : quand une zone ennemie vient de perdre une unité ou un bâtiment et qu'un joueur vole à moins de <code>events.jtac_range</code> (30 km), un MQ-9 arrive au-dessus d'elle et désigne ses cibles au laser, code 1687.
+  La zone est alors <a href="#intel">détectée</a>.
+  Il reste <code>events.jtac_seconds</code> (1 800 s), ou jusqu'à la chute de la zone.
+  Un seul drone d'événement vole à la fois, et le suivant attend <code>events.jtac_cooldown_seconds</code> (1 800 s).
+  Il est payé par le stock air du camp, avec les mêmes garde-fous que la CAP amie.
+  Quand le camp des joueurs est dans <code>cap</code>, le drone ne part que si le budget de l'heure peut encore payer une CAP après lui : une petite campagne avec CAP amie peut donc ne jamais le voir, sauf à monter <code>resources.auto_share</code>.
+  Il ne vient pas au-dessus d'une zone qui a déjà un drone acheté à la boutique.</li>
+</ul>
+<p><code>events.convoy_support: false</code> et <code>events.jtac: false</code> coupent chacun le leur.</p>
 <h2 id="shop">Crédits et boutique<a class="headerlink" href="#shop" title="Permanent link">&para;</a></h2>
 <p>La coalition des joueurs a un compte, sauvegardé avec la campagne : <code>economy.start_credits</code> (500) au départ.</p>
 <table>
@@ -6745,8 +6825,19 @@ Le même menu liste ensuite les <a href="#convoy-intel">convois ennemis</a> conn
 <td>le bombardier est abattu ; retirée s'il rentre</td>
 <td>400</td>
 </tr>
+<tr>
+<td>Escorter un <a href="#friendly-assaults">convoi d'assaut ami</a> parti de lui-même</td>
+<td>la zone visée est à nous ; retirée si le convoi n'arrive pas</td>
+<td>300</td>
+</tr>
+<tr>
+<td>Soutenir un <a href="#events">convoi attaqué</a></td>
+<td>il arrive, ou plus rien n'est tiré pendant 300 s ; sa perte coûte 150 crédits</td>
+<td>200</td>
+</tr>
 </tbody>
 </table>
+<p>Les tâches d'un convoi s'ajoutent aux autres sans prendre leur place, et ne sont pas reprises après un redémarrage.</p>
 <p>Une tâche dont la cible est passée à l'ennemi est retirée, sans récompense.</p>
 <h2 id="intel">Le renseignement<a class="headerlink" href="#intel" title="Permanent link">&para;</a></h2>
 <p>La garnison d'une zone ennemie est <strong>inconnue</strong> des joueurs (« force inconnue » sur la carte) jusqu'à ce qu'elle soit reconnue, pour <code>intel.seconds</code> (une heure) :</p>
@@ -7481,7 +7572,7 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <tr>
 <td><code>attacks</code></td>
 <td><code>[red]</code></td>
-<td>les camps qui contre-attaquent seuls</td>
+<td>les camps qui contre-attaquent seuls ; avec celui des joueurs, voir <a href="#friendly-assaults">les assauts amis</a></td>
 </tr>
 <tr>
 <td><code>attack_seconds</code></td>
@@ -7641,7 +7732,12 @@ Le bloc est lu comme <code>dynamic.air</code> : <code>campaign validate</code> r
 <tr>
 <td><code>tasks</code></td>
 <td>voir <a href="#tasks">les tâches</a></td>
-<td><code>count</code>, <code>refresh_seconds</code>, <code>air_kills</code>, <code>rewards</code> (<code>attack</code>, <code>capture</code>, <code>resupply</code>, <code>air</code>, <code>intercept</code>)</td>
+<td><code>count</code>, <code>refresh_seconds</code>, <code>air_kills</code>, <code>rewards</code> (<code>attack</code>, <code>capture</code>, <code>resupply</code>, <code>air</code>, <code>intercept</code>, <code>escort</code>, <code>support</code>)</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>voir <a href="#events">les événements</a></td>
+<td><code>convoy_support</code> (true), <code>support_penalty</code> (150), <code>jtac</code> (true), <code>jtac_range</code> (30000 m), <code>jtac_seconds</code> (1800), <code>jtac_cooldown_seconds</code> (1800)</td>
 </tr>
 <tr>
 <td><code>intel</code></td>
