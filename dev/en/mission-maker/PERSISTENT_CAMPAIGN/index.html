@@ -5920,7 +5920,8 @@ The mission never reads this block back: it is computed again at every save.</p>
   <code>kind</code> is <code>garrison</code> (a living unit of the garrison of a zone held by a side, at its <strong>current</strong> position in the world when its zone is awake; at its recorded point when the zone sleeps or the unit is not in the world yet; a neutral zone has none) or <code>convoy</code> (a vehicle of a convoy under way; <code>zone</code> is its destination, <code>route</code> the two ends of the axis the F10 map draws, as <code>[lat, lon]</code> pairs) or <code>aircraft</code> (an enemy AI aircraft in flight, <a href="#sitac-aircraft">below</a>).
   A destroyed unit is no longer there: it moves to <code>losses</code> (<a href="#sitac-losses">below</a>).
   <code>role</code> is the unit's family, which the website's map draws as an icon: <code>sam</code> (any piece of a surface-to-air missile system: launcher, radar, command post, and the MANPADS soldier), <code>aaa</code> (anti-aircraft artillery), <code>heavy_armor</code> (tanks), <code>light_vehicle</code> (light armour, armed vehicle, truck, car), <code>infantry</code> (soldiers) or <code>other</code> (artillery, early-warning radar, train, unknown type). The mission reads it from the type's DCS attributes: a new type is classified with nothing to update.
-  <code>detected</code> is true for the players' side; for the other side it is the zone's reveal at the time of the save (garrison) or a convoy <a href="#convoy-intel">detected</a> by an overflight; an enemy unit a radar of the players' side sees is detected too. The file is not public: the bot filters by access level.
+  <code>detected</code> is true for the players' side; for the other side it is a unit of a zone <a href="#intel">detected</a>, or of a convoy <a href="#convoy-intel">detected</a>, at the time of the save; an enemy unit a radar of the players' side sees is detected too. The file is not public: the bot filters by access level.
+  <code>contacts</code> goes with an enemy ground unit detected that way: <code>{ blue = { age, left, lat, lon, mgrs, elevation, heading } }</code>, under the players' side, <code>age</code> in seconds since it saw the unit and <code>left</code> before the unit leaves the map; the position, where it saw it, is there only once the unit is lost from sight. The unit's own <code>lat</code> and <code>lon</code> stay its real position: the bot shows the pilot the other one.
   <code>heading</code> is where the unit points, in degrees from the <strong>true</strong> north (0 to 360), and <code>speed</code> its ground speed in m/s: a unit at its recorded point (a sleeping zone) stands still, <code>speed = 0</code>, facing the way it was placed.
   The mission turns the map's heading into a true one: the DCS map's north is off the true north by a degree or two over a theatre, which a web map would draw as a skewed vector.
   <code>threat</code> is an air defence unit's engagement range in metres (role <code>sam</code> or <code>aaa</code>): the longest maximum range of the missiles its type carries (<code>getAmmo</code>, <code>rangeMaxAltMax</code>), read once on a live unit of that type; a gun-only unit gets 3 000 m (<code>veafCampaign.GUN_THREAT</code>, an estimation: DCS gives a shell no range).
@@ -6751,16 +6752,22 @@ The same menu then lists the known <a href="#convoy-intel">enemy convoys</a>, wh
 <p>An enemy zone's garrison is <strong>unknown</strong> to the players ("strength unknown" on the map) until it is reconnoitred, for <code>intel.seconds</code> (one hour):</p>
 <ul>
 <li>by an <strong>overflight</strong>: a player's aircraft within the zone's circle, less than <code>intel.overflight_altitude</code> (1,500 m) above the ground;</li>
+<li>by a <strong>targeting pod</strong>: a player's aircraft that has one, no farther from the zone's centre than twice its height above the ground, 15 km at most, for 60 seconds;</li>
+<li>by a CTLD <strong>JTAC</strong> within 10 km of the zone's centre;</li>
 <li>by a <strong>JTAC drone</strong> or <strong>intel</strong> bought in the shop;</li>
 <li>by a <strong>spy team</strong>: the "Spy" CTLD 2 troop group deployed within <code>intel.spy_range</code> (5 km) of an enemy zone walks into it on its own, and reveals it on arrival.</li>
 </ul>
 <p>A reconnoitred zone shows its strength on the map, and F10 → Other → VEAF → Campaign → <strong>Intel</strong> gives its composition, air defence first.
+An overflight, a pod or a JTAC also puts each unit on the website's map, at its <a href="../persistent-campaign/site-map/#ground-contacts">last known position</a>; while they see the zone, its hour starts again.
+Neither the pod nor the terrain is checked: the pod is taken to be there on the types that can carry one (<code>veafLive.POD_AIRCRAFT</code>).
+After a mission restart, a detected zone stays so for the time it had left, its units where the mission places them.
 <code>intel.hidden: false</code> shows every garrison to everyone.</p>
 <h3 id="convoy-intel">Enemy convoys<a class="headerlink" href="#convoy-intel" title="Permanent link">&para;</a></h3>
 <p>An enemy convoy on the road is <strong>informed</strong> as soon as its departure is announced: its route is known, not its vehicles.</p>
 <p>It becomes <strong>detected</strong> when a player passes within <code>intel.convoy_range</code> (3,000 m) of one of its vehicles, less than <code>intel.overflight_altitude</code> (1,500 m) above the ground.
-All its vehicles then show on the website map, at their real position, for <code>intel.convoy_seconds</code> (600 s) after the last pass.
-A new pass starts that time again.
+A targeting pod or a JTAC detects it too, as for a zone, the distance counted to one of its vehicles.
+All its vehicles then show on the website map for <code>intel.convoy_seconds</code> (600 s) after the last pass, at their <a href="../persistent-campaign/site-map/#ground-contacts">last known position</a>.
+A new pass starts that time again and puts them back at their real position.
 The side gets one message, when the convoy becomes detected.
 The pass is judged on the aircraft's whole path, so a fast pass counts too.
 A player on the ground near the convoy counts as well, as in a zone's circle.</p>
