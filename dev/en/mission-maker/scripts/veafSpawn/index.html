@@ -4628,7 +4628,7 @@
 <tr>
 <td><code>veafSpawn.IlluminationFlareAglAltitude</code></td>
 <td><code>1000</code></td>
-<td>Declared but not read: the default flare altitude (1000 m above the ground) is hard-coded in the <code>flare</code> command</td>
+<td>Default altitude of the illumination flares, in metres above the ground</td>
 </tr>
 <tr>
 <td><code>veafSpawn.ShellingInterval</code></td>
@@ -4666,9 +4666,15 @@ _spawn unit, name T-80UD, hdg 270
 <li><code>hdg</code> — heading (degrees)</li>
 <li><code>alt</code> — altitude (feet); for a helicopter, the height of its task</li>
 <li><code>side</code> — coalition override</li>
-<li><code>country</code> — country override; a written <code>side</code> wins over a country of the other side, such as an alias's</li>
+<li>
+<p><code>country</code> — country override; a written <code>side</code> wins over a country of the other side, such as an alias's</p>
+</li>
+<li>
+<p><code>skill</code> — the AI's level: <code>average</code>, <code>good</code>, <code>high</code>, <code>excellent</code> or <code>random</code> (default)</p>
+</li>
+<li><code>immortal</code> — the unit takes no damage</li>
 </ul>
-<p><code>skill</code>, <code>spacing</code> and <code>immortal</code> are accepted by the marker but ignored by <code>_spawn unit</code>.</p>
+<p>These two options do nothing on a static. <code>spacing</code> does nothing on a single unit: the command says so.</p>
 <h3 id="spawn-a-predefined-group">Spawn a predefined group<a class="headerlink" href="#spawn-a-predefined-group" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn group, name [GROUP_NAME]
 </code></pre></div>
@@ -4979,12 +4985,13 @@ _destroy, unitname Tank-1
 </tr>
 <tr>
 <td><code>radius</code></td>
-<td>0</td>
-<td>with no name: destroys every unit and static within this radius of the marker, in metres. Always give it: without it, the circle is empty (the <code>-destroy</code> alias passes <code>radius 100</code>)</td>
+<td>—</td>
+<td>with no name: destroys every unit and static within this radius of the marker, in metres (the <code>-destroy</code> alias passes <code>radius 100</code>)</td>
 </tr>
 </tbody>
 </table>
-<p>With neither <code>unitname</code> nor <code>name</code>, the command clears the circle: check the name before you validate the marker.</p>
+<p>With neither <code>unitname</code> nor <code>name</code>, the command clears the circle: check the name before you validate the marker.
+With no name and no <code>radius</code>, it destroys nothing and says so.</p>
 <h3 id="own-spawns">Each pilot removes his own spawns<a class="headerlink" href="#own-spawns" title="Permanent link">&para;</a></h3>
 <p>The runtime remembers, for each pilot, the groups his markers spawned: alias or raw command (<code>_spawn</code>, <code>_cas</code>, convoy, FARP, FOB…), filed under the marker's author.
 He removes them himself from <strong>F10 → Other → VEAF → SPAWN → Next page → My spawns → [his name]</strong>, all at once or one marker at a time; the <a href="../../../pilot/GUIDE/#remove-your-spawns">pilot guide</a> describes the menu.</p>

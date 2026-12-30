@@ -4628,7 +4628,7 @@
 <tr>
 <td><code>veafSpawn.IlluminationFlareAglAltitude</code></td>
 <td><code>1000</code></td>
-<td>Déclarée mais non lue : l'altitude par défaut des fusées (1000 m au-dessus du sol) est écrite en dur dans la commande <code>flare</code></td>
+<td>Altitude par défaut des fusées éclairantes, en mètres au-dessus du sol</td>
 </tr>
 <tr>
 <td><code>veafSpawn.ShellingInterval</code></td>
@@ -4666,9 +4666,15 @@ _spawn unit, name T-80UD, hdg 270
 <li><code>hdg</code> — cap (degrés)</li>
 <li><code>alt</code> — altitude (pieds) ; pour un hélicoptère, la hauteur de sa tâche</li>
 <li><code>side</code> — coalition</li>
-<li><code>country</code> — pays ; un <code>side</code> écrit l'emporte sur un pays de l'autre camp, celui d'un alias par exemple</li>
+<li>
+<p><code>country</code> — pays ; un <code>side</code> écrit l'emporte sur un pays de l'autre camp, celui d'un alias par exemple</p>
+</li>
+<li>
+<p><code>skill</code> — niveau de l'IA : <code>average</code>, <code>good</code>, <code>high</code>, <code>excellent</code> ou <code>random</code> (défaut)</p>
+</li>
+<li><code>immortal</code> — l'unité ne prend aucun dégât</li>
 </ul>
-<p><code>skill</code>, <code>spacing</code> et <code>immortal</code> sont acceptés par le marqueur mais ignorés par <code>_spawn unit</code>.</p>
+<p>Ces deux options ne font rien sur un static. <code>spacing</code> ne fait rien sur une unité seule : la commande le dit.</p>
 <h3 id="faire-apparaître-un-groupe-prédéfini">Faire apparaître un groupe prédéfini<a class="headerlink" href="#faire-apparaître-un-groupe-prédéfini" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>_spawn group, name [NOM_GROUPE]
 </code></pre></div>
@@ -4980,12 +4986,13 @@ _destroy, unitname Tank-1
 </tr>
 <tr>
 <td><code>radius</code></td>
-<td>0</td>
-<td>sans nom : détruit toutes les unités et tous les statics dans ce rayon autour du marqueur, en mètres. Donnez-le toujours : sans lui, le cercle est nul (l'alias <code>-destroy</code> passe <code>radius 100</code>)</td>
+<td>—</td>
+<td>sans nom : détruit toutes les unités et tous les statics dans ce rayon autour du marqueur, en mètres (l'alias <code>-destroy</code> passe <code>radius 100</code>)</td>
 </tr>
 </tbody>
 </table>
-<p>Sans <code>unitname</code> ni <code>name</code>, la commande vide le cercle : vérifiez le nom avant de valider le marqueur.</p>
+<p>Sans <code>unitname</code> ni <code>name</code>, la commande vide le cercle : vérifiez le nom avant de valider le marqueur.
+Sans nom ni <code>radius</code>, elle ne détruit rien et le dit.</p>
 <h3 id="own-spawns">Chaque pilote retire ses propres spawns<a class="headerlink" href="#own-spawns" title="Permanent link">&para;</a></h3>
 <p>Le runtime retient, pour chaque pilote, les groupes que ses marqueurs ont fait apparaître : alias ou commande brute (<code>_spawn</code>, <code>_cas</code>, convoi, FARP, FOB…), rangés sous l'auteur du marqueur.
 Il les retire lui-même depuis <strong>F10 → Autres → VEAF → APPARITION → Page suivante → Mes spawns → [son nom]</strong>, tout d'un coup ou marqueur par marqueur ; le <a href="../../../pilot/GUIDE/#remove-your-spawns">guide du pilote</a> décrit le menu.</p>

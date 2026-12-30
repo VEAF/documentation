@@ -4721,7 +4721,7 @@
 <span class="w">    </span><span class="nt">definitions</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;QRA-North&quot;</span><span class="w">                 </span><span class="c1"># REQUIRED — identifier and radio prefix</span>
 <span class="w">        </span><span class="nt">coalition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RED</span><span class="w">                    </span><span class="c1"># REQUIRED — RED | BLUE</span>
-<span class="w">        </span><span class="nt">enemy_coalitions</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">BLUE</span><span class="p p-Indicator">]</span><span class="w">          </span><span class="c1"># REQUIRED in practice — without it, nothing triggers the QRA</span>
+<span class="w">        </span><span class="nt">enemy_coalitions</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">BLUE</span><span class="p p-Indicator">]</span><span class="w">          </span><span class="c1"># default: the other side</span>
 <span class="w">        </span><span class="nt">trigger_zone</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ZONE-QRA-NORTH&quot;</span><span class="w">   </span><span class="c1"># DCS trigger zone defining the airspace</span>
 <span class="w">        </span><span class="c1"># zone_radius: 30000             # radius in metres, for a zone following a unit (follow_unit)</span>
 <span class="w">        </span><span class="c1"># simple_groups: [&quot;MiG-29 QRA Flight&quot;]  # OR a plain list, always scrambled — never with</span>
@@ -4801,9 +4801,9 @@
 <tr>
 <td><code>enemy_coalitions</code></td>
 <td>string[]</td>
-<td><code>[]</code></td>
-<td><strong>Yes in practice</strong></td>
-<td>Coalitions whose players trigger a scramble. There is no default: without this key, the QRA sees no enemy, never takes off and sends no message</td>
+<td>the other side</td>
+<td>No</td>
+<td>Coalitions whose players trigger a scramble. Without this key: the other side (<code>BLUE</code> for a <code>RED</code> QRA, and the reverse)</td>
 </tr>
 <tr>
 <td><code>trigger_zone</code></td>
@@ -5126,7 +5126,7 @@ A multirole on ground attack that keeps two AIM-120 for escort does count: the <
 </tr>
 <tr>
 <td><code>:addRandomGroup(groups, number, bias)</code></td>
-<td><strong>Does not work today</strong>: the draw is stored inside tier 1 instead of replacing it, and nothing is drawn. To pick <code>number</code> groups from a list, write <code>:setRandomGroupsToDeployByEnemyQuantity(1, groups, number, bias)</code></td>
+<td>Draw <code>number</code> groups from a list, without replacement, beside those added by <code>:addGroup</code></td>
 </tr>
 <tr>
 <td><code>:setGroupsToDeployByEnemyQuantity(n, groups)</code></td>
@@ -5153,7 +5153,7 @@ A multirole on ground attack that keeps two AIM-120 for escort does count: the <
 </tr>
 <tr>
 <td><code>:addEnnemyCoalition(side)</code></td>
-<td>Add an enemy coalition. <strong>Required in practice</strong>: there is no default, and a QRA with no enemy coalition never takes off</td>
+<td>Add an enemy coalition. Without one, <code>:start()</code> takes the other side</td>
 </tr>
 </tbody>
 </table>

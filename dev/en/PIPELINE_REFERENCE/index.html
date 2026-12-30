@@ -5108,7 +5108,7 @@
 <p>The two aircraft steps run first: they create the slots that then receive the presets and the waypoints.
 The section numbers below follow the reading order, not the build order.</p>
 <p>Each step is <strong>on by default</strong>.
-When its file is missing from the mission folder, the build first copies the shipped file (<code>published/src/defaults/mission-folder/</code>) there, with a warning, and the step runs on that copy.
+When its file is missing from the mission folder, the build first copies the shipped file (<code>published/src/defaults/mission-folder/</code>) there, with a warning, and the step runs on that copy (the two aircraft catalogues are created <a href="#shipped-catalogue-fallback">empty</a>).
 To skip a step, set it to <code>false</code> in <code>mission.yaml</code>: its file is then not copied.
 <code>spawn_data</code> also embeds the framework spawn database: <code>src/spawn-groups.yaml</code> only extends it.</p>
 <p>Put your files in <code>src/</code>: with no <code>file:</code> under <code>pipeline:</code>, the build looks only there.
@@ -5367,7 +5367,7 @@ Only <code>false</code> (or <code>enabled: false</code>) prevents both the copy 
 </ul>
 <h3 id="channel-kind">Heading on the VEAF website (<code>kind:</code>)<a class="headerlink" href="#channel-kind" title="Permanent link">&para;</a></h3>
 <p>The build also sends the plan's named channels to DCSServerBot, for the VEAF website's radio; nothing to declare in <code>mission.yaml</code>.
-This always reads <code>src/presets.yaml</code>, even with <code>presets: false</code> or another <code>file:</code> under <code>pipeline:</code>.
+It reads them from the <code>presets</code> step's file (its <code>file:</code>, else <code>src/presets.yaml</code>); with <code>presets: false</code>, nothing is sent.
 <code>kind:</code> files a channel under a heading of that radio: <code>airfield</code>, <code>support</code>, <code>carrier</code>, <code>jtac</code>, <code>flight</code>, <code>beacon</code> or <code>other</code>.
 It goes on the channel's definition in <code>channels_collection</code>, or on a <code>channel_lists</code> entry with no channel name (<code>{freq, title, kind}</code>).
 Without <code>kind:</code>, the heading comes from the collection: <code>flights</code> gives <code>flight</code>, <code>bases</code> and <code>airports-*</code> give <code>airfield</code>, any other gives <code>other</code>.
@@ -5513,8 +5513,8 @@ A plan with no criterion is the wildcard for every other group.</p>
 <li>otherwise the shipped catalogue, under <code>published/src/defaults/mission-folder/src/</code>.</li>
 </ol>
 <p>An empty file means "I add nothing to the shipped catalogue", not "inject nothing".
-An <strong>absent</strong> file, though, is recreated by the build: it copies the whole shipped catalogue there, with a warning, and that copy no longer follows tool updates.
-So keep the empty file <code>prepare</code> lays down, or empty the copy.
+An <strong>absent</strong> file is recreated empty by the build, with a warning: the shipped catalogue applies then too.
+A mission built before 6.45.0 may hold a whole copy, which no longer follows the tools' updates: empty it if you changed nothing in it.
 Two consequences worth knowing:</p>
 <ul>
 <li><code>spawnable_aircrafts: false</code> / <code>dynamic_slot_templates: false</code> remains the only way to disable the step, and the fallback does not resurrect it;</li>
