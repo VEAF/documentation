@@ -2136,6 +2136,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Le dossier de théâtre et la planchette">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dcs-briefing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Le briefing DCS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -4657,6 +4674,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Le dossier de théâtre et la planchette">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dcs-briefing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Le briefing DCS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -5321,7 +5355,8 @@ Avec une réserve, elle se vide comme en campagne multi-missions, et un camp à 
 <span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">next</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span>
 </code></pre></div>
 <p>Puis on construit la mission du dossier <code>missions\mission-01\mission</code> comme n'importe quelle mission, et on la met sur le serveur.
-<code>campaign next</code> relancé sur le même dossier la met à jour sans toucher au reste du travail fait dedans.</p>
+<code>campaign next</code> relancé sur le même dossier la met à jour sans toucher au reste du travail fait dedans.
+Le <a href="#dcs-briefing">briefing DCS</a> en fait partie : il se réécrit avec <code>--refresh-briefing</code>.</p>
 <p><strong>Des slots sur chaque aérodrome de la campagne.</strong> <code>campaign next</code> écrit, dans le <code>src\warehouses.yaml</code> de la mission, la liste <code>airports:</code> du camp des joueurs avec <strong>chaque aérodrome de la campagne</strong>, quel que soit son camp au départ.
 Sans cette liste, la construction n'ouvre les slots dynamiques que sur les aérodromes que le camp tient au moment de construire : un aérodrome pris en vol n'avait aucun slot à offrir (Minakh, le 19/11/2026).
 Un aérodrome déjà présent dans la liste garde ses réglages ; une base que la mission donne au camp hors des zones de la campagne (une base arrière posée dans le modèle) y est ajoutée par son numéro, pour garder ses slots ; un camp que le fichier ne déclare pas reste sans slots.
@@ -5391,7 +5426,7 @@ Un aérodrome ou un soutien ne saute que si les aérodromes, ou les soutiens, d�
 Sur un serveur tenu par DCSServerBot, la mission envoie aussi ces canaux nommés à la radio du site VEAF : voir <a href="../concepts/radio-presets/#website">Sur le site VEAF</a>.</p>
 <h3 id="theatre-dossier">Le dossier de théâtre et la planchette<a class="headerlink" href="#theatre-dossier" title="Permanent link">&para;</a></h3>
 <p>Une campagne persistante n'a pas de mission du jour : à la place du <a href="../CAMPAIGN/#briefing-deck">briefing de campagne</a> et du <a href="../CAMPAIGN/#mission-briefing">briefing de mission</a>, <code>campaign next</code> et <code>campaign briefing</code> écrivent dans <code>missions\mission-01\</code> le <strong>dossier de théâtre</strong>, <code>&lt;opération&gt;_dossier-de-theatre.pptx</code>, avec ses deux cartes (<code>carte-du-reseau.png</code>, <code>carte-des-defenses.png</code>).
-C'est un état de la situation, daté (« État au 17/11/2026 »), pas un ordre d'opération : ni objectifs, ni ATO, ni météo.
+C'est un état de la situation, daté (« État au 17/11/2026 »), pas un ordre d'opération : ni objectifs du jour, ni ATO, ni météo.
 Le même dossier s'écrit aussi en PDF à côté, <code>&lt;opération&gt;_dossier-de-theatre.pdf</code>, lisible sans PowerPoint (<a href="../CAMPAIGN/#briefing-deck">comme chaque briefing</a>).</p>
 <table>
 <thead>
@@ -5407,7 +5442,15 @@ Le même dossier s'écrit aussi en PDF à côté, <code>&lt;opération&gt;_dossi
 </tr>
 <tr>
 <td>Situation stratégique</td>
-<td><code>briefing.yaml</code> : politique, économique, mode d'action ennemi</td>
+<td><code>briefing.yaml</code> : <code>mission</code> et <code>situation</code> (politique, économique, mode d'action ennemi, forces amies)</td>
+</tr>
+<tr>
+<td>Intention du commandement</td>
+<td><code>intent:</code> de <code>briefing.yaml</code>, s'il est écrit</td>
+</tr>
+<tr>
+<td>Objectifs de la campagne</td>
+<td><code>objectives:</code> de <code>briefing.yaml</code> (politiques, militaires, économiques), s'il est écrit</td>
 </tr>
 <tr>
 <td>Carte du réseau</td>
@@ -5424,6 +5467,10 @@ Le même dossier s'écrit aussi en PDF à côté, <code>&lt;opération&gt;_dossi
 <tr>
 <td>Axes d'effort</td>
 <td><code>axes:</code> de <code>briefing.yaml</code>, présentés comme indicatifs : la situation évolue, adaptez-vous</td>
+</tr>
+<tr>
+<td>Concept d'opération</td>
+<td><code>concept:</code> de <code>briefing.yaml</code>, s'il est écrit : les phases et les points de vigilance</td>
 </tr>
 <tr>
 <td>Nos moyens</td>
@@ -5450,7 +5497,8 @@ Le même dossier s'écrit aussi en PDF à côté, <code>&lt;opération&gt;_dossi
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Couper le réseau rouge</span>
 <span class="w">    </span><span class="nt">text</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Les nœuds critiques du dossier de théâtre isolent des zones de leur usine ; les prendre affaiblit tout ce qu&#39;elles tiennent.</span>
 </code></pre></div>
-<p>Un <code>briefing.yaml</code> écrit avant <code>axes:</code> reste valable : sans cette clé, les tâches de <code>missions: 1:</code> en tiennent lieu.</p>
+<p>Un <code>briefing.yaml</code> écrit avant <code>axes:</code> reste valable : sans cette clé, les tâches de <code>missions: 1:</code> en tiennent lieu.
+Le dossier ne montre ni <code>subtitle</code>, ni les tâches des autres missions, ni celles d'aucune mission quand <code>axes:</code> est écrit : <code>campaign validate</code> avertit de chaque texte que les pilotes ne liraient pas.</p>
 <p><strong>La planchette.</strong> <code>campaign next</code> écrit aussi quatre sortes de pages dans <code>src/mission/KNEEBOARD/IMAGES</code> de la mission, que le build met dans le <code>.miz</code> et que chaque appareil affiche :</p>
 <ol>
 <li>la carte du réseau, au format de la planchette ;</li>
@@ -5461,7 +5509,16 @@ Le même dossier s'écrit aussi en PDF à côté, <code>&lt;opération&gt;_dossi
 <p>Pas de page météo (c'est le serveur qui la fait) ni d'objectifs.
 Ces pages s'appellent <code>NN-briefing-campaign-….jpg</code> : <code>campaign next</code> les remplace à chaque passage et laisse les autres pages du dossier telles quelles.
 Elles montrent l'état au moment de <code>campaign next</code>, pas celui de la sauvegarde du serveur : relancez <code>campaign next</code> puis le build pour les rafraîchir.</p>
+<h4 id="dcs-briefing">Le briefing DCS<a class="headerlink" href="#dcs-briefing" title="Permanent link">&para;</a></h4>
 <p><strong>Le briefing DCS</strong> se réduit à la situation (l'opération, l'énoncé de mission, la situation stratégique), aux axes d'effort, et à un renvoi vers la planchette pour la carte, les coordonnées, les fréquences et l'aide-mémoire.</p>
+<p><code>campaign next</code> l'écrit quand il crée le dossier de mission, puis le garde : ce que vous y avez tapé vous appartient.
+Après un changement de <code>briefing.yaml</code> ou du nom de la campagne, il avertit donc que ce briefing n'est plus à jour, et nomme les champs en cause (<code>sortie</code>, <code>situation</code>, <code>blue_task</code>).
+Pour l'amener dans la mission :</p>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">campaign</span> <span class="n">next</span> <span class="n">C</span><span class="p">:\</span><span class="n">Campagnes</span><span class="p">\</span><span class="n">Georgie</span> <span class="p">-</span><span class="n">-refresh-briefing</span>
+</code></pre></div>
+<p>Cette option réécrit ces champs et <strong>efface ce qui y a été tapé à la main</strong>.
+Un champ que <code>briefing.yaml</code> ne donne plus (les tâches bleues, sans axe d'effort) garde son texte : effacez-le dans le Mission Editor.
+Elle est refusée tant que <code>briefing.yaml</code> a une erreur.</p>
 <h3 id="long-range-sams">Les SAM longue portée<a class="headerlink" href="#long-range-sams" title="Permanent link">&para;</a></h3>
 <p>Un SAM longue portée appartient à une zone : <code>long_range_sam: true</code> sur la zone.
 Deux SA-5 à 17 nautiques l'un de l'autre ont mis tout un front sous 240 km de portée de missile le premier soir joué ; <code>campaign validate</code> refuse donc plus de <code>long_range_sams.per_side</code> (2) par camp, et deux d'un même camp à moins de <code>long_range_sams.min_spacing</code> (120 km).
@@ -5841,6 +5898,7 @@ La mission ne relit jamais ce bloc : il est recalculé à chaque sauvegarde.</p>
 </code></pre></div>
 <ul>
 <li><code>zones</code> suit l'ordre de <code>campaign.yaml</code> ; <code>kind</code> vaut <code>airfield</code>, <code>outpost</code>, <code>factory</code> ou <code>depot</code> ; <code>lat</code>/<code>lon</code> sont le centre de la zone, en degrés décimaux.</li>
+<li><code>label</code> est le nom à montrer aux joueurs (<code>display_name</code> de <code>campaign.yaml</code>), absent quand la zone n'en a pas ; <code>name</code> reste la clé, celle des liaisons, des convois et des ordres.</li>
 <li><code>garrison</code> ne donne que des <strong>nombres</strong> d'unités vivantes et totales, jamais leur type : la composition reste cachée tant que la zone n'est pas reconnue, et la carte est publique. Une zone neutre n'en a pas.</li>
 <li><code>capture</code> n'apparaît que pendant une capture ; <code>structures</code>, que pour une usine ou un dépôt qui a des bâtiments.</li>
 <li><code>started</code> est l'heure réelle (secondes depuis 1970, UTC) à laquelle la mission a démarré : une nouvelle valeur veut dire que la mission a redémarré, et le site efface alors les fiches de contact du contrôleur. Sans <code>os</code>, la mission lit l'heure dans la date d'un fichier (voir <a href="../CAMPAIGN/#state-file">Le fichier d'état</a>) ; absent quand l'environnement de script n'a ni <code>os</code>, ni <code>io</code> et <code>lfs</code>.</li>
