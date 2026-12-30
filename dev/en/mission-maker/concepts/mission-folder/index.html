@@ -1169,6 +1169,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#compare-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparing two versions of a mission
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gotcha" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2885,6 +2896,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../scripts/veafRemote/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Remote commands (veafRemote)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../scripts/veafSanctuary/" class="md-nav__link">
         
   
@@ -3999,6 +4038,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#compare-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparing two versions of a mission
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gotcha" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4089,6 +4139,19 @@ are written out explicitly as <code>true</code> or <code>false</code>: leaving t
 <p>The <code>.miz</code> is exploded into <code>src/mission/</code>. The round trip is <strong>repeatable</strong>: opening the built
 <code>.miz</code> in the DCS editor, saving, re-extracting and rebuilding does not duplicate the VEAF triggers
 — the build strips them before injecting them again.</p>
+<h2 id="compare-versions">Comparing two versions of a mission<a class="headerlink" href="#compare-versions" title="Permanent link">&para;</a></h2>
+<p>The DCS editor does not always write the mission's tables in the same order: after a mere save, comparing the two files directly can show thousands of lines that have not really changed.
+<code>mission extract</code> solves this. It rewrites the mission, the warehouses and the texts with the keys always in the same order, so only your real changes are left.</p>
+<ul>
+<li><strong>Your folder is in Git</strong>: extract the <code>.miz</code>, then run <code>git diff</code>.</li>
+<li><strong>You have two <code>.miz</code> files</strong>: extract them into two empty folders, then compare the folders with your usual tool.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">extract</span> <span class="n">before</span><span class="p">.</span><span class="n">miz</span> <span class="n">compare</span><span class="p">\</span><span class="n">before</span>
+<span class="p">.\</span><span class="n">veaf-tools</span><span class="p">.</span><span class="n">exe</span> <span class="n">mission</span> <span class="n">extract</span> <span class="n">after</span><span class="p">.</span><span class="n">miz</span> <span class="n">compare</span><span class="p">\</span><span class="n">after</span>
+<span class="n">git</span> <span class="nb">diff </span><span class="p">-</span><span class="n">-no-index</span> <span class="n">compare</span><span class="p">\</span><span class="n">before</span> <span class="n">compare</span><span class="p">\</span><span class="n">after</span>
+</code></pre></div>
+<p><code>extract</code> removes the VEAF and community scripts, and the groups the build injects: the comparison does not show them.</p>
+<p>This replaces the v5 "normalizers" (<code>veafMissionNormalizer</code> and the Lua dictionary normalizer). v6 has no tool to sort an arbitrary Lua file, such as a server's <code>options.lua</code>.</p>
 <h2 id="gotcha">The gotcha<a class="headerlink" href="#gotcha" title="Permanent link">&para;</a></h2>
 <p><strong>The first argument of <code>build</code> is the mission's name, not its folder.</strong>
 The folder is the second argument, and defaults to the current directory.
