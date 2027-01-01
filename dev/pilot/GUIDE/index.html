@@ -715,6 +715,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#delay-and-repeat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retarder ou répéter une commande
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#remove-your-spawns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4321,6 +4332,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#delay-and-repeat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retarder ou répéter une commande
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#remove-your-spawns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4744,7 +4766,7 @@ Elle existe en version française et en version anglaise.</p>
 </table>
 <blockquote>
 <p>📷 <em>Capture à venir : unités apparues après une commande alias, vues sur la carte.</em></p>
-<p><strong>Astuce :</strong> chaque mission peut définir ses propres alias. Demandez la liste complète à l'administrateur de votre serveur.</p>
+<p><strong>Astuce :</strong> tous les alias fournis avec VEAF sont dans la <a href="../../ALIASES/">référence des alias</a>. Une mission peut en ajouter : demandez-les à l'administrateur de votre serveur.</p>
 </blockquote>
 <h3 id="les-commandes-brutes-avancé">Les commandes brutes (avancé)<a class="headerlink" href="#les-commandes-brutes-avancé" title="Permanent link">&para;</a></h3>
 <p>Pour tout ce qui n'est pas couvert par un alias, vous pouvez écrire directement une commande VEAF complète. Ces commandes commencent par un tiret bas <code>_</code>.</p>
@@ -4819,6 +4841,43 @@ Détails dans <a href="../../mission-maker/scripts/veafSpawn/#awacs">veafSpawn �
 _spawn flare, shells 5
 _spawn bomb, power 500, shells 3
 </code></pre></div>
+<h3 id="delay-and-repeat">Retarder ou répéter une commande<a class="headerlink" href="#delay-and-repeat" title="Permanent link">&para;</a></h3>
+<p>Une commande peut partir plus tard, ou plusieurs fois de suite.
+Les durées sont en secondes, comptées à partir du moment où vous validez le marqueur.</p>
+<table>
+<thead>
+<tr>
+<th>Ce que vous voulez</th>
+<th>Écrivez</th>
+<th>Ce qui se passe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Retarder un alias</td>
+<td><code>-armor!600</code></td>
+<td>le groupe blindé apparaît 10 minutes plus tard</td>
+</tr>
+<tr>
+<td>Retarder une commande brute</td>
+<td><code>_spawn group, name sa6, delayed 600</code></td>
+<td>la batterie apparaît 10 minutes plus tard</td>
+</tr>
+<tr>
+<td>Répéter</td>
+<td><code>-armor, repeat 3, delay 300</code></td>
+<td>un groupe tout de suite, puis trois autres, un toutes les 5 minutes</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>!600</code> se colle au nom de l'alias, sans espace, avant les options : <code>-armor!600, side red</code>.</li>
+<li><code>repeat</code> compte les répétitions <strong>en plus</strong> de la première fois : <code>repeat 3</code> donne quatre groupes.</li>
+<li><code>delay</code> est le temps entre deux répétitions, 5 secondes au minimum. Sans <code>delay</code>, elles se suivent toutes les 5 secondes.</li>
+<li>Ne confondez pas <code>delay</code> et <code>delayed</code> : <code>delayed</code> retarde le départ.</li>
+<li><code>repeat</code>, <code>delay</code> et <code>delayed</code> marchent avec les commandes <code>_spawn</code> et les alias qui font apparaître quelque chose. Les alias ouverts à tous, comme <code>-smoke</code> ou <code>-jtac</code>, n'acceptent que <code>!600</code>.</li>
+</ul>
+<p>Une commande retardée ou répétée ne s'annule pas : le marqueur a déjà disparu.</p>
 <h3 id="remove-your-spawns">Retirer ce que vous avez fait apparaître<a class="headerlink" href="#remove-your-spawns" title="Permanent link">&para;</a></h3>
 <p>La mission retient ce que <strong>vos</strong> marqueurs ont fait apparaître : un alias (<code>-sa6</code>, <code>-armor</code>, <code>-convoy</code>, <code>-farp</code>…), une commande brute (<code>_spawn</code>, <code>_cas</code>…).
 Vous le retirez vous-même depuis <strong>F10 → VEAF → APPARITION → Page suivante → Mes spawns → [votre nom]</strong> (<em>Mes spawns</em> vient après les commandes du menu APPARITION, qui remplissent sa première page) :</p>

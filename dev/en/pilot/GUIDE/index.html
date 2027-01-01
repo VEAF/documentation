@@ -715,6 +715,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#delay-and-repeat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delaying or repeating a command
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#remove-your-spawns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4321,6 +4332,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#delay-and-repeat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delaying or repeating a command
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#remove-your-spawns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4744,7 +4766,7 @@ It comes in a French and an English version.</p>
 </table>
 <blockquote>
 <p>📷 <em>Screenshot coming soon: units spawned by an alias command, shown on the map.</em></p>
-<p><strong>Tip:</strong> each mission can define its own aliases. Ask your server administrator for the full list.</p>
+<p><strong>Tip:</strong> every alias that comes with VEAF is in the <a href="../../ALIASES/">alias reference</a>. A mission can add its own: ask your server administrator for them.</p>
 </blockquote>
 <h3 id="raw-commands-advanced">Raw Commands (Advanced)<a class="headerlink" href="#raw-commands-advanced" title="Permanent link">&para;</a></h3>
 <p>For anything not covered by an alias, you can write a full VEAF command directly. These commands start with an underscore <code>_</code>.</p>
@@ -4819,6 +4841,43 @@ Details in <a href="../../mission-maker/scripts/veafSpawn/#awacs">veafSpawn — 
 _spawn flare, shells 5
 _spawn bomb, power 500, shells 3
 </code></pre></div>
+<h3 id="delay-and-repeat">Delaying or repeating a command<a class="headerlink" href="#delay-and-repeat" title="Permanent link">&para;</a></h3>
+<p>A command can run later, or several times in a row.
+Times are in seconds, counted from the moment you confirm the marker.</p>
+<table>
+<thead>
+<tr>
+<th>What you want</th>
+<th>Write</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delay an alias</td>
+<td><code>-armor!600</code></td>
+<td>the armor group appears 10 minutes later</td>
+</tr>
+<tr>
+<td>Delay a raw command</td>
+<td><code>_spawn group, name sa6, delayed 600</code></td>
+<td>the battery appears 10 minutes later</td>
+</tr>
+<tr>
+<td>Repeat</td>
+<td><code>-armor, repeat 3, delay 300</code></td>
+<td>one group at once, then three more, one every 5 minutes</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>!600</code> is stuck to the alias name, with no space, before the options: <code>-armor!600, side red</code>.</li>
+<li><code>repeat</code> counts the repeats <strong>on top of</strong> the first time: <code>repeat 3</code> makes four groups.</li>
+<li><code>delay</code> is the time between two repeats, 5 seconds at least. Without <code>delay</code>, they follow each other every 5 seconds.</li>
+<li>Do not mix up <code>delay</code> and <code>delayed</code>: <code>delayed</code> puts off the start.</li>
+<li><code>repeat</code>, <code>delay</code> and <code>delayed</code> work with the <code>_spawn</code> commands and the aliases that spawn something. The aliases open to everyone, such as <code>-smoke</code> or <code>-jtac</code>, only accept <code>!600</code>.</li>
+</ul>
+<p>A delayed or repeated command cannot be cancelled: the marker is already gone.</p>
 <h3 id="remove-your-spawns">Removing what you spawned<a class="headerlink" href="#remove-your-spawns" title="Permanent link">&para;</a></h3>
 <p>The mission remembers what <strong>your</strong> markers spawned: an alias (<code>-sa6</code>, <code>-armor</code>, <code>-convoy</code>, <code>-farp</code>…), a raw command (<code>_spawn</code>, <code>_cas</code>…).
 You remove it yourself from <strong>F10 → VEAF → SPAWN → Next page → My spawns → [your name]</strong> (<em>My spawns</em> comes after the SPAWN menu's commands, which fill its first page):</p>
